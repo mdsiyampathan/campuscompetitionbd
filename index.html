@@ -151,7 +151,7 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
 <div class="topsearch-row">
 <div class="searchbox">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-<input type="search" id="q" placeholder="Search / খুঁজুন: DUET, BUET, RUET, CUET, Truss Trekker, Robotics..." aria-label="Search competitions by name, university or topic / নাম, বিশ্ববিদ্যালয় বা বিষয় দিয়ে প্রতিযোগিতা খুঁজুন" autocomplete="off" enterkeyhint="search">
+<input type="search" id="q" placeholder="Search / খুঁজুন: SU, DUET, BUET, RUET, CUET, Truss Trekker, Robotics..." aria-label="Search competitions by name, university or topic / নাম, বিশ্ববিদ্যালয় বা বিষয় দিয়ে প্রতিযোগিতা খুঁজুন" autocomplete="off" enterkeyhint="search">
 <button class="clear-search" id="clearSearch" type="button" aria-label="Clear search / সার্চ মুছুন" hidden>×</button>
 </div>
 <button class="btn btn-amber search-submit" type="submit">Search <span lang="bn">খুঁজুন</span></button>
@@ -161,6 +161,7 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
 </div>
 <div class="quicksearch"><div class="wrap quicksearch-inner" role="group" aria-label="Quick search">
 <span class="quick-label">Quick search:</span>
+<button class="quick-chip" type="button" data-quick-search="SU" aria-pressed="false">SU</button>
 <button class="quick-chip" type="button" data-quick-search="DUET" aria-pressed="false">DUET</button>
 <button class="quick-chip" type="button" data-quick-search="BUET" aria-pressed="false">BUET</button>
 <button class="quick-chip" type="button" data-quick-search="RUET" aria-pressed="false">RUET</button>
@@ -357,8 +358,9 @@ var MAINTENANCE_MODE = false;
    status (open|closed|soon|done), statusLabel, about, rules[],
    link, linkLabel, posterUrl, keywords (optional extra search
    words / aliases, e.g. "DUET civilization ডুয়েট"). University
-   aliases (DUET, BUET, RUET, CUET, KUET, SUST, IUT, NSU, BRAC,
-   DU / Dhaka University) are also derived automatically from the
+   aliases (SU / Sonargaon University, DUET, BUET, RUET, CUET,
+   KUET, SUST, IUT, NSU, BRAC, DU / Dhaka University) are also
+   derived automatically from the
    organiser, institution and venue text, so a future event from
    any of those universities is findable by its short name.
    Featured post (manual mode): isFeatured:true করে featuredUntil-এ
@@ -592,6 +594,7 @@ function normalizeSearch(s){
  return String(s||"").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g," ").replace(/\s+/g," ").trim();
 }
 var SEARCH_ALIASES=[
+ [/\bsu\b|sonargaon|সোনারগাঁও/,"su sonargaon sonargaon university সোনারগাঁও বিশ্ববিদ্যালয়"],
  [/\bduet\b|dhaka university of engineering/,"duet dhaka university of engineering and technology gazipur ডুয়েট"],
  [/\bbuet\b|bangladesh university of engineering/,"buet bangladesh university of engineering and technology বুয়েট"],
  [/\bruet\b|rajshahi university of engineering/,"ruet rajshahi university of engineering and technology রুয়েট"],
@@ -619,6 +622,11 @@ function matchesSearch(c,q){
  if(!tokens.length)return true;
  var hay=searchText(c),compact=hay.replace(/ /g,""),words=hay.split(" ");
  return tokens.every(function(token){
+  /* "SU" = Sonargaon University: whole word only, so it never
+     matches unrelated words that merely start/contain "su"
+     (support, success, summer…). The alias above adds the exact
+     word "su" to any Sonargaon University competition. */
+  if(token==="su")return words.indexOf("su")!==-1;
   if(token.length<3)return words.some(function(w){return w.indexOf(token)===0});
   return hay.indexOf(token)!==-1||compact.indexOf(token)!==-1;
  });
