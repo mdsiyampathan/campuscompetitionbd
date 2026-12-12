@@ -559,8 +559,28 @@ function safeUrl(value){
  var url=String(value||"").trim();
  if(!url)return "";
  if(/^https?:\/\//i.test(url))return url;
- if(/^assets\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(url))return url;
+ if(/^(?:\.?\/)?assets\/[A-Za-z0-9._~!$&'()*+,;=:@%/-]+$/.test(url))return url;
  return "";
+}
+/* Poster/sponsor IMAGES only. The exported single-file HTML (the file
+   uploaded to GitHub Pages) inlines every assets/ poster as a
+   data:image/...;base64 URI inside the JS data. safeUrl() above must
+   stay strict for links, but if poster rendering used it, every real
+   poster was rejected and the generated placeholder showed instead.
+   So images additionally accept data:image and blob: URLs. */
+function safeImageUrl(value){
+ var url=String(value||"").trim();
+ if(!url)return "";
+ if(/^data:image\//i.test(url)){
+  var compact=url.replace(/\s+/g,"");
+  return /^data:image\/[A-Za-z0-9.+-]+;base64,[A-Za-z0-9+/=]+$/i.test(compact)?compact:"";
+ }
+ if(/^blob:/i.test(url))return url;
+ return safeUrl(url);
+}
+function posterSrc(c){
+ if(!c)return "";
+ return safeImageUrl(c.posterUrl||c.poster_url||c.poster||"");
 }
 function uniq(key){var seen={},out=[];COMPETITIONS.forEach(function(c){if(c[key]&&!seen[c[key]]){seen[c[key]]=1;out.push(c[key])}});return out}
 function chips(el,values,current,onPick){el.innerHTML="";values.forEach(function(v){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=v;b.setAttribute("aria-pressed",v===current?"true":"false");b.onclick=function(){onPick(v)};el.appendChild(b)})}
@@ -588,7 +608,7 @@ function isFeaturedActive(c){
 function sponsorIsLive(sp,placement){
  if(!sp||sp.placement!==placement)return false;
  if(sp.is_active===false||sp.isActive===false)return false;
- if(!safeUrl(sp.image_url||sp.imageUrl))return false;
+ if(!safeImageUrl(sp.image_url||sp.imageUrl))return false;
  var now=Date.now();
  var starts=parseDateBound(sp.starts_at||sp.startsAt||"",false);
  var ends=parseDateBound(sp.ends_at||sp.endsAt||"",true);
@@ -600,7 +620,7 @@ function sponsorHTML(placement,extraClass){
  var sp=null;
  (SPONSORS||[]).forEach(function(x){if(!sp&&sponsorIsLive(x,placement))sp=x});
  if(!sp)return "";
- var img='<img src="'+esc(safeUrl(sp.image_url||sp.imageUrl))+'" alt="'+esc(sp.title||"Sponsor")+'" loading="lazy">';
+ var img='<img src="'+esc(safeImageUrl(sp.image_url||sp.imageUrl))+'" alt="'+esc(sp.title||"Sponsor")+'" loading="lazy">';
  var link=safeUrl(sp.link_url||sp.linkUrl);
  var inner=link?'<a href="'+esc(link)+'" target="_blank" rel="noopener sponsored" aria-label="'+esc(sp.title||"Sponsor")+' (sponsored link)">'+img+'</a>':img;
  return '<div class="sponsor-slot '+(extraClass||"")+'" role="complementary" aria-label="Sponsored"><span class="sponsor-label">Sponsored</span>'+inner+'</div>';
@@ -651,7 +671,7 @@ function generatedPosterHTML(c){
   +'</div>'+ribbon+'</div>';
 }
 function posterHTML(c){
- var posterUrl=safeUrl(c.posterUrl);
+ var posterUrl=posterSrc(c);
  var ribbon=isFeaturedActive(c)?'<span class="featured-ribbon">★ Featured</span>':"";
  if(posterUrl){
   return '<span class="poster-wrap"><img class="poster-img" src="'+esc(posterUrl)+'" alt="'+esc(c.posterAlt||("Poster for "+c.name))+'" loading="eager" decoding="sync" data-poster-id="'+esc(c.id)+'" onerror="posterImageFallback(this)">'+ribbon+'</span>';
@@ -883,9 +903,9 @@ function fact(label,value){return '<div class="fact"><span>'+esc(label)+'</span>
 function openDetail(id){
  var c=null;COMPETITIONS.forEach(function(x){if(String(x.id)===String(id))c=x});if(!c)return;
  lastScroll=window.scrollY;
- var linkUrl=safeUrl(c.link),posterUrl=safeUrl(c.posterUrl);
+ var linkUrl=safeUrl(c.link),posterUrl=posterSrc(c);
  var link=linkUrl?'<a class="btn btn-amber" href="'+esc(linkUrl)+'" target="_blank" rel="noopener">'+esc(c.linkLabel||"Register now")+' ↗</a>':'';
- var poster=posterUrl?'<a href="'+esc(posterUrl)+'" target="_blank" rel="noopener" aria-label="Open full poster for '+esc(c.name)+'">'+posterHTML(c)+'</a>':posterHTML(c);
+ var poster=/^https?:\/\//i.test(posterUrl)?'<a href="'+esc(posterUrl)+'" target="_blank" rel="noopener" aria-label="Open full poster for '+esc(c.name)+'">'+posterHTML(c)+'</a>':posterHTML(c);
  var posterCreditUrl=safeUrl(c.posterCreditUrl);
  var posterCredit=(posterUrl&&c.posterCredit)?'<p class="poster-credit" data-poster-credit-for="'+esc(c.id)+'">'+(posterCreditUrl?'<a href="'+esc(posterCreditUrl)+'" target="_blank" rel="noopener">'+esc(c.posterCredit)+'</a>':esc(c.posterCredit))+'</p>':"";
  var rules=Array.isArray(c.rules)?c.rules:String(c.rules||"").split(/\n+/).filter(Boolean);
@@ -1006,7 +1026,7 @@ function mapCompetitionRow(row){
   rules:rules,
   link:safeUrl(row.registration_link),
   linkLabel:row.link_label||"Register now",
-  posterUrl:safeUrl(row.poster_url),
+  posterUrl:safeImageUrl(row.poster_url),
   segments:Array.isArray(row.segments)?row.segments:(row.sub_type?[row.sub_type]:[]),
   keywords:row.keywords||""
  };
@@ -1239,7 +1259,7 @@ function formatDateTime(value){
  return isNaN(d.getTime())?String(value):d.toLocaleString();
 }
 function pendingItemHTML(row){
- var link=safeUrl(row.registration_link),posterUrl=safeUrl(row.poster_url);
+ var link=safeUrl(row.registration_link),posterUrl=safeImageUrl(row.poster_url);
  var rules=row.rules;
  if(typeof rules==="string"){try{rules=JSON.parse(rules)}catch(e){rules=[rules]}}
  if(!Array.isArray(rules))rules=[];
