@@ -21,7 +21,30 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 8
 [hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 :focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .navlinks{margin-left:auto;display:flex;gap:4px;flex-wrap:wrap}.navlinks a{text-decoration:none;font-weight:600;color:var(--muted);padding:10px 12px;border-radius:999px}.navlinks a:hover{background:var(--surface2);color:var(--ink)}
-.hero{background:var(--navy);color:#fff;overflow:hidden}.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding:52px 0 44px}
+/* Prominent top search — first thing under the header, sticky while scrolling */
+.topsearch{position:sticky;top:63px;z-index:39;background:var(--navy);color:#fff;padding:18px 0 14px;box-shadow:0 10px 24px rgba(7,26,56,.22)}
+.topsearch-form{display:grid;grid-template-columns:230px minmax(0,1fr);align-items:center;gap:18px}
+.topsearch-label{font-family:Archivo,sans-serif;font-weight:800;font-size:1.12rem;line-height:1.3}
+.topsearch-label span{display:block;color:var(--amber);font-size:.98rem;margin-top:2px}
+.topsearch-row{display:flex;gap:10px;min-width:0}
+.searchbox{position:relative;flex:1 1 auto;min-width:0}
+.searchbox>svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);width:22px;height:22px;color:#5b6b82;pointer-events:none}
+.searchbox input[type=search]{width:100%;min-height:58px;border:3px solid var(--amber);border-radius:14px;background:#fff;color:#0b1b33;font-size:1.05rem;font-weight:600;padding:13px 48px 13px 48px;appearance:none;-webkit-appearance:none}
+.searchbox input[type=search]::placeholder{color:#5b6b82;font-weight:500}
+.searchbox input[type=search]::-webkit-search-cancel-button,.searchbox input[type=search]::-webkit-search-decoration{display:none;-webkit-appearance:none}
+.searchbox input[type=search]:focus{outline:3px solid var(--teal);outline-offset:2px}
+.clear-search{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:38px;height:38px;min-height:38px;border:0;border-radius:50%;background:var(--surface2);color:#0b1b33;font-size:1.25rem;line-height:1;display:grid;place-items:center}
+.search-submit{flex:none;min-height:58px;border-radius:14px;font-size:1.02rem;padding:13px 24px}
+.quicksearch{background:var(--navy);color:#fff;padding:2px 0 20px}
+.quicksearch-inner{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.quick-label{font-weight:700;color:#c7d5ea;font-size:.92rem;margin-right:2px}
+.quick-chip{border:1.5px solid #35527c;background:rgba(255,255,255,.06);color:#fff;border-radius:999px;padding:8px 15px;font-weight:700;min-height:40px}
+.quick-chip:hover{border-color:var(--amber)}
+.quick-chip[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
+#searchCount{margin-left:auto;color:#c7d5ea;font-weight:600;font-size:.95rem}
+#searchCount strong{color:var(--amber)}
+section[id]{scroll-margin-top:190px}
+.hero{background:var(--navy);color:#fff;overflow:hidden}.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:center;padding:36px 0 44px}
 .hero h1{font-family:Archivo,sans-serif;font-size:clamp(2.2rem,5vw,4rem);line-height:.98;letter-spacing:-.03em;margin:0 0 16px}.hero h1 span{color:var(--amber)}
 .hero p{color:#c7d5ea;font-size:1.08rem;line-height:1.6;max-width:36rem;margin:0 0 24px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:13px 20px;font-weight:800;text-decoration:none;min-height:48px}
@@ -31,8 +54,8 @@ header{position:sticky;top:0;z-index:40;background:color-mix(in srgb,var(--bg) 8
 section{padding:52px 0}.sec-head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}
 h2{font-family:Archivo,sans-serif;font-size:clamp(1.7rem,3.4vw,2.5rem);letter-spacing:-.02em;margin:0}.sub{color:var(--muted);line-height:1.6;max-width:44rem;margin:8px 0 0}
 .toolbar{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;box-shadow:var(--shadow);margin-bottom:18px}
-.searchrow{display:flex;gap:10px;flex-wrap:wrap}.searchrow input[type=search]{flex:1 1 260px;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg);color:var(--ink)}
-.searchrow select{border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+.searchrow{display:flex;gap:10px;flex-wrap:wrap}
+.searchrow select{flex:1 1 180px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg);color:var(--ink);min-width:0}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.chip{border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:999px;padding:9px 14px;font-weight:700;min-height:40px}.chip[aria-pressed=true]{background:var(--amber);border-color:var(--amber);color:var(--amber-ink)}
 .chips.small .chip{padding:7px 12px;font-size:.9rem}.count{color:var(--muted);font-weight:600;margin:14px 2px}
 .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;align-items:stretch}
@@ -105,7 +128,7 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
 @media(max-width:900px){.featured-panel{grid-template-columns:1fr}.featured-media .poster,.featured-media .poster-img{min-height:260px;aspect-ratio:4/3}}
 @media(max-width:600px){.featured-body{padding:20px}.sponsor-slot img{max-height:160px}}
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr;padding:36px 0 28px}.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.two,.submit-layout{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:600px){.grid{grid-template-columns:1fr}.navlinks{display:none}.wrap{padding:0 16px}section{padding:38px 0}.facts{grid-template-columns:1fr}.card-actions{grid-template-columns:1fr 1fr}.detail{padding:18px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.poster{min-height:260px;padding:18px}.poster-img{min-height:260px}.detail-poster .poster{aspect-ratio:4/3;min-height:300px;padding:20px}.detail-top{align-items:flex-start}.panel{padding:18px}}
+@media(max-width:600px){header{position:static}.topsearch{top:0;padding:14px 0 12px}.topsearch-form{grid-template-columns:1fr;gap:9px}.topsearch-label{font-size:.98rem}.topsearch-label span{display:inline;margin:0;font-size:.92rem}.searchbox input[type=search]{min-height:56px;font-size:1rem;padding-left:44px}.search-submit{min-height:56px;padding:12px 16px}.quick-chip{padding:7px 12px;font-size:.92rem}#searchCount{margin-left:0;flex-basis:100%}section[id]{scroll-margin-top:150px}.grid{grid-template-columns:1fr}.navlinks{display:none}.wrap{padding:0 16px}section{padding:38px 0}.facts{grid-template-columns:1fr}.card-actions{grid-template-columns:1fr 1fr}.detail{padding:18px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.poster{min-height:260px;padding:18px}.poster-img{min-height:260px}.detail-poster .poster{aspect-ratio:4/3;min-height:300px;padding:20px}.detail-top{align-items:flex-start}.panel{padding:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
@@ -121,7 +144,32 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
 </div>
 
 <main id="top">
-<div class="wrap"><div id="sponsorHomeTop" hidden></div></div>
+<div class="topsearch" id="topSearch">
+<div class="wrap">
+<form class="topsearch-form" id="searchForm" role="search">
+<label class="topsearch-label" for="q">Find a competition <span lang="bn">/ প্রতিযোগিতা খুঁজুন</span></label>
+<div class="topsearch-row">
+<div class="searchbox">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+<input type="search" id="q" placeholder="Search DUET, BUET, RUET, CUET, Truss Trekker, Robotics… / প্রতিযোগিতা খুঁজুন" aria-label="Search competitions by name, university or topic / নাম, বিশ্ববিদ্যালয় বা বিষয় দিয়ে প্রতিযোগিতা খুঁজুন" autocomplete="off" enterkeyhint="search">
+<button class="clear-search" id="clearSearch" type="button" aria-label="Clear search / সার্চ মুছুন" hidden>×</button>
+</div>
+<button class="btn btn-amber search-submit" type="submit">Search <span lang="bn">খুঁজুন</span></button>
+</div>
+</form>
+</div>
+</div>
+<div class="quicksearch"><div class="wrap quicksearch-inner" role="group" aria-label="Quick search">
+<span class="quick-label">Quick search:</span>
+<button class="quick-chip" type="button" data-quick-search="DUET" aria-pressed="false">DUET</button>
+<button class="quick-chip" type="button" data-quick-search="BUET" aria-pressed="false">BUET</button>
+<button class="quick-chip" type="button" data-quick-search="RUET" aria-pressed="false">RUET</button>
+<button class="quick-chip" type="button" data-quick-search="CUET" aria-pressed="false">CUET</button>
+<button class="quick-chip" type="button" data-quick-search="Robotics" aria-pressed="false">Robotics</button>
+<button class="quick-chip" type="button" data-quick-search="Civil" aria-pressed="false">Civil</button>
+<button class="quick-chip" type="button" data-quick-search="Truss Trekker" aria-pressed="false">Truss Trekker</button>
+<span id="searchCount" aria-live="polite"></span>
+</div></div>
 <div class="hero"><div class="wrap">
 <div class="hero-grid">
 <div>
@@ -133,14 +181,14 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
 </div>
 <div class="stats" id="stats"></div>
 </div></div>
+<div class="wrap"><div id="sponsorHomeTop" hidden></div></div>
 
 <section id="featuredSection" hidden aria-label="Featured competition"><div class="wrap" id="featuredBody"></div></section>
 
 <section id="competitions"><div class="wrap">
-<div class="sec-head"><div><h2>Competitions</h2><p class="sub">Search by name, university or topic. Open any card for the full details, or go straight to the organiser's registration page.</p></div></div>
+<div class="sec-head"><div><h2>Competitions</h2><p class="sub">Use the search bar at the top to find an event by name, university or topic, then narrow it down with the filters below. Open any card for the full details, or go straight to the organiser's registration page.</p></div></div>
 <div class="toolbar">
 <div class="searchrow">
-<input type="search" id="q" placeholder="Search robotics, debate, DUET, RoboCup…" aria-label="Search competitions">
 <select id="level" aria-label="Level"><option value="">All levels</option><option>National</option><option>International</option><option>University</option><option>College</option><option>School</option></select>
 <select id="statusSel" aria-label="Status"><option value="">All statuses</option><option value="open">Registration open</option><option value="closed">Registration closed</option><option value="soon">Upcoming</option><option value="done">Completed</option></select>
 <select id="sort" aria-label="Sort"><option value="date">Sort: event date</option><option value="prize">Sort: prize pool</option><option value="name">Sort: name</option></select>
@@ -150,7 +198,7 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
 </div>
 <p class="count" id="count" aria-live="polite"></p>
 <div class="grid" id="grid"></div>
-<div class="empty" id="empty" hidden>No competition matches that search yet. Try a different word, or clear the filters.<br><br><button class="btn btn-navy" id="clearBtn" type="button">Clear filters</button></div>
+<div class="empty" id="empty" hidden><strong id="emptyTitle">No competition found / <span lang="bn">কোনো প্রতিযোগিতা পাওয়া যায়নি</span></strong><p id="emptyText" style="line-height:1.65">Try a different word — for example DUET, Robotics or Truss Trekker — or clear the search to see every competition. <span lang="bn">অন্য শব্দ দিয়ে চেষ্টা করুন, অথবা সার্চ মুছে সব প্রতিযোগিতা দেখুন।</span></p><button class="btn btn-navy" id="clearBtn" type="button">Clear search / <span lang="bn">সার্চ মুছুন</span></button></div>
 </div></section>
 
 <section id="robotics" style="padding-top:0"><div class="wrap">
@@ -307,7 +355,12 @@ var MAINTENANCE_MODE = false;
    universityClub, dateLabel, sortDate (YYYY-MM-DD), venue, fee,
    prize, prizeValue, deadline, teamSize, eligibility,
    status (open|closed|soon|done), statusLabel, about, rules[],
-   link, linkLabel, posterUrl.
+   link, linkLabel, posterUrl, keywords (optional extra search
+   words / aliases, e.g. "DUET civilization ডুয়েট"). University
+   aliases (DUET, BUET, RUET, CUET, KUET, SUST, IUT, NSU, BRAC,
+   DU / Dhaka University) are also derived automatically from the
+   organiser, institution and venue text, so a future event from
+   any of those universities is findable by its short name.
    Featured post (manual mode): isFeatured:true করে featuredUntil-এ
    শেষ তারিখ দিলে ওই competition উপরের Featured section-এ,
    list-এর সবার আগে ও Featured badge-সহ দেখাবে; তারিখ পার হলে
@@ -337,6 +390,7 @@ var COMPETITIONS = [
  rules:["Register online before 10 December 2026; one form for the whole team.","Fee ৳300 per person, payable with bKash; the international round cost is separate.","Live online project presentation on 17 December 2026.","Domains include AI, Robotics, Automation & Drone Technology, Engineering, Green Technology and more."],
  link:"https://wortec.robotecholympiad.org/",linkLabel:"Official website"},
 {id:"truss-trekker",name:"Truss Trekker — CEvilization Season 3",category:"Civil",subType:"",level:"University",isFeatured:false,featuredUntil:"",
+ keywords:"DUET CEvilization civilization civil engineering truss bridge task competition Gazipur ASCE ডুয়েট সিভিলাইজেশন ট্রাস",
  organiser:"ASCE Student Chapter, DUET",dateLabel:"1 Jan 2027",sortDate:"2027-01-01",venue:"DUET, Gazipur",
  fee:"৳1,800 per team",prize:"৳50,000 prize pool",prizeValue:50000,deadline:"10 Dec 2026",teamSize:"Max 3 members, same university",
  eligibility:"University students — team members must be from the same university",status:"closed",statusLabel:"Registration closed",
@@ -531,14 +585,51 @@ function posterHTML(c){
   +(c.venue?'<span class="poster-venue">'+esc(c.venue)+'</span>':"")
   +'</div>'+ribbon+'</div>';
 }
+/* ---- Search: name, organiser, institution, venue/city, category,
+   sub-type, level + university aliases. Case-insensitive, partial
+   and multi-word ("DUET truss" and "truss DUET" both work). ---- */
+function normalizeSearch(s){
+ return String(s||"").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g," ").replace(/\s+/g," ").trim();
+}
+var SEARCH_ALIASES=[
+ [/\bduet\b|dhaka university of engineering/,"duet dhaka university of engineering and technology gazipur ডুয়েট"],
+ [/\bbuet\b|bangladesh university of engineering/,"buet bangladesh university of engineering and technology বুয়েট"],
+ [/\bruet\b|rajshahi university of engineering/,"ruet rajshahi university of engineering and technology রুয়েট"],
+ [/\bcuet\b|chittagong university of engineering|chattogram university of engineering/,"cuet chittagong chattogram university of engineering and technology চুয়েট"],
+ [/\bkuet\b|khulna university of engineering/,"kuet khulna university of engineering and technology কুয়েট"],
+ [/\bsust\b|shahjalal university of science/,"sust shahjalal university of science and technology sylhet শাবিপ্রবি"],
+ [/\biut\b|islamic university of technology/,"iut islamic university of technology gazipur"],
+ [/\bnsu\b|north south university/,"nsu north south university নর্থ সাউথ"],
+ [/\bbrac\b/,"brac brac university ব্র্যাক"],
+ [/university of dhaka|dhaka university/,"du dhaka university university of dhaka ঢাকা বিশ্ববিদ্যালয়"],
+ [/cevilization/,"civilization civil engineering সিভিলাইজেশন"],
+ [/truss/,"truss trekker bridge ট্রাস"],
+ [/robot/,"robotics robot রোবটিক্স রোবট"],
+ [/\bcivil\b/,"civil engineering সিভিল"]
+];
+function searchText(c){
+ var base=[c.name,c.organiser,c.universityClub,c.venue,c.category,c.subType,c.level,
+  c.statusLabel,c.dateLabel,c.eligibility,c.about,c.keywords].join(" ");
+ var lower=base.toLowerCase(),extra=[];
+ SEARCH_ALIASES.forEach(function(pair){if(pair[0].test(lower))extra.push(pair[1])});
+ return normalizeSearch(base+" "+extra.join(" "));
+}
+function matchesSearch(c,q){
+ var tokens=normalizeSearch(q).split(" ").filter(Boolean);
+ if(!tokens.length)return true;
+ var hay=searchText(c),compact=hay.replace(/ /g,""),words=hay.split(" ");
+ return tokens.every(function(token){
+  if(token.length<3)return words.some(function(w){return w.indexOf(token)===0});
+  return hay.indexOf(token)!==-1||compact.indexOf(token)!==-1;
+ });
+}
 function filtered(){
- var q=state.q.trim().toLowerCase();
  var list=COMPETITIONS.filter(function(c){
   if(state.cat!=="All"&&c.category!==state.cat)return false;
   if(state.sub!=="All"&&c.subType!==state.sub)return false;
   if(state.level&&c.level!==state.level)return false;
   if(state.status&&c.status!==state.status)return false;
-  if(q){var hay=(c.name+" "+c.organiser+" "+(c.universityClub||"")+" "+c.venue+" "+c.category+" "+c.subType+" "+c.level).toLowerCase();if(hay.indexOf(q)===-1)return false}
+  if(!matchesSearch(c,state.q))return false;
   return true});
  list.sort(function(a,b){
   var fa=isFeaturedActive(a)?0:1,fb=isFeaturedActive(b)?0:1;
@@ -573,9 +664,26 @@ function updateStats(){
  +'<div class="stat"><b>'+open+'</b><span>registration open now</span></div>';
  document.getElementById("footerCount").textContent=COMPETITIONS.length;
 }
+function updateSearchUI(list){
+ var q=state.q.trim();
+ document.getElementById("clearSearch").hidden=!q;
+ document.querySelectorAll("[data-quick-search]").forEach(function(b){
+  b.setAttribute("aria-pressed",b.getAttribute("data-quick-search").toLowerCase()===q.toLowerCase()?"true":"false");
+ });
+ var sc=document.getElementById("searchCount");
+ if(q){
+  sc.innerHTML="<strong>"+list.length+"</strong> "+(list.length===1?"competition":"competitions")+" found for &ldquo;"+esc(q)+"&rdquo;";
+ }else{
+  sc.textContent=COMPETITIONS.length+" competitions listed";
+ }
+ if(!list.length){
+  document.getElementById("emptyTitle").innerHTML=(q?"&ldquo;"+esc(q)+"&rdquo; — ":"")+"No competition found / <span lang=\"bn\">কোনো প্রতিযোগিতা পাওয়া যায়নি</span>";
+ }
+}
 function render(){
  renderChips();updateStats();renderFeatured();renderSponsorHomeTop();
  var list=filtered();
+ updateSearchUI(list);
  countEl.textContent=list.length+(list.length===1?" competition":" competitions")+" found";
  var cards=list.map(card);
  var listSponsor=sponsorHTML("list","sponsor-in-list");
@@ -611,13 +719,38 @@ function openDetail(id){
 function closeDetail(){if(dialog.open)dialog.close();window.scrollTo(0,lastScroll)}
 dialog.addEventListener("click",function(e){if(e.target===dialog)closeDetail()});
 
+function scrollToCompetitions(){
+ var reduce=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+ document.getElementById("competitions").scrollIntoView({behavior:reduce?"auto":"smooth"});
+}
+function setSearch(value,scroll){
+ state.q=value;
+ document.getElementById("q").value=value;
+ render();
+ if(scroll)scrollToCompetitions();
+}
 document.getElementById("q").addEventListener("input",function(e){state.q=e.target.value;render()});
+document.getElementById("searchForm").addEventListener("submit",function(e){
+ e.preventDefault();
+ state.q=document.getElementById("q").value;
+ render();scrollToCompetitions();
+});
+document.getElementById("clearSearch").onclick=function(){
+ setSearch("",false);
+ document.getElementById("q").focus();
+};
+document.querySelectorAll("[data-quick-search]").forEach(function(b){
+ b.onclick=function(){
+  var value=b.getAttribute("data-quick-search");
+  setSearch(state.q.trim().toLowerCase()===value.toLowerCase()?"":value,true);
+ };
+});
 document.getElementById("level").addEventListener("change",function(e){state.level=e.target.value;render()});
 document.getElementById("statusSel").addEventListener("change",function(e){state.status=e.target.value;render()});
 document.getElementById("sort").addEventListener("change",function(e){state.sort=e.target.value;render()});
 document.getElementById("clearBtn").onclick=function(){state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date"};
- document.getElementById("q").value="";document.getElementById("level").value="";document.getElementById("statusSel").value="";document.getElementById("sort").value="date";render()};
-document.querySelector("[data-jump-robotics]").onclick=function(){state.cat="Robotics";render();document.getElementById("competitions").scrollIntoView({behavior:"smooth"})};
+ document.getElementById("q").value="";document.getElementById("level").value="";document.getElementById("statusSel").value="";document.getElementById("sort").value="date";render();scrollToCompetitions()};
+document.querySelector("[data-jump-robotics]").onclick=function(){state.cat="Robotics";state.q="";document.getElementById("q").value="";render();scrollToCompetitions()};
 
 /* ================= Maintenance mode ================= */
 function applyMaintenance(on){
@@ -685,7 +818,8 @@ function mapCompetitionRow(row){
   rules:rules,
   link:safeUrl(row.registration_link),
   linkLabel:row.link_label||"Register now",
-  posterUrl:safeUrl(row.poster_url)
+  posterUrl:safeUrl(row.poster_url),
+  keywords:row.keywords||""
  };
 }
 function mergeApprovedRows(rows){
