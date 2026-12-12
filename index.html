@@ -88,6 +88,22 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
 .facts{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:20px 0}.fact{background:var(--surface2);border-radius:14px;padding:14px}.fact span{display:block;font-size:.74rem;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}.fact b{line-height:1.4}
 .detail h4{font-family:Archivo,sans-serif;margin:24px 0 8px}.detail p,.detail li{color:var(--muted);line-height:1.7}
 .detail-actions{display:flex;gap:12px;flex-wrap:wrap;position:sticky;bottom:-26px;background:var(--surface);padding:16px 0;border-top:1px solid var(--line)}
+.poster-wrap{position:relative}.featured-ribbon{position:absolute;right:14px;bottom:14px;z-index:3;background:var(--amber);color:var(--amber-ink);font-size:.74rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase;border-radius:999px;padding:7px 12px;box-shadow:0 6px 18px rgba(0,0,0,.28)}
+.card.is-featured{border-color:color-mix(in srgb,var(--amber) 70%,var(--line));box-shadow:0 14px 34px rgba(255,183,3,.16),var(--shadow)}
+.sponsor-slot{position:relative;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:var(--surface);box-shadow:var(--shadow)}
+.sponsor-slot a{display:block;text-decoration:none}.sponsor-slot img{display:block;width:100%;height:auto;max-height:220px;object-fit:contain;background:var(--surface2)}
+.sponsor-label{position:absolute;top:10px;left:10px;z-index:2;background:rgba(7,26,56,.82);color:#fff;font-size:.68rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:5px 10px;pointer-events:none}
+#sponsorHomeTop{margin:16px 0}.sponsor-in-list{grid-column:1/-1}.sponsor-in-list img{max-height:180px}
+.sponsor-in-detail{margin:18px 0 4px}.sponsor-in-detail img{max-height:200px}
+#featuredSection{padding:40px 0 0}
+.featured-panel{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);background:var(--surface);border:1.5px solid color-mix(in srgb,var(--amber) 65%,var(--line));border-radius:22px;overflow:hidden;box-shadow:var(--shadow)}
+.featured-media{position:relative;min-width:0;background:var(--navy)}.featured-media .poster,.featured-media .poster-img{height:100%;min-height:320px;aspect-ratio:auto}
+.featured-body{padding:28px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.featured-eyebrow{display:inline-flex;align-self:flex-start;background:var(--amber);color:var(--amber-ink);font-size:.74rem;font-weight:900;letter-spacing:.07em;text-transform:uppercase;border-radius:999px;padding:6px 12px}
+.featured-body h2{font-size:clamp(1.5rem,3vw,2.15rem);overflow-wrap:anywhere}.featured-body p{color:var(--muted);line-height:1.65;margin:0}
+.featured-actions{margin-top:auto;display:flex;gap:10px;flex-wrap:wrap;padding-top:8px}
+@media(max-width:900px){.featured-panel{grid-template-columns:1fr}.featured-media .poster,.featured-media .poster-img{min-height:260px;aspect-ratio:4/3}}
+@media(max-width:600px){.featured-body{padding:20px}.sponsor-slot img{max-height:160px}}
 @media(max-width:900px){.hero-grid{grid-template-columns:1fr;padding:36px 0 28px}.grid{grid-template-columns:repeat(2,1fr)}.stats{grid-template-columns:repeat(2,1fr)}.two,.submit-layout{grid-template-columns:1fr}.facts{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:600px){.grid{grid-template-columns:1fr}.navlinks{display:none}.wrap{padding:0 16px}section{padding:38px 0}.facts{grid-template-columns:1fr}.card-actions{grid-template-columns:1fr 1fr}.detail{padding:18px}.form-grid{grid-template-columns:1fr}.form-grid .full{grid-column:auto}.poster{min-height:260px;padding:18px}.poster-img{min-height:260px}.detail-poster .poster{aspect-ratio:4/3;min-height:300px;padding:20px}.detail-top{align-items:flex-start}.panel{padding:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
@@ -105,6 +121,7 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
 </div>
 
 <main id="top">
+<div class="wrap"><div id="sponsorHomeTop" hidden></div></div>
 <div class="hero"><div class="wrap">
 <div class="hero-grid">
 <div>
@@ -116,6 +133,8 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
 </div>
 <div class="stats" id="stats"></div>
 </div></div>
+
+<section id="featuredSection" hidden aria-label="Featured competition"><div class="wrap" id="featuredBody"></div></section>
 
 <section id="competitions"><div class="wrap">
 <div class="sec-head"><div><h2>Competitions</h2><p class="sub">Search by name, university or topic. Open any card for the full details, or go straight to the organiser's registration page.</p></div></div>
@@ -234,7 +253,8 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
    1) Table: competitions
       Columns: id uuid, created_at timestamptz, name text,
       organiser text, university_club text, category text,
-      sub_type text, level text, featured boolean,
+      sub_type text, level text, is_featured boolean,
+      featured_until date,
       date_label text, sort_date date, venue text, fee text,
       prize text, prize_value numeric, deadline text,
       team_size text, eligibility text, registration_status text,
@@ -246,9 +266,22 @@ dialog::backdrop{background:rgba(3,10,24,.65)}
    2) Private Storage bucket: posters-pending
       Public: upload only. Admin login: read/delete.
       Pending poster কখনো public করা যাবে না।
-   3) Table: site_settings (key text primary key, value jsonb)
+   3) Table: sponsors (বিজ্ঞাপন / sponsorship banner)
+      Columns: id uuid, created_at timestamptz, title text,
+      image_url text, link_url text,
+      placement text ('home_top' / 'list' / 'detail'),
+      starts_at timestamptz, ends_at timestamptz,
+      is_active boolean.
+      RLS: public শুধু is_active=true এবং starts_at/ends_at-এর
+      মধ্যে থাকা sponsor পড়তে পারবে; যোগ/বদল/মুছে ফেলা শুধু
+      logged-in admin পারবে।
+      Featured post: competitions table-এর is_featured=true করে
+      featured_until date দিলেই ওই competition সবার উপরে
+      Featured section-এ ও list-এর প্রথমে badge-সহ দেখাবে;
+      date পার হলে নিজে নিজে normal হয়ে যাবে।
+   4) Table: site_settings (key text primary key, value jsonb)
       maintenance_mode row দিয়ে maintenance ON/OFF হবে।
-   4) RLS: public শুধু status='approved' competition পড়তে পারবে,
+   5) RLS: public শুধু status='approved' competition পড়তে পারবে,
       নতুন submission status='pending' হিসেবে insert করতে পারবে।
       Pending পড়া, Approve/Reject ও maintenance বদলানো শুধু
       logged-in admin account পারবে।
@@ -269,25 +302,33 @@ var MAINTENANCE_MODE = false;
    cards, detail view and Register buttons all render from here.
    To sync with the Campus Competition app, edit this list only:
    add / remove / update entries, keep the same fields.
-   Fields: id, name, category, subType, level, featured, organiser,
+   Fields: id, name, category, subType, level, isFeatured,
+   featuredUntil (YYYY-MM-DD or ""), organiser,
    universityClub, dateLabel, sortDate (YYYY-MM-DD), venue, fee,
    prize, prizeValue, deadline, teamSize, eligibility,
    status (open|closed|soon|done), statusLabel, about, rules[],
    link, linkLabel, posterUrl.
+   Featured post (manual mode): isFeatured:true করে featuredUntil-এ
+   শেষ তারিখ দিলে ওই competition উপরের Featured section-এ,
+   list-এর সবার আগে ও Featured badge-সহ দেখাবে; তারিখ পার হলে
+   automatic normal হয়ে যাবে। Default-এ কোনোটাই featured নয় —
+   date অনুযায়ী closing-soon competition-গুলোই আগে দেখায়।
+   Backend connect হলে Admin panel থেকে Featured ON/OFF ও
+   expiry date দেওয়া যাবে, প্রতিবার coding লাগবে না।
    posterUrl খালি থাকলে নাম, category ও date দিয়ে পরিষ্কার
    generated poster card দেখাবে; আসল poster থাকলে তার public
    image URL বসাবেন। Never invent a fee or link — use
    "Check official page" / link:"".
    ============================================================ */
 var COMPETITIONS = [
-{id:"naro-2026",name:"NARO 2026 — National AI & Robotics Olympiad",category:"Robotics / AI",subType:"Mission Challenge",level:"National",featured:true,
+{id:"naro-2026",name:"NARO 2026 — National AI & Robotics Olympiad",category:"Robotics / AI",subType:"Mission Challenge",level:"National",isFeatured:false,featuredUntil:"",
  organiser:"National AI & Robotics Olympiad (NARO)",dateLabel:"30 Dec 2026",sortDate:"2026-12-30",venue:"Canadian University of Bangladesh, Dhaka",
  fee:"৳300 (early bird ৳250)",prize:"",prizeValue:0,deadline:"Registration going on — check official page",teamSize:"Check official page",
  eligibility:"Students across Bangladesh — check official page for categories",status:"open",statusLabel:"Registration open",
  about:"A national AI and robotics olympiad designed to inspire the next generation of innovators, problem-solvers and technology leaders across Bangladesh. The selection stage includes an online MCQ round before the national round in Dhaka.",
  rules:["Registration fee ৳300; early-bird fee ৳250.","Selection includes a 40-question online MCQ round.","Confirm your category, team size and schedule on the official registration page."],
  link:"https://tickngo.site/naro26",linkLabel:"Register now"},
-{id:"wortec-2027",name:"WORTEC 2027 — Bangladesh National Round",category:"Robotics",subType:"Mission Challenge",level:"National",featured:true,
+{id:"wortec-2027",name:"WORTEC 2027 — Bangladesh National Round",category:"Robotics",subType:"Mission Challenge",level:"National",isFeatured:false,featuredUntil:"",
  organiser:"Robo Tech Valley with Malaysia Young Scientists Organisation (MYSO)",dateLabel:"17 Dec 2026 (online judging) · Award ceremony 19 Dec 2026",sortDate:"2026-12-17",
  venue:"Online live judging · Award ceremony at University of Dhaka",fee:"৳300 per person",prize:"৳5,000,000+ in medals & cash (international)",prizeValue:5000000,
  deadline:"10 Dec 2026",teamSize:"Team — one form for the whole team",eligibility:"Kindergarten to university, teachers, researchers and special-needs participants, across 8 domains",
@@ -295,63 +336,63 @@ var COMPETITIONS = [
  about:"World Technova STEM TVET Competition, Bangladesh national round. Students present their projects live to judges in an online video meeting, so anyone can take part from anywhere in the country. The best innovators move on to the international round in Kuala Lumpur, Malaysia, 28 January – 1 February 2027.",
  rules:["Register online before 10 December 2026; one form for the whole team.","Fee ৳300 per person, payable with bKash; the international round cost is separate.","Live online project presentation on 17 December 2026.","Domains include AI, Robotics, Automation & Drone Technology, Engineering, Green Technology and more."],
  link:"https://wortec.robotecholympiad.org/",linkLabel:"Official website"},
-{id:"truss-trekker",name:"Truss Trekker — CEvilization Season 3",category:"Civil",subType:"",level:"University",featured:true,
+{id:"truss-trekker",name:"Truss Trekker — CEvilization Season 3",category:"Civil",subType:"",level:"University",isFeatured:false,featuredUntil:"",
  organiser:"ASCE Student Chapter, DUET",dateLabel:"1 Jan 2027",sortDate:"2027-01-01",venue:"DUET, Gazipur",
  fee:"৳1,800 per team",prize:"৳50,000 prize pool",prizeValue:50000,deadline:"10 Dec 2026",teamSize:"Max 3 members, same university",
  eligibility:"University students — team members must be from the same university",status:"closed",statusLabel:"Registration closed",
  about:"Build a popsicle-stick truss bridge and load it to failure. Materials are provided by the organisers. Judging is 70% efficiency (failure load divided by the bridge's own weight) and 30% viva and 2D drawing. Prize pool ৳50,000: Winner ৳24,000, 1st Runner-up ৳16,000, 2nd Runner-up ৳10,000.",
  rules:["Team of maximum 3 members, all from the same university.","500±50 popsicle sticks, hot glue and glue gun provided; maximum 250 sticks usable in the bridge.","Efficiency = failure load / self-weight (70% of score); viva & 2D drawing (30%).","Full rulebook is on the official CEvilization website."],
  link:"https://ascechapter.duet.ac.bd/cevilization/19",linkLabel:"Official registration page"},
-{id:"iro-vienna",name:"28th International Robot Olympiad (IRO)",category:"Robotics",subType:"Mission Challenge",level:"International",featured:false,
+{id:"iro-vienna",name:"28th International Robot Olympiad (IRO)",category:"Robotics",subType:"Mission Challenge",level:"International",isFeatured:false,featuredUntil:"",
  organiser:"International Robot Olympiad (IRO)",dateLabel:"12–16 Jan 2027",sortDate:"2027-01-12",venue:"Vienna, Austria",
  fee:"Check official page",prize:"",prizeValue:0,deadline:"National selection completed",teamSize:"National team",
  eligibility:"Selected through each country's national round — Bangladesh's 8-member team is already selected",status:"soon",statusLabel:"Upcoming — Bangladesh team selected",
  about:"The 28th International Robot Olympiad in Vienna, Austria. Bangladesh will be represented by 8 students selected through IRO Bangladesh Open 2026, organised by the Bangladesh Open Source Network (BdOSN).",
  rules:["Entry is through national selection, not direct registration.","Bangladesh team selected via IRO Bangladesh Open 2026.","Check the official page for categories and schedule."],
  link:"https://www.bdosn.org/blog/blog/bangladesh-team-to-compete-in-28th-international-robot-olympiad-in-austria",linkLabel:"Official announcement"},
-{id:"vex-2027",name:"VEX Robotics World Championship 2027",category:"Robotics",subType:"Robo Fight",level:"International",featured:false,
+{id:"vex-2027",name:"VEX Robotics World Championship 2027",category:"Robotics",subType:"Robo Fight",level:"International",isFeatured:false,featuredUntil:"",
  organiser:"VEX Robotics",dateLabel:"23–30 Apr 2027",sortDate:"2027-04-23",venue:"Las Vegas Convention Center, Las Vegas, USA",
  fee:"Check official page",prize:"",prizeValue:0,deadline:"Qualify through official VEX events",teamSize:"School / university teams by division",
  eligibility:"Qualifying teams from VEX IQ, VEX V5 and VEX U divisions",status:"soon",statusLabel:"Upcoming",
  about:"The VEX Robotics World Championship 2027 in Las Vegas, spread across two events: 23–26 April for VEX V5 High School, VEX U and VEX AIR Drone, and 27–30 April for VEX V5 Middle School and VEX IQ divisions. Confirm final details on the official VEX Worlds site.",
  rules:["Teams qualify through official VEX competition events.","Two event windows by division — check which one your division plays in.","Confirm dates, venue and registration on the official site before booking travel."],
  link:"https://www.instagram.com/p/Dgi44uwDS5E/",linkLabel:"Official announcement"},
-{id:"first-2027",name:"FIRST Championship 2027",category:"Robotics",subType:"Mission Challenge",level:"International",featured:false,
+{id:"first-2027",name:"FIRST Championship 2027",category:"Robotics",subType:"Mission Challenge",level:"International",isFeatured:false,featuredUntil:"",
  organiser:"FIRST",dateLabel:"28 Apr – 1 May 2027",sortDate:"2027-04-28",venue:"George R. Brown Convention Center, Houston, Texas, USA",
  fee:"Check official page",prize:"",prizeValue:0,deadline:"Qualify through regional / district events",teamSize:"Team-based, by program",
  eligibility:"Qualifying FIRST Robotics Competition, FIRST Tech Challenge and FIRST LEGO League teams",status:"soon",statusLabel:"Upcoming",
  about:"The FIRST Championship returns to Houston's George R. Brown Convention Center, 28 April – 1 May 2027, bringing together qualifying teams from FIRST's robotics programs around the world.",
  rules:["Teams advance from regional, district and state events.","Visitor registration and hotel guidance are published by FIRST closer to the event.","Check the official page for program schedules."],
  link:"https://help.firstinspires.org/s/article/Where-will-FIRST-Championship-be-in-2025-2026-and-2027",linkLabel:"Official website"},
-{id:"eurobot-2027",name:"Eurobot 2027 Finals",category:"Robotics",subType:"Mission Challenge",level:"International",featured:false,
+{id:"eurobot-2027",name:"Eurobot 2027 Finals",category:"Robotics",subType:"Mission Challenge",level:"International",isFeatured:false,featuredUntil:"",
  organiser:"Eurobot",dateLabel:"5–8 May 2027",sortDate:"2027-05-05",venue:"Parc Expo Les Oudairies, La Roche-sur-Yon, France",
  fee:"Check official page",prize:"",prizeValue:0,deadline:"Qualify through national contests",teamSize:"Student teams",
  eligibility:"Teams of young people in student projects or independent clubs; countries from all continents welcome",status:"soon",statusLabel:"Upcoming",
  about:"The senior finals of Eurobot, the international student robotics contest, held 5–8 May 2027 in La Roche-sur-Yon, France. The 2027 game theme is “The Legend of Camelot”; official rules are published on the Eurobot website.",
  rules:["Qualify through your national Eurobot contest where one exists.","2027 game rules and homologation checklist are on the official site.","Robots must pass official inspection (homologation) to compete."],
  link:"https://www.eurobot.org/event/eurobot-finals-3/",linkLabel:"Official website"},
-{id:"robocup-2027",name:"RoboCup 2027",category:"Robotics",subType:"Robo Soccer",level:"International",featured:false,
+{id:"robocup-2027",name:"RoboCup 2027",category:"Robotics",subType:"Robo Soccer",level:"International",isFeatured:false,featuredUntil:"",
  organiser:"RoboCup Federation / RoboCup Germany",dateLabel:"15–21 Jun 2027",sortDate:"2027-06-15",venue:"Nuremberg Exhibition Center, Nuremberg, Germany",
  fee:"Check official page",prize:"",prizeValue:0,deadline:"League applications — check your league page",teamSize:"League-based teams",
  eligibility:"Research and student teams by league; major-league participants must be 18+, younger students join RoboCupJunior",status:"soon",statusLabel:"Upcoming",
  about:"The RoboCup World Championship comes to Nuremberg, Germany, 15–21 June 2027 — robot soccer leagues, RoboCupRescue, RoboCup@Home, RoboCupIndustrial and RoboCupJunior, all under one roof.",
  rules:["Each league runs its own application and qualification process.","Humanoid Soccer League: pre-application 27 Dec 2026, submission deadline 24 Jan 2027.","Check your league's official page for rules and deadlines."],
  link:"https://junior.robocup.org/robocup-2027-nuremberg/",linkLabel:"Official website"},
-{id:"wro-final-2027",name:"WRO 2027 International Final",category:"Robotics",subType:"Line Follower",level:"International",featured:false,
+{id:"wro-final-2027",name:"WRO 2027 International Final",category:"Robotics",subType:"Line Follower",level:"International",isFeatured:false,featuredUntil:"",
  organiser:"World Robot Olympiad (WRO) Association",dateLabel:"4–6 Nov 2027",sortDate:"2027-11-04",venue:"New Delhi, India",
  fee:"Check official page",prize:"",prizeValue:0,deadline:"Qualify through your national WRO season",teamSize:"2–3 students with a coach (by category)",
  eligibility:"National-round winners qualify through their country's WRO season",status:"soon",statusLabel:"Upcoming",
  about:"The World Robot Olympiad 2027 International Final in New Delhi, India, 4–6 November 2027. The 2027 season theme is “The Future of Work”. Teams qualify through their national WRO season — in Bangladesh, through WRO Bangladesh.",
  rules:["No direct entry — qualify through your national season.","2027 theme: The Future of Work.","Categories, age groups and rules are published by the WRO Association."],
  link:"https://wro-association.org/world-robot-olympiad-international-final-2026-concludes-in-puerto-rico-india-announced-as-2027-host/",linkLabel:"Official announcement"},
-{id:"wro-bd-2027",name:"WRO Bangladesh 2027 — Smart Warehouse",category:"Robotics",subType:"Line Follower",level:"National",featured:false,
+{id:"wro-bd-2027",name:"WRO Bangladesh 2027 — Smart Warehouse",category:"Robotics",subType:"Line Follower",level:"National",isFeatured:false,featuredUntil:"",
  organiser:"World Robot Olympiad Bangladesh (WROBd)",dateLabel:"2027 season — date TBA",sortDate:"2027-12-31",venue:"Bangladesh (national round) — check official page",
  fee:"Check official page",prize:"",prizeValue:0,deadline:"Check official page",teamSize:"Team with coach — check official page",
  eligibility:"Future Engineers Senior: ages 14–19 · Advanced: ages 18–23 (ages 18–19 may choose either)",status:"soon",statusLabel:"Upcoming — rules released",
  about:"Smart Warehouse is the new WRO Future Engineers challenge from the 2027 season: build an autonomous mobile robot that can perceive its environment, navigate, make decisions and handle objects — inspired by real warehouse automation. Official game rules are already available, so teams can start preparing now. National winners go on to the WRO International Final.",
  rules:["Senior division ages 14–19; Advanced division ages 18–23.","Official game rules, game mat file and documentation rubric are available now.","Registration date and fee will be announced on the official WRO Bangladesh page."],
  link:"https://wrobd.org/smart-warehouse-online-session/",linkLabel:"Official website"},
-{id:"iro-bd-2026",name:"IRO Bangladesh Open 2026",category:"Robotics",subType:"Mission Challenge",level:"National",featured:false,
+{id:"iro-bd-2026",name:"IRO Bangladesh Open 2026",category:"Robotics",subType:"Mission Challenge",level:"National",isFeatured:false,featuredUntil:"",
  organiser:"Bangladesh Open Source Network (BdOSN), hosted by University of Asia Pacific (UAP)",dateLabel:"11–12 Sep 2026",sortDate:"2026-09-11",
  venue:"University of Asia Pacific (UAP), Dhaka",fee:"Check official page",prize:"3 gold · 7 silver · 10 bronze medals",prizeValue:0,
  deadline:"Completed",teamSize:"School & college students",eligibility:"School and college students from across Bangladesh",status:"done",statusLabel:"Completed",
@@ -360,6 +401,29 @@ var COMPETITIONS = [
  link:"https://cse.uap-bd.edu/office/posts/164/",linkLabel:"Official report"}
 ];
 /* ================= end of COMPETITIONS data ================= */
+
+/* ============================================================
+   SPONSORS — advertisement / sponsorship banners.
+   Manual mode-এ এই list খালি থাকে, তাই website-এ কোনো
+   বিজ্ঞাপনের খালি box বা placeholder দেখায় না — website
+   একদম normal থাকে। Sponsor যোগ হলেই banner show করবে,
+   মেয়াদ শেষ হলে নিজে নিজে লুকিয়ে যাবে।
+   Backend (Supabase) connect হলে এই একই তথ্য Admin panel
+   থেকে `sponsors` table-এ যোগ করা যাবে — প্রতিবার coding
+   লাগবে না। Fields:
+     title, image_url, link_url,
+     placement: "home_top" (header-এর নিচে) /
+                "list" (competition card-গুলোর মাঝে) /
+                "detail" (competition detail page-এ),
+     starts_at, ends_at (date/time; খালি = সীমা নেই),
+     is_active: true/false
+   Example shape (manual mode-এ দরকার হলে):
+   {title:"Sponsor name",image_url:"https://…/banner.jpg",
+    link_url:"https://…",placement:"home_top",
+    starts_at:"2027-01-01",ends_at:"2027-01-31",is_active:true}
+   ============================================================ */
+var SPONSORS = [];
+/* ================= end of SPONSORS data ================= */
 
 var state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date"};
 var grid=document.getElementById("grid"),countEl=document.getElementById("count"),emptyEl=document.getElementById("empty");
@@ -384,6 +448,69 @@ function renderChips(){
  var subs=["All","Line Follower","Robo Soccer","Robo Fight","Mission Challenge"];
  chips(document.getElementById("subChips"),subs,state.sub,function(v){state.sub=v;if(v!=="All"&&state.cat==="Civil")state.cat="All";render()});
 }
+/* ---- Featured post + sponsor helpers ---- */
+function parseDateBound(value,endOfDay){
+ if(!value)return null;
+ var text=String(value).trim();if(!text)return null;
+ if(/^\d{4}-\d{2}-\d{2}$/.test(text))text+=endOfDay?"T23:59:59":"T00:00:00";
+ var d=new Date(text);
+ return isNaN(d.getTime())?null:d;
+}
+function isFeaturedActive(c){
+ var flag=(c.isFeatured!==undefined?c.isFeatured:(c.is_featured!==undefined?c.is_featured:c.featured));
+ if(!flag)return false;
+ var until=parseDateBound(c.featuredUntil||c.featured_until||"",true);
+ return !until||until.getTime()>=Date.now();
+}
+function sponsorIsLive(sp,placement){
+ if(!sp||sp.placement!==placement)return false;
+ if(sp.is_active===false||sp.isActive===false)return false;
+ if(!safeUrl(sp.image_url||sp.imageUrl))return false;
+ var now=Date.now();
+ var starts=parseDateBound(sp.starts_at||sp.startsAt||"",false);
+ var ends=parseDateBound(sp.ends_at||sp.endsAt||"",true);
+ if(starts&&starts.getTime()>now)return false;
+ if(ends&&ends.getTime()<now)return false;
+ return true;
+}
+function sponsorHTML(placement,extraClass){
+ var sp=null;
+ (SPONSORS||[]).forEach(function(x){if(!sp&&sponsorIsLive(x,placement))sp=x});
+ if(!sp)return "";
+ var img='<img src="'+esc(safeUrl(sp.image_url||sp.imageUrl))+'" alt="'+esc(sp.title||"Sponsor")+'" loading="lazy">';
+ var link=safeUrl(sp.link_url||sp.linkUrl);
+ var inner=link?'<a href="'+esc(link)+'" target="_blank" rel="noopener sponsored" aria-label="'+esc(sp.title||"Sponsor")+' (sponsored link)">'+img+'</a>':img;
+ return '<div class="sponsor-slot '+(extraClass||"")+'" role="complementary" aria-label="Sponsored"><span class="sponsor-label">Sponsored</span>'+inner+'</div>';
+}
+function renderSponsorHomeTop(){
+ var el=document.getElementById("sponsorHomeTop");
+ var html=sponsorHTML("home_top","");
+ el.innerHTML=html;el.hidden=!html;
+}
+function featuredCompetition(){
+ var list=COMPETITIONS.filter(isFeaturedActive);
+ list.sort(function(a,b){return String(a.sortDate||"9999-12-31")<String(b.sortDate||"9999-12-31")?-1:1});
+ return list.length?list[0]:null;
+}
+function renderFeatured(){
+ var section=document.getElementById("featuredSection"),body=document.getElementById("featuredBody");
+ var c=featuredCompetition();
+ if(!c){section.hidden=true;body.innerHTML="";return}
+ var linkUrl=safeUrl(c.link);
+ var organiser=c.universityClub?c.organiser+" · "+c.universityClub:c.organiser;
+ section.hidden=false;
+ body.innerHTML='<div class="featured-panel">'
+ +'<div class="featured-media">'+posterHTML(c)+'</div>'
+ +'<div class="featured-body"><span class="featured-eyebrow">★ Featured competition</span>'
+ +'<h2>'+esc(c.name)+'</h2><p>'+esc(organiser)+'</p>'
+ +(c.prize?'<div class="prize">'+esc(c.prize)+'</div>':"")
+ +'<ul class="meta"><li><span>Date</span> <b>'+esc(c.dateLabel)+'</b></li><li><span>Venue</span> '+esc(c.venue)+'</li><li><span>Fee</span> <b>'+esc(c.fee||"Check official page")+'</b></li><li><span>Deadline</span> '+esc(c.deadline)+'</li></ul>'
+ +'<div class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</div>'
+ +'<div class="featured-actions"><button class="btn btn-navy" type="button" data-detail="'+esc(c.id)+'">Details</button>'
+ +(linkUrl?'<a class="btn btn-amber" href="'+esc(linkUrl)+'" target="_blank" rel="noopener">'+esc(c.linkLabel||"Register now")+' ↗</a>':"")
+ +'</div></div></div>';
+ body.querySelectorAll("[data-detail]").forEach(function(b){b.onclick=function(){openDetail(b.getAttribute("data-detail"))}});
+}
 function posterTheme(c){
  var text=String(c.id||c.name||"competition"),sum=0;
  for(var i=0;i<text.length;i++)sum+=text.charCodeAt(i)*(i+3);
@@ -391,8 +518,9 @@ function posterTheme(c){
 }
 function posterHTML(c){
  var posterUrl=safeUrl(c.posterUrl);
+ var ribbon=isFeaturedActive(c)?'<span class="featured-ribbon">★ Featured</span>':"";
  if(posterUrl){
-  return '<img class="poster-img" src="'+esc(posterUrl)+'" alt="Poster for '+esc(c.name)+'" loading="lazy">';
+  return '<span class="poster-wrap" style="display:block"><img class="poster-img" src="'+esc(posterUrl)+'" alt="Poster for '+esc(c.name)+'" loading="lazy">'+ribbon+'</span>';
  }
  var category=c.subType?c.category+" · "+c.subType:c.category;
  var titleClass=String(c.name||"").length>52?"poster-title long":"poster-title";
@@ -401,7 +529,7 @@ function posterHTML(c){
   +'<div class="poster-bottom"><p class="'+titleClass+'">'+esc(c.name)+'</p>'
   +'<span class="poster-date">'+esc(c.dateLabel||"Date: check official page")+'</span>'
   +(c.venue?'<span class="poster-venue">'+esc(c.venue)+'</span>':"")
-  +'</div></div>';
+  +'</div>'+ribbon+'</div>';
 }
 function filtered(){
  var q=state.q.trim().toLowerCase();
@@ -412,9 +540,13 @@ function filtered(){
   if(state.status&&c.status!==state.status)return false;
   if(q){var hay=(c.name+" "+c.organiser+" "+(c.universityClub||"")+" "+c.venue+" "+c.category+" "+c.subType+" "+c.level).toLowerCase();if(hay.indexOf(q)===-1)return false}
   return true});
- if(state.sort==="date")list.sort(function(a,b){return String(a.sortDate||"9999-12-31")<String(b.sortDate||"9999-12-31")?-1:1});
- if(state.sort==="prize")list.sort(function(a,b){return Number(b.prizeValue||0)-Number(a.prizeValue||0)});
- if(state.sort==="name")list.sort(function(a,b){return String(a.name).localeCompare(String(b.name))});
+ list.sort(function(a,b){
+  var fa=isFeaturedActive(a)?0:1,fb=isFeaturedActive(b)?0:1;
+  if(fa!==fb)return fa-fb;
+  if(state.sort==="prize")return Number(b.prizeValue||0)-Number(a.prizeValue||0);
+  if(state.sort==="name")return String(a.name).localeCompare(String(b.name));
+  return String(a.sortDate||"9999-12-31")<String(b.sortDate||"9999-12-31")?-1:1;
+ });
  return list;
 }
 function card(c){
@@ -422,9 +554,9 @@ function card(c){
  var linkUrl=safeUrl(c.link);
  var link=linkUrl?'<a class="btn btn-amber" href="'+esc(linkUrl)+'" target="_blank" rel="noopener">'+esc(c.linkLabel||"Register now")+' ↗</a>':'<span class="btn btn-line" aria-disabled="true">Check official page</span>';
  var organiser=c.universityClub?c.organiser+" · "+c.universityClub:c.organiser;
- return '<article class="card">'
+ return '<article class="card'+(isFeaturedActive(c)?" is-featured":"")+'">'
  +'<button class="poster-button" type="button" data-detail="'+esc(c.id)+'" aria-label="View details for '+esc(c.name)+'">'+posterHTML(c)+'</button>'
- +'<div class="card-body"><div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(c.level)+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(c.featured?'<span class="badge feat">Featured</span>':"")+'</div>'
+ +'<div class="card-body"><div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(c.level)+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">★ Featured</span>':"")+'</div>'
  +'<h3>'+esc(c.name)+'</h3><div class="org">'+esc(organiser)+'</div>'+prize
  +'<ul class="meta"><li><span>Date</span> <b>'+esc(c.dateLabel)+'</b></li><li><span>Venue</span> '+esc(c.venue)+'</li><li><span>Fee</span> <b>'+esc(c.fee||"Check official page")+'</b></li><li><span>Deadline</span> '+esc(c.deadline)+'</li></ul>'
  +'<div class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</div>'
@@ -442,10 +574,13 @@ function updateStats(){
  document.getElementById("footerCount").textContent=COMPETITIONS.length;
 }
 function render(){
- renderChips();updateStats();
+ renderChips();updateStats();renderFeatured();renderSponsorHomeTop();
  var list=filtered();
  countEl.textContent=list.length+(list.length===1?" competition":" competitions")+" found";
- grid.innerHTML=list.map(card).join("");
+ var cards=list.map(card);
+ var listSponsor=sponsorHTML("list","sponsor-in-list");
+ if(listSponsor&&cards.length)cards.splice(Math.min(3,cards.length),0,listSponsor);
+ grid.innerHTML=cards.join("");
  emptyEl.hidden=list.length!==0;grid.hidden=list.length===0;
  grid.querySelectorAll("[data-detail]").forEach(function(b){b.onclick=function(){openDetail(b.getAttribute("data-detail"))}});
 }
@@ -461,8 +596,9 @@ function openDetail(id){
  var rules=Array.isArray(c.rules)?c.rules:String(c.rules||"").split(/\n+/).filter(Boolean);
  detailBody.innerHTML='<div class="detail-top"><button class="btn btn-line" type="button" id="backBtn">← Back to competitions</button><span class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</span></div>'
  +'<div class="detail-poster">'+poster+'</div>'
- +'<div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(c.level)+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(c.featured?'<span class="badge feat">Featured</span>':"")+'</div>'
+ +'<div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(c.level)+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">★ Featured</span>':"")+'</div>'
  +'<h2 id="dTitle">'+esc(c.name)+'</h2><p>Organised by <strong>'+esc(c.organiser)+'</strong>'+(c.universityClub?' · '+esc(c.universityClub):"")+'</p>'
+ +sponsorHTML("detail","sponsor-in-detail")
  +'<div class="facts">'+fact("Event date",c.dateLabel)+fact("Registration deadline",c.deadline)+fact("Venue",c.venue)+fact("Entry fee",c.fee)+fact("Prize",c.prize)+fact("Team size",c.teamSize)+fact("Who can join",c.eligibility)+'</div>'
  +'<h4>About this competition</h4><p>'+esc(c.about||"Check the official page for full details.")+'</p>'
  +(rules.length?'<h4>Rules &amp; key points</h4><ul>'+rules.map(function(r){return "<li>"+esc(r)+"</li>"}).join("")+'</ul>':"")
@@ -530,7 +666,8 @@ function mapCompetitionRow(row){
   category:row.category||"Other",
   subType:row.sub_type||"",
   level:row.level||"National",
-  featured:!!row.featured,
+  isFeatured:!!(row.is_featured!==undefined?row.is_featured:row.featured),
+  featuredUntil:row.featured_until||"",
   organiser:row.organiser||"Check official page",
   universityClub:row.university_club||"",
   dateLabel:row.date_label||"Check official page",
@@ -560,7 +697,7 @@ function mergeApprovedRows(rows){
   if(found>=0)COMPETITIONS[found]=mapped;else COMPETITIONS.push(mapped);
  });
 }
-var PUBLIC_COLUMNS="id,name,organiser,university_club,category,sub_type,level,featured,date_label,sort_date,venue,fee,prize,prize_value,deadline,team_size,eligibility,registration_status,status_label,about,rules,registration_link,link_label,poster_url,created_at";
+var PUBLIC_COLUMNS="id,name,organiser,university_club,category,sub_type,level,is_featured,featured_until,date_label,sort_date,venue,fee,prize,prize_value,deadline,team_size,eligibility,registration_status,status_label,about,rules,registration_link,link_label,poster_url,created_at";
 async function loadApprovedCompetitions(){
  var rows=await supabaseFetch("/rest/v1/competitions?select="+PUBLIC_COLUMNS+"&status=eq.approved&order=sort_date.asc.nullslast,created_at.desc");
  mergeApprovedRows(rows||[]);
@@ -571,6 +708,12 @@ function parseMaintenanceValue(value){
  if(value===true||value==="true")return true;
  if(value&&typeof value==="object")return value.enabled===true||value.value===true||value.maintenance_mode===true;
  return false;
+}
+async function loadSponsors(){
+ try{
+  var rows=await supabaseFetch("/rest/v1/sponsors?select=id,title,image_url,link_url,placement,starts_at,ends_at,is_active&is_active=eq.true");
+  if(Array.isArray(rows)){SPONSORS=rows;render()}
+ }catch(e){/* sponsors table না থাকলে বা কোনো active sponsor না থাকলে slot লুকানোই থাকবে */}
 }
 async function loadMaintenanceSetting(){
  var rows=await supabaseFetch("/rest/v1/site_settings?select=key,value&key=eq.maintenance_mode");
@@ -593,6 +736,7 @@ async function loadBackend(){
  var problems=[];
  try{await loadMaintenanceSetting()}catch(e){problems.push("maintenance setting")}
  try{await loadApprovedCompetitions()}catch(e){problems.push("approved competitions")}
+ await loadSponsors();
  if(problems.length){
   document.getElementById("submitModeNote").textContent="Backend connect করা আছে, কিন্তু "+problems.join(" ও ")+" load করা যায়নি। Manual list দেখানো হচ্ছে; পরে আবার চেষ্টা করুন।";
  }
@@ -692,7 +836,7 @@ async function submitToSupabase(v){
  var rules=v.rules?v.rules.split(/\n+/).map(function(x){return x.trim()}).filter(Boolean):[];
  var payload={
   name:v.name,organiser:v.organiser,university_club:v.universityClub,
-  category:v.category,sub_type:v.subType,level:v.level,featured:false,
+  category:v.category,sub_type:v.subType,level:v.level,is_featured:false,featured_until:null,
   date_label:v.date||"Check official page",sort_date:null,
   venue:v.venue||"Check official page",fee:v.fee||"Check official page",
   prize:v.prize,prize_value:0,deadline:v.deadline||"Check official page",
@@ -828,6 +972,10 @@ function renderAdmin(){
  +'<div class="admin-grid">'
  +'<div class="two"><div class="admin-card"><h4>Pending যাচাই</h4><p>Submitter-এর নাম, contact, সময়, official link, fee, deadline ও poster দেখে সিদ্ধান্ত নিন। সন্দেহজনক link বা payment তথ্য থাকলে Reject করুন।</p></div>'
  +'<div class="admin-card"><h4>Poster workflow</h4><p>Pending poster private storage-এ থাকবে। নিজে download করে যাচাই করুন; দরকার হলে পরিষ্কার public/Blogger image link বসিয়ে তারপর Approve করুন। Account access বা secret key কাউকে দিতে হবে না।</p></div></div>'
+ +'<div class="two"><div class="admin-card"><h4>★ Featured post (সবার উপরে দেখানো)</h4>'
+ +'<p>কোনো organiser Featured post কিনলে Admin panel-এ ওই competition-টা select করে <strong>Featured ON</strong> করবেন আর <strong>featured_until</strong>-এ শেষ তারিখ দেবেন। তখনই সেটা website-এর উপরের Featured section-এ, list-এর সবার আগে এবং poster-এ <strong>★ Featured</strong> badge-সহ দেখাবে। তারিখ পার হলে নিজে নিজে normal জায়গায় ফিরে যাবে। প্রতিবার coding করতে হবে না — Supabase connect হওয়ার পর এই control Admin panel-এই থাকবে। এখন manual mode-এ কোনো competition featured নয়; date অনুযায়ী closing-soon গুলোই আগে দেখায়।</p></div>'
+ +'<div class="admin-card"><h4>Sponsorship বিজ্ঞাপন (ad banner)</h4>'
+ +'<p>Sponsor পেলে Admin panel-এ sponsor-এর <strong>banner image, link, placement</strong> (home_top = header-এর নিচে / list = card-গুলোর মাঝে / detail = detail page-এ) আর <strong>starts_at–ends_at</strong> তারিখ দিয়ে <strong>is_active ON</strong> করবেন। ওই তারিখের মধ্যে banner-টা “Sponsored” label-সহ automatic show করবে, click করলে sponsor-এর link নতুন tab-এ খুলবে; মেয়াদ শেষ হলে নিজে নিজে লুকিয়ে যাবে। কোনো sponsor না থাকলে কোনো খালি box বা placeholder দেখাবে না — website একদম normal থাকবে। প্রতিবার coding লাগবে না; এখন manual mode-এ sponsor list খালি।</p></div></div>'
  +loginSection
  +'</div>';
 }
