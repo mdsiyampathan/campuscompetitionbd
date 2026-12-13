@@ -774,7 +774,7 @@ var SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYm
    login করলেও Admin data/action পাবে না। আসল সুরক্ষা
    Supabase Auth + RLS policy — এই allowlist তার উপরে বাড়তি
    একটি স্তর। Password এখানে বা কোথাও লেখা যাবে না। */
-var OWNER_EMAIL = "";
+var OWNER_EMAIL = "mdsiyam1234sa@gmail.com";
 
 /* Maintenance switch for manual mode.
    true করে GitHub-এ আবার upload করলে visitor-রা
@@ -2263,7 +2263,7 @@ function renderAdmin(){
  }else if(!adminSession){
   var lockLeft=Math.max(0,Math.ceil((adminLockUntil-Date.now())/1000));
   loginSection='<div class="admin-card"><h3>Admin login</h3>'
-  +'<p>শুধু owner account দিয়ে login করুন। Password সরাসরি Supabase Auth-এ যাবে; এই file, GitHub বা browser storage-এ save হবে না। Session শুধু এই tab-এর memory-তে থাকবে এবং কিছুক্ষণ ব্যবহার না করলে নিজে নিজে lock হয়ে যাবে। সফল login-এর আগে কোনো submission, contact, poster বা Admin action দেখা/করা যাবে না।</p>'
+  +'<p><strong>Login ready।</strong> শুধু owner account দিয়ে login করুন। Password সরাসরি Supabase Auth-এ যাবে; এই file, GitHub বা browser storage-এ save হবে না। Session শুধু এই tab-এর memory-তে থাকবে এবং কিছুক্ষণ ব্যবহার না করলে নিজে নিজে lock হয়ে যাবে। সফল login-এর আগে কোনো submission, contact, poster বা Admin action দেখা/করা যাবে না।</p>'
   +(lockLeft?'<p class="note"><strong>Login সাময়িকভাবে lock আছে।</strong> আবার চেষ্টা করতে পারবেন <span id="adminLockCountdown">'+Math.floor(lockLeft/60)+':'+String(lockLeft%60).padStart(2,"0")+'</span> পরে।</p>':"")
   +'<form id="adminLoginForm"><label>Admin email<input type="email" name="email" required autocomplete="username"'+(lockLeft?" disabled":"")+'></label>'
   +'<label>Admin password<input type="password" name="password" required autocomplete="current-password"'+(lockLeft?" disabled":"")+'></label>'
@@ -2277,7 +2277,7 @@ function renderAdmin(){
   +adminTabsHTML()
   +adminSectionHTML();
  }
- adminBody.innerHTML='<div class="detail-top"><button class="btn btn-line" type="button" data-admin-action="close">← Back to website</button><span class="badge '+(configured?"feat":"cat")+'">'+(configured?"Backend connected":"Manual mode")+'</span></div>'
+ adminBody.innerHTML='<div class="detail-top"><button class="btn btn-line" type="button" data-admin-action="close">← Back to website</button><span class="badge '+(configured?"feat":"cat")+'">'+(configured?(ownerEmailConfigured()?"Backend connected · Login ready":"Backend connected"):"Manual mode")+'</span></div>'
  +'<h2 id="adminTitle">Owner Admin Inbox <span lang="bn">/ মালিকের Admin</span></h2>'
  +'<p>Student-রা competition submit করলে তথ্য ও poster কোথায় যাবে, কে পাঠিয়েছে, আর আপনি কীভাবে যাচাই করে প্রকাশ করবেন — সব এখান থেকে। Approve না হওয়া পর্যন্ত কোনো submission বা poster public হবে না।</p>'
  +adminStatusHTML()
@@ -2348,6 +2348,12 @@ function armAdminIdleLock(){
 async function adminLogin(email,password){
  if(!ownerEmailConfigured()){
   var setupErr=new Error("OWNER_EMAIL_SET_NEEDED");setupErr.setupNeeded=true;throw setupErr;
+ }
+ if(!isOwnerEmail(email)){
+  /* Owner নয় এমন email Supabase Auth-এ পাঠানোর আগেই আটকে
+     দেওয়া হয় — ভুল email দিয়ে login attempt-ই হবে না।
+     বাইরে generic error-ই দেখাবে। */
+  throw new Error("NOT_OWNER");
  }
  var data=await supabaseFetch("/auth/v1/token?grant_type=password",{method:"POST",body:{email:email,password:password}});
  var authedEmail=(data.user&&data.user.email)||email;
