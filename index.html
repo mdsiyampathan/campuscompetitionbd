@@ -2048,7 +2048,8 @@ main [id]{scroll-margin-top:84px}
 
 /* Collaboration / Sponsorship contact */
 .navlinks a.nav-contact{border:1px solid rgba(200,255,0,.55);border-radius:999px;color:var(--neon-pale);font-weight:800}
-.navlinks a.nav-contact:hover{background:rgba(200,255,0,.14);color:#fff}
+.navlinks a.nav-contact:hover,.navlinks a.nav-contact:focus-visible,.navlinks a.nav-contact:active{background:linear-gradient(120deg,#f7ff4d 0%,#d9f542 32%,#a3e635 62%,#22c55e 108%);border-color:transparent;color:#0d1800}
+.navlinks a.nav-contact:focus-visible{outline:2px solid #d9f542;outline-offset:2px}
 .contact-btn{border:1px solid rgba(200,255,0,.55);color:var(--neon-pale)}
 .contact-btn:hover{border-color:var(--neon);color:#fff}
 .promo-note .contact-btn{flex:0 0 auto}
