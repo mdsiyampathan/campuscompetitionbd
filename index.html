@@ -2151,12 +2151,13 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 }
 /* ===== Owner Admin dashboard: collapsible sidebar menu =====
    Black panel, lime active item, icons + labels; collapsed = icon
-   rail with tooltips. Same structure on phone (starts as the rail,
-   toggle opens an overlay) and laptop, only scaled. */
+   rail with tooltips. Same structure on phone and laptop, only
+   scaled: phone-এ login-এর পর menu লেখাসহ overlay হয়ে খোলা
+   আসে, section বাছলে বন্ধ হয়ে icon rail থাকে। */
 #adminPortal.is-dashboard .admin-portal-body{max-width:none;width:100%;margin:0;padding:0}
 .admin-shell{display:grid;grid-template-columns:272px minmax(0,1fr);min-height:100vh;min-height:100dvh;transition:grid-template-columns .28s ease}
 .admin-shell.is-collapsed{grid-template-columns:84px minmax(0,1fr)}
-.admin-sidebar{position:sticky;top:0;height:100vh;height:100dvh;z-index:20;display:flex;flex-direction:column;gap:18px;
+.admin-sidebar{position:sticky;top:0;height:100vh;height:100dvh;z-index:20;display:flex;flex-direction:column;gap:18px;overflow-y:auto;overscroll-behavior:contain;
  padding:20px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
  background:linear-gradient(180deg,#0b0f06,#050505 42%,#0a0d05);border-right:1px solid rgba(200,255,0,.28);
  box-shadow:18px 0 44px rgba(0,0,0,.45)}
@@ -2226,7 +2227,7 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
  .admin-main-heading{flex-basis:100%}
  .admin-main-actions{justify-content:flex-start}
  /* Toggle opens the full menu as an overlay drawer */
- .admin-shell.is-open .admin-sidebar{position:fixed;left:0;top:0;width:252px;z-index:60;padding:18px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .admin-shell.is-open .admin-sidebar{position:fixed;left:0;top:0;width:min(252px,86vw);z-index:60;padding:18px 14px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
  .admin-shell.is-open .admin-profile{flex-direction:row;padding:2px 4px 16px}
  .admin-shell.is-open .admin-profile-text{display:grid}
  .admin-shell.is-open .admin-sidebar-toggle svg{transform:none}
@@ -3062,6 +3063,11 @@ var maintenanceOn=!!MAINTENANCE_MODE;
 var adminSession=null,adminRows={pending:[],approved:[],rejected:[]},adminSponsors=null,adminSection="pending",adminMessage="",adminMessageType="";
 var adminPortalOpen=false,adminPushedHistory=false,adminSavedScroll=0,publicTitle=document.title;
 var adminSidebarCollapsed=window.innerWidth<=760;
+/* Phone-এ login-এর পর sidebar menu লেখাসহ খোলা অবস্থায় আসবে
+   (laptop-এর মতোই), যাতে Dashboard এসেছে কিনা নিয়ে ধোঁয়াশা
+   না থাকে। Menu থেকে section বাছলে বা বাইরে tap করলে বন্ধ হবে;
+   বাম পাশের icon rail থেকে আবার খোলা যাবে। */
+var adminMobileMenuOpen=window.innerWidth<=760;
 var adminLoginFails=0,adminLockUntil=0,adminLockTimer=null,adminIdleTimer=null;
 var submitPreviewObjectUrl="",adminPosterObjectUrls={};
 
@@ -5582,14 +5588,14 @@ function renderAdminLogin(configured){
   +adminInfoCardsHTML();
  }else{
   var lockLeft=Math.max(0,Math.ceil((adminLockUntil-Date.now())/1000));
-  main=adminInfoCardsHTML()
-  +'<div class="admin-card admin-login-card"><h3>Admin login</h3>'
-  +'<p><strong>Login ready।</strong> শুধু owner account দিয়ে login করুন। Password সরাসরি Supabase Auth-এ যাবে; এই file, GitHub বা browser storage-এ save হবে না। Session শুধু এই tab-এর memory-তে থাকবে এবং কিছুক্ষণ ব্যবহার না করলে নিজে নিজে lock হয়ে যাবে। সফল login-এর আগে কোনো submission, contact, poster বা Admin action দেখা/করা যাবে না।</p>'
+  main='<div class="admin-card admin-login-card"><h3>Admin login — Dashboard খুলুন</h3>'
+  +'<p><strong>Login করলেই sidebar menu-সহ Admin Dashboard খুলবে</strong> — Pending, Approved, Rejected, Featured, Sponsors, Add competition, Maintenance, Notifications ও Settings, সব এক menu থেকে। শুধু owner account দিয়ে login করুন। Password সরাসরি Supabase Auth-এ যাবে; এই file, GitHub বা browser storage-এ save হবে না। Session শুধু এই tab-এর memory-তে থাকবে এবং কিছুক্ষণ ব্যবহার না করলে নিজে নিজে lock হয়ে যাবে। সফল login-এর আগে কোনো submission, contact, poster বা Admin action দেখা/করা যাবে না।</p>'
   +(lockLeft?'<p class="note"><strong>Login সাময়িকভাবে lock আছে।</strong> আবার চেষ্টা করতে পারবেন <span id="adminLockCountdown">'+Math.floor(lockLeft/60)+':'+String(lockLeft%60).padStart(2,"0")+'</span> পরে।</p>':"")
   +'<form id="adminLoginForm"><label>Admin email<input type="email" name="email" required autocomplete="username"'+(lockLeft?" disabled":"")+'></label>'
   +'<label>Admin password<input type="password" name="password" required autocomplete="current-password"'+(lockLeft?" disabled":"")+'></label>'
   +'<button class="btn btn-amber" type="submit"'+(lockLeft?" disabled":"")+'>Login to Admin Inbox</button></form>'
   +'<p class="note">Secret key দিয়ে login নয় — শুধু owner-এর নিজের admin account। পরপর ৫ বার ভুল login হলে এই screen ৫ মিনিট lock থাকবে; আসল সুরক্ষা Supabase Auth + RLS policy।</p></div>'
+  +adminInfoCardsHTML()
  }
  adminBody.innerHTML='<div class="admin-login-shell" role="dialog" aria-modal="true" aria-labelledby="adminTitle">'
  +'<div class="admin-login-top"><button class="btn btn-line" type="button" data-admin-action="close">← Back to website</button>'
@@ -5605,7 +5611,7 @@ function renderAdmin(){
  syncAdminView();
  var configured=supabaseConfigured();
  if(!adminSession){renderAdminLogin(configured);return}
- adminBody.innerHTML='<div class="admin-shell'+(adminSidebarCollapsed?" is-collapsed":"")+'">'
+ adminBody.innerHTML='<div class="admin-shell'+(adminSidebarCollapsed?" is-collapsed":"")+(adminMobileMenuOpen?" is-open":"")+'">'
  +adminSidebarHTML()
  +'<button class="admin-sidebar-backdrop" type="button" data-admin-action="sidebar-close" aria-label="Close menu"></button>'
  +'<div class="admin-main admin-portal-main">'
@@ -5740,6 +5746,7 @@ function armAdminIdleLock(){
  if(!adminSession)return;
  adminIdleTimer=setTimeout(function(){
   adminSession=null;adminRows={pending:[],approved:[],rejected:[]};adminSponsors=null;adminClickRows=null;adminSection="pending";
+  adminMobileMenuOpen=window.innerWidth<=760;
   setAdminMessage("নিরাপত্তার জন্য Admin lock হয়ে গেছে। আবার login করুন।","error");
   if(adminPortalOpen)renderAdmin();
  },10*60*1000);
@@ -5762,6 +5769,7 @@ async function adminLogin(email,password){
   throw new Error("NOT_OWNER");
  }
  adminLoginFails=0;
+ adminMobileMenuOpen=window.innerWidth<=760;
  adminSession={accessToken:data.access_token,email:authedEmail};
  armAdminIdleLock();
  setAdminMessage("Admin login হয়েছে। Pending submissions যাচাই করুন।","success");
@@ -5785,14 +5793,15 @@ function moveAdminRow(id,toStatus){
 }
 async function handleAdminAction(action,id,button){
  if(action==="close"){closeAdmin();return}
- if(action==="tab"){adminSection=id;if(id==="notifications")clicksSeenCount=clickLog.length;renderAdmin();window.scrollTo(0,0);return}
+ if(action==="tab"){adminSection=id;adminMobileMenuOpen=false;if(id==="notifications")clicksSeenCount=clickLog.length;renderAdmin();window.scrollTo(0,0);return}
  if(!adminSession)return;
  if(action==="sidebar-toggle"){
   var shell=adminBody.querySelector(".admin-shell");
   if(!shell)return;
   if(window.innerWidth<=760){
-   shell.classList.toggle("is-open");
-   button.setAttribute("aria-expanded",String(shell.classList.contains("is-open")));
+   adminMobileMenuOpen=!adminMobileMenuOpen;
+   shell.classList.toggle("is-open",adminMobileMenuOpen);
+   button.setAttribute("aria-expanded",String(adminMobileMenuOpen));
   }else{
    adminSidebarCollapsed=!adminSidebarCollapsed;
    shell.classList.toggle("is-collapsed",adminSidebarCollapsed);
@@ -5802,12 +5811,14 @@ async function handleAdminAction(action,id,button){
   return;
  }
  if(action==="sidebar-close"){
+  adminMobileMenuOpen=false;
   var openShell=adminBody.querySelector(".admin-shell");
   if(openShell)openShell.classList.remove("is-open");
   return;
  }
  if(action==="signout"){
   adminSession=null;adminRows={pending:[],approved:[],rejected:[]};adminSponsors=null;adminClickRows=null;adminSection="pending";
+  adminMobileMenuOpen=window.innerWidth<=760;
   if(adminIdleTimer)clearTimeout(adminIdleTimer);
   setAdminMessage("Sign out হয়েছে।","success");renderAdmin();return;
  }
