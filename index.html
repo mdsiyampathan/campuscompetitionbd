@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
+<script>if(location.hash==="#admin"||location.hash.indexOf("#admin/")===0)document.documentElement.classList.add("admin-route");</script>
 <link rel="icon" href="data:,">
 <title>Campus Competition — Bangladesh &amp; International Competitions</title>
 <meta name="description" content="Find university, college and school competitions from Bangladesh and around the world: dates, venue, fee, prize pool, rules and direct registration links in one place. বাংলাদেশ ও বিশ্বের বিশ্ববিদ্যালয়, কলেজ ও স্কুলের প্রতিযোগিতা এক জায়গায় খুঁজুন।">
@@ -530,6 +531,58 @@ button.stat[aria-pressed=true] span{color:#fff;font-weight:700}
 .admin-check input{width:20px;height:20px;flex:none}
 @media(max-width:640px){.admin-tab{min-height:36px;padding:7px 10px;font-size:.82rem}}
 .admin-card h3,.pending-item h3{margin-top:0}
+
+/* ===== Owner Admin Portal (full page, #admin) =====
+   Direct route + logo tap x5 open the same portal. No public nav
+   link or hint; login is required before any data or action. */
+html.admin-route header,html.admin-route main,html.admin-route footer,html.admin-route #maintenanceScreen,html.admin-route .skip-link{display:none!important}
+#adminPortal{min-height:100vh;background:var(--bg)}
+.admin-portal-body{padding-bottom:56px}
+.admin-topbar{position:sticky;top:0;z-index:40;margin:0 -20px;padding:12px 20px;background:color-mix(in srgb,var(--surface) 94%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.admin-topbar-inner{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.admin-brand{display:flex;align-items:center;gap:11px;min-width:0}
+.admin-brand strong{font-family:Archivo,sans-serif;display:block;line-height:1.15;letter-spacing:-.01em}
+.admin-brand-sub{color:var(--muted);font-size:.85rem}
+.admin-topbar-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.admin-email{font-weight:700;overflow-wrap:anywhere}
+.admin-portal-main{padding-top:26px;display:grid;gap:16px}
+.admin-portal-main>h1{font-family:Archivo,sans-serif;font-size:clamp(1.7rem,4vw,2.5rem);line-height:1.1;margin:0;letter-spacing:-.02em}
+.admin-portal-main>h1:focus{outline:none}
+.admin-lead{color:var(--muted);line-height:1.65;margin:0;max-width:54rem}
+#adminPortal .admin-card{background:var(--surface)}
+.admin-login-card{max-width:640px;width:100%;justify-self:center}
+.admin-dashboard{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.admin-summary-card{font:inherit;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius-l);padding:16px;cursor:pointer;color:var(--ink);display:grid;gap:3px;align-content:start;min-height:104px;transition:border-color var(--ease)}
+.admin-summary-card:hover{border-color:var(--board)}
+.admin-summary-card b{font-family:Archivo,sans-serif;font-size:1.8rem;line-height:1.1;letter-spacing:-.02em}
+.admin-summary-card span{font-weight:800}
+.admin-summary-card small{color:var(--muted);line-height:1.45}
+.admin-summary-card.is-alert{border-color:var(--marigold);background:color-mix(in srgb,var(--marigold) 12%,var(--surface))}
+.admin-section{display:grid;gap:14px}
+.admin-section>h3{font-family:Archivo,sans-serif;font-size:1.3rem;margin:6px 0 0}
+.admin-section>.note{margin:0}
+#adminPortal input[type=date]{border:1px solid var(--line);border-radius:9px;padding:12px;background:var(--surface);color:var(--ink);width:100%;min-width:0}
+#adminPortal input[type=date]:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(232,163,23,.25)}
+.admin-help-card ul{padding-left:20px;margin:8px 0 0;display:grid;gap:7px;color:var(--muted);line-height:1.6}
+.admin-help-card p{color:var(--muted);line-height:1.65}
+@media(max-width:900px){.admin-topbar{margin:0 -14px;padding:10px 14px}}
+@media(max-width:640px){
+ .admin-topbar{margin:0 -10px;padding:9px 10px}
+ .admin-brand{gap:7px}.admin-brand strong{font-size:.82rem}.admin-brand-sub{font-size:.66rem}
+ .admin-topbar-actions{gap:6px}.admin-email{font-size:.68rem}
+ .admin-portal-body{padding-bottom:40px}
+ .admin-portal-main{padding-top:16px;gap:12px}
+ .admin-portal-main>h1{font-size:1.35rem}
+ .admin-lead{font-size:.8rem;line-height:1.55}
+ .admin-dashboard{gap:8px}
+ .admin-summary-card{padding:10px;min-height:84px;border-radius:8px}
+ .admin-summary-card b{font-size:1.25rem}
+ .admin-summary-card span{font-size:.68rem;line-height:1.3}
+ .admin-summary-card small{font-size:.62rem}
+ .admin-section{gap:10px}.admin-section>h3{font-size:1.02rem}
+ #adminPortal input[type=date]{padding:8px;font-size:.75rem;min-height:36px}
+ .admin-help-card ul{gap:5px}
+}
 .flush{padding-top:0}
 .panel-subhead{margin-top:26px}
 .empty p{line-height:1.65}
@@ -719,7 +772,7 @@ button.stat[aria-pressed=true] span{color:#fff;font-weight:700}
 <footer><div class="wrap"><b>Campus Competition</b><p class="footer-note">Competition details are collected from organisers' official pages. Fees, dates and deadlines can change — always confirm on the organiser's own page before registering or travelling. Where a fee is not verified, it says “Check official page” rather than guessing.</p><p>List updated 13 December 2026. <span id="footerCount">28</span> competitions listed.</p></div></footer>
 
 <dialog id="detailDialog" aria-labelledby="dTitle"><div class="detail" id="detailBody"><h2 id="dTitle" class="sr-only">Competition details</h2></div></dialog>
-<dialog id="adminDialog" aria-labelledby="adminTitle"><div class="detail" id="adminBody"><h2 id="adminTitle" class="sr-only">Owner admin</h2></div></dialog>
+<section id="adminPortal" hidden aria-labelledby="adminTitle"><div class="wrap admin-portal-body" id="adminBody"></div></section>
 
 <script>
 /* ============================================================
@@ -1160,6 +1213,7 @@ var state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date"};
 var grid=document.getElementById("grid"),countEl=document.getElementById("count"),emptyEl=document.getElementById("empty");
 var maintenanceOn=!!MAINTENANCE_MODE;
 var adminSession=null,adminRows={pending:[],approved:[],rejected:[]},adminSponsors=null,adminSection="pending",adminMessage="",adminMessageType="";
+var adminPortalOpen=false,adminPushedHistory=false,adminSavedScroll=0,publicTitle=document.title;
 var adminLoginFails=0,adminLockUntil=0,adminLockTimer=null,adminIdleTimer=null;
 var submitPreviewObjectUrl="",adminPosterObjectUrls={};
 
@@ -1702,9 +1756,14 @@ document.querySelector("[data-jump-robotics]").onclick=function(){state.cat="Rob
 /* ================= Maintenance mode ================= */
 function applyMaintenance(on){
  maintenanceOn=!!on;
- document.getElementById("maintenanceScreen").hidden=!maintenanceOn;
- document.querySelector("main").hidden=maintenanceOn;
- document.querySelector("footer").hidden=maintenanceOn;
+ /* The Admin Portal stays reachable during maintenance: while it
+    is open the public site (and the maintenance screen) stay
+    hidden behind it; closing the portal restores whichever of
+    the website / maintenance screen applies. */
+ document.getElementById("maintenanceScreen").hidden=!maintenanceOn||adminPortalOpen;
+ document.querySelector("header").hidden=adminPortalOpen;
+ document.querySelector("main").hidden=maintenanceOn||adminPortalOpen;
+ document.querySelector("footer").hidden=maintenanceOn||adminPortalOpen;
 }
 
 /* ================= Supabase backend (public anon key only) ================= */
@@ -2104,8 +2163,8 @@ document.getElementById("copyBtn").onclick=function(){
  else manual();
 };
 
-/* ================= Hidden owner admin ================= */
-var adminDialog=document.getElementById("adminDialog"),adminBody=document.getElementById("adminBody");
+/* ================= Owner Admin Portal (#admin) ================= */
+var adminPortal=document.getElementById("adminPortal"),adminBody=document.getElementById("adminBody");
 var brandTapCount=0,brandTapTimer=null;
 document.getElementById("brandLink").addEventListener("click",function(e){
  e.preventDefault();
@@ -2131,24 +2190,30 @@ function adminRowById(id){
  });
  return found;
 }
-function pendingItemHTML(row){
- var link=safeUrl(row.official_link),posterUrl=safeImageUrl(row.poster_url);
+function adminPosterHTML(row){
+ var posterUrl=safeImageUrl(row.poster_url);
+ if(!posterUrl)return '<p class="note">No poster supplied.</p>';
+ return '<div data-poster-area><img class="pending-poster" src="'+esc(posterUrl)+'" alt="Poster for '+esc(row.name||"competition")+'"><p class="note">'
+ +(/^data:image\//i.test(posterUrl)?'<a href="'+esc(posterUrl)+'" download="poster.jpg">Download poster</a>':'<a href="'+esc(posterUrl)+'" target="_blank" rel="noopener noreferrer">Open poster full size</a>')
+ +'</p></div>';
+}
+function adminDetailsHTML(row){
+ var link=safeUrl(row.official_link);
  var rules=row.rules_summary?String(row.rules_summary).split(/\n+/).filter(Boolean):[];
- function editField(field,label,value,type){
-  return '<label>'+label+'<input type="'+(type||"text")+'" data-edit-field="'+field+'" value="'+esc(value||"")+'"></label>';
- }
- return '<article class="pending-item" data-pending-id="'+esc(row.id)+'">'
- +'<div><h3>'+esc(row.name||"Untitled competition")+'</h3><p class="note">Submitted by <strong>'+esc(row.submitter_name||"Unknown")+'</strong> · '+esc(row.submitter_contact||"No contact")+'<br>'+esc(formatDateTime(row.created_at))+' · Status: <strong>pending</strong></p></div>'
- +'<ul class="meta"><li><span>Organiser</span> '+esc(row.organiser||"")+(row.institution?" · "+esc(row.institution):"")+'</li>'
+ return '<ul class="meta"><li><span>Organiser</span> '+esc(row.organiser||"")+(row.institution?" · "+esc(row.institution):"")+'</li>'
  +'<li><span>Date</span> <b>'+esc(row.event_date||"Not given")+'</b></li><li><span>Deadline</span> '+esc(row.registration_deadline||"Not given")+'</li>'
  +'<li><span>Venue</span> '+esc(row.venue||"Not given")+'</li><li><span>Fee</span> <b>'+esc(row.entry_fee||"Not given")+'</b></li>'
  +'<li><span>Prize</span> '+esc(row.prize_pool||"Not given")+'</li><li><span>Team size</span> '+esc(row.team_size||"Not given")+'</li>'
  +'<li><span>Who can join</span> '+esc(row.eligibility||"Not given")+'</li>'
  +'<li><span>Category</span> '+esc(row.category||"")+(row.sub_type?" · "+esc(row.sub_type):"")+' · '+esc(row.level||"")+'</li></ul>'
  +(link?'<p><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Open official registration link</a></p>':'<p class="note">No official link given — verify before approving.</p>')
- +(rules.length?'<ul>'+rules.map(function(r){return "<li>"+esc(r)+"</li>"}).join("")+'</ul>':"")
- +(posterUrl?'<div data-poster-area><img class="pending-poster" src="'+esc(posterUrl)+'" alt="Pending poster for '+esc(row.name||"competition")+'"><p class="note">'+(/^data:image\//i.test(posterUrl)?'<a href="'+esc(posterUrl)+'" download="poster.jpg">Download poster</a>':'<a href="'+esc(posterUrl)+'" target="_blank" rel="noopener noreferrer">Open poster full size</a>')+'</p></div>':'<p class="note">No poster supplied.</p>')
- +'<details class="admin-edit"><summary>Approve করার আগে তথ্য ঠিক করুন (edit before approve)</summary><div class="admin-edit-grid">'
+ +(rules.length?'<ul>'+rules.map(function(r){return "<li>"+esc(r)+"</li>"}).join("")+'</ul>':"");
+}
+function adminEditFieldsHTML(row){
+ function editField(field,label,value,type){
+  return '<label>'+label+'<input type="'+(type||"text")+'" data-edit-field="'+field+'" value="'+esc(value||"")+'"></label>';
+ }
+ return '<div class="admin-edit-grid">'
  +editField("name","Competition name",row.name)
  +editField("organiser","Organiser",row.organiser)
  +editField("institution","Institution / club",row.institution)
@@ -2158,7 +2223,15 @@ function pendingItemHTML(row){
  +editField("prize_pool","Prize",row.prize_pool)
  +editField("registration_deadline","Registration deadline",row.registration_deadline)
  +editField("official_link","Official registration link",row.official_link,"url")
- +'</div></details>'
+ +'</div>';
+}
+function pendingItemHTML(row){
+ var posterUrl=safeImageUrl(row.poster_url);
+ return '<article class="pending-item" data-pending-id="'+esc(row.id)+'">'
+ +'<div><h3>'+esc(row.name||"Untitled competition")+'</h3><p class="note">Submitted by <strong>'+esc(row.submitter_name||"Unknown")+'</strong> · '+esc(row.submitter_contact||"No contact")+'<br>'+esc(formatDateTime(row.created_at))+' · Status: <strong>pending</strong></p></div>'
+ +adminDetailsHTML(row)
+ +adminPosterHTML(row)
+ +'<details class="admin-edit"><summary>Approve করার আগে তথ্য ঠিক করুন (edit before approve)</summary>'+adminEditFieldsHTML(row)+'</details>'
  +'<label>Approved public poster URL (optional)<input type="url" data-approved-poster value="'+esc(/^data:image\//i.test(posterUrl)?"":posterUrl)+'" placeholder="https://…/poster.jpg"><span class="field-help">খালি রাখলে submit করা poster-টাই Approve-এর পর public card-এ দেখাবে। অন্য public image link দিলে সেটাই ব্যবহার হবে।</span></label>'
  +'<label class="admin-check"><input type="checkbox" data-featured-check> Featured করুন (সবার উপরে দেখাবে)</label>'
  +'<label>Featured until<input type="date" data-featured-until><span class="field-help">এই তারিখের পর Featured নিজে নিজে বন্ধ হয়ে যাবে।</span></label>'
@@ -2166,20 +2239,21 @@ function pendingItemHTML(row){
  +'<button class="btn btn-danger" type="button" data-admin-action="reject" data-id="'+esc(row.id)+'">Reject</button></div></article>';
 }
 function inboxItemHTML(row,section){
- var link=safeUrl(row.official_link);
  var actions="";
  if(section==="approved"){
   actions='<button class="btn btn-line" type="button" data-admin-action="unpublish" data-id="'+esc(row.id)+'">Unpublish (pending-এ ফেরত)</button>'
-  +'<button class="btn btn-danger" type="button" data-admin-action="reject" data-id="'+esc(row.id)+'">Reject</button>';
+  +'<button class="btn btn-danger" type="button" data-admin-action="reject" data-id="'+esc(row.id)+'">Reject</button>'
+  +'<button class="btn btn-danger" type="button" data-admin-action="delete" data-id="'+esc(row.id)+'">Delete</button>';
  }else if(section==="rejected"){
-  actions='<button class="btn btn-success" type="button" data-admin-action="approve-again" data-id="'+esc(row.id)+'">Approve &amp; publish</button>';
+  actions='<button class="btn btn-success" type="button" data-admin-action="approve-again" data-id="'+esc(row.id)+'">Approve &amp; publish</button>'
+  +'<button class="btn btn-danger" type="button" data-admin-action="delete" data-id="'+esc(row.id)+'">Delete</button>';
  }
  return '<article class="pending-item">'
- +'<div><h3>'+esc(row.name||"Untitled competition")+'</h3><p class="note">Submitted by <strong>'+esc(row.submitter_name||"Unknown")+'</strong>'+(row.submitter_contact?" · "+esc(row.submitter_contact):"")+'<br>'+esc(formatDateTime(row.created_at))+' · Status: <strong>'+esc(row.status||section)+'</strong>'+(row.is_featured?' · <strong>Featured</strong>'+(row.featured_until?" until "+esc(row.featured_until):""):"")+'</p></div>'
- +'<ul class="meta"><li><span>Organiser</span> '+esc(row.organiser||"")+(row.institution?" · "+esc(row.institution):"")+'</li>'
- +'<li><span>Date</span> <b>'+esc(row.event_date||"Not given")+'</b></li><li><span>Venue</span> '+esc(row.venue||"Not given")+'</li>'
- +'<li><span>Fee</span> <b>'+esc(row.entry_fee||"Not given")+'</b></li><li><span>Prize</span> '+esc(row.prize_pool||"Not given")+'</li></ul>'
- +(link?'<p><a href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">Open official registration link</a></p>':"")
+ +'<div><h3>'+esc(row.name||"Untitled competition")+'</h3><p class="note">Submitted by <strong>'+esc(row.submitter_name||"Unknown")+'</strong>'+(row.submitter_contact?" · "+esc(row.submitter_contact):" · contact cleared / নেই")+'<br>'+esc(formatDateTime(row.created_at))+' · Status: <strong>'+esc(row.status||section)+'</strong>'+(row.is_featured?' · <strong>Featured</strong>'+(row.featured_until?" until "+esc(row.featured_until):""):"")+'</p></div>'
+ +adminDetailsHTML(row)
+ +adminPosterHTML(row)
+ +'<details class="admin-edit"><summary>তথ্য ঠিক করুন (edit)</summary>'+adminEditFieldsHTML(row)
+ +'<div class="admin-actions"><button class="btn btn-navy" type="button" data-admin-action="save-edit" data-id="'+esc(row.id)+'">Save changes</button></div></details>'
  +'<div class="admin-actions">'+actions+'</div></article>';
 }
 function featuredItemHTML(row){
@@ -2205,11 +2279,91 @@ function adminTabsHTML(){
   ["rejected","Rejected ("+adminRows.rejected.length+")"],
   ["featured","Featured"],
   ["sponsors","Sponsors"+(Array.isArray(adminSponsors)?" ("+adminSponsors.length+")":"")],
-  ["maintenance","Maintenance"]
+  ["add","Add competition"],
+  ["maintenance","Maintenance"],
+  ["help","Settings / Help"]
  ];
- return '<div class="admin-tabs" role="group" aria-label="Admin inbox sections">'+tabs.map(function(t){
+ return '<div class="admin-tabs" role="group" aria-label="Admin portal sections">'+tabs.map(function(t){
   return '<button class="admin-tab" type="button" data-admin-action="tab" data-id="'+t[0]+'" aria-pressed="'+(adminSection===t[0])+'">'+t[1]+'</button>';
  }).join("")+'</div>';
+}
+function adminDashboardHTML(){
+ var sponsorCount=Array.isArray(adminSponsors)?adminSponsors.length:"—";
+ var totalListed=BUILTIN_COMPETITIONS.length+adminRows.approved.length;
+ function card(section,value,label,sub,alert){
+  return '<button class="admin-summary-card'+(alert?" is-alert":"")+'" type="button" data-admin-action="tab" data-id="'+section+'" aria-label="'+esc(label)+": "+esc(value)+'"><b>'+esc(value)+'</b><span>'+esc(label)+'</span><small>'+esc(sub)+'</small></button>';
+ }
+ return '<div class="admin-dashboard" role="group" aria-label="Admin summary">'
+ +card("pending",adminRows.pending.length,"Pending submissions","যাচাই বাকি — Approve / Reject করুন",adminRows.pending.length>0)
+ +card("approved",adminRows.approved.length,"Approved","Backend থেকে public website-এ আছে")
+ +card("rejected",adminRows.rejected.length,"Rejected","Public নয় — চাইলে আবার Approve")
+ +card("sponsors",sponsorCount,"Sponsors","বিজ্ঞাপন banner")
+ +card("maintenance",maintenanceOn?"ON":"OFF","Maintenance",maintenanceOn?"Visitor-রা maintenance message দেখছে":"Website সবার জন্য খোলা",maintenanceOn)
+ +card("approved",totalListed,"Total listed",BUILTIN_COMPETITIONS.length+" built-in + "+adminRows.approved.length+" approved")
+ +'</div>';
+}
+function adminAddFormHTML(){
+ var cats=uniq("category");if(cats.indexOf("Other")===-1)cats.push("Other");
+ function options(values,selected){
+  return values.map(function(v){return '<option'+(v===selected?" selected":"")+'>'+esc(v)+'</option>'}).join("");
+ }
+ return '<form id="adminAddForm" class="admin-card"><h3>নিজে competition যোগ করুন (Add competition manually)</h3>'
+ +'<p class="note" lang="bn">আপনি নিজে যাচাই করা competition এখান থেকে সরাসরি যোগ করতে পারবেন। <strong>Approved</strong> বেছে নিলে সঙ্গে সঙ্গে public website-এ দেখাবে; <strong>Pending</strong> বেছে নিলে আগে Pending section-এ থাকবে, পরে Approve করতে হবে। Poster ছবি upload করলে সেটাই card-এর poster হবে।</p>'
+ +'<div class="form-grid">'
+ +'<label class="full">Competition name *<input type="text" name="name" maxlength="160" required placeholder="e.g. DUET Robotics Challenge 2027"></label>'
+ +'<label>Organiser *<input type="text" name="organiser" maxlength="160" required placeholder="e.g. Robotics Club"></label>'
+ +'<label>University / college / club<input type="text" name="institution" maxlength="160" placeholder="e.g. XYZ University"></label>'
+ +'<label>Category<select name="category">'+options(cats,"Robotics")+'</select></label>'
+ +'<label>Robotics type<select name="sub_type"><option value="">Not applicable</option>'+options(["Line Follower","Robo Soccer","Robo Fight","Mission Challenge"],"")+'</select></label>'
+ +'<label>Level<select name="level">'+options(["National","International","University","College","School","School/College"],"National")+'</select></label>'
+ +'<label>Event date<input type="text" name="event_date" maxlength="120" placeholder="e.g. 14 March 2027"></label>'
+ +'<label>Registration deadline<input type="text" name="registration_deadline" maxlength="160" placeholder="e.g. 1 March 2027"></label>'
+ +'<label class="full">Venue<input type="text" name="venue" maxlength="200" placeholder="e.g. Main Auditorium, XYZ University, Dhaka"></label>'
+ +'<label>Entry fee<input type="text" name="entry_fee" maxlength="120" placeholder="e.g. ৳500 per team / Free"></label>'
+ +'<label>Prize pool<input type="text" name="prize_pool" maxlength="160" placeholder="e.g. ৳100,000 — Winner ৳50,000…"></label>'
+ +'<label>Team size<input type="text" name="team_size" maxlength="120" placeholder="e.g. 2–4 members"></label>'
+ +'<label>Eligibility<input type="text" name="eligibility" maxlength="240" placeholder="e.g. University students across Bangladesh"></label>'
+ +'<label class="full">Official registration link<input type="url" name="official_link" maxlength="500" inputmode="url" placeholder="https://…"><span class="field-help">Organiser-এর আসল registration / official page-এর link দিন। না থাকলে খালি রাখুন — ভুয়া link দেবেন না।</span></label>'
+ +'<label class="full">Rules summary<textarea name="rules_summary" placeholder="Main rules, rounds, judging, what participants must bring…"></textarea></label>'
+ +'<label class="full">Poster image upload<input type="file" id="adminPosterFile" name="posterFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><span class="field-help">JPG, PNG or WEBP · maximum 5 MB.</span></label>'
+ +'<div class="full poster-preview" id="adminPosterPreview" aria-live="polite"><span>Poster preview এখানে দেখাবে</span></div>'
+ +'<label class="full">Poster image URL (ছবি upload না করলে বিকল্প)<input type="url" name="poster_url" maxlength="500" placeholder="https://…/poster.jpg"></label>'
+ +'<label>Status<select name="status"><option value="approved" selected>Approved — সরাসরি public করুন</option><option value="pending">Pending — আগে যাচাইয়ের তালিকায় রাখুন</option></select></label>'
+ +'<label>Featured until<input type="date" name="featured_until"><span class="field-help">Featured করলে এই তারিখের পর নিজে নিজে বন্ধ হবে।</span></label>'
+ +'<label class="admin-check full"><input type="checkbox" name="is_featured"> Featured করুন (সবার উপরে দেখাবে)</label>'
+ +'</div>'
+ +'<button class="btn btn-amber" type="submit">Add competition / যোগ করুন</button></form>';
+}
+function adminHelpHTML(){
+ return '<h3>Settings / Help <span lang="bn">/ সাহায্য</span></h3>'
+ +'<div class="two">'
+ +'<div class="admin-card admin-help-card"><h3>প্রতিদিনের কাজ</h3><ul lang="bn">'
+ +'<li>নতুন submission <strong>Pending submissions</strong>-এ আসবে — কে পাঠিয়েছে, তার contact, সময় ও poster-সহ।</li>'
+ +'<li>তথ্য ও poster যাচাই করে <strong>Approve</strong> করলেই public হবে; ভুল/ভুয়া হলে <strong>Reject</strong>। Approve-এর আগে তথ্য edit-ও করা যাবে।</li>'
+ +'<li>এখনো email notification নেই, তাই <strong>প্রতিদিন একবার এই Portal check করুন</strong>।</li>'
+ +'<li>ভুল করে Approve হলে Approved section থেকে <strong>Unpublish</strong> করে Pending-এ ফেরত পাঠানো যাবে।</li></ul></div>'
+ +'<div class="admin-card admin-help-card"><h3>Direct Admin Portal link</h3>'
+ +'<p lang="bn">এই link-টা bookmark করে রাখুন, তাহলে প্রতিবার logo-তে ৫ বার tap করতে হবে না:</p>'
+ +'<p class="code-note">https://mdsiyampathan.github.io/campuscompetitionbd/#admin</p>'
+ +'<p lang="bn">Link থাকলেই কেউ ঢুকতে পারবে না — আপনার email ও password দিয়ে login না করলে কোনো submission, contact, poster বা action দেখা/করা যাবে না। Visitor-দের জন্য website-এ কোনো Admin link বা hint নেই; logo-তে ৫ বার tap করলেও একই login screen-ই আসবে।</p></div>'
+ +'<div class="admin-card admin-help-card"><h3>Competition যোগ ও Featured</h3><ul lang="bn">'
+ +'<li><strong>Add competition</strong> tab থেকে নিজে যাচাই করা competition সরাসরি Approved করে public করা যাবে, অথবা Pending রেখে পরে Approve করা যাবে।</li>'
+ +'<li><strong>Featured</strong> ON করলে competition-টা website-এর উপরে ও list-এর সবার আগে দেখাবে; Featured until তারিখ পার হলে নিজে নিজে normal হয়ে যাবে।</li>'
+ +'<li>Fee, link বা deadline নিশ্চিত না হলে খালি রাখুন বা “Check official page” লিখুন — অনুমান করে তথ্য দেবেন না।</li></ul></div>'
+ +'<div class="admin-card admin-help-card"><h3>Sponsors ও Maintenance</h3><ul lang="bn">'
+ +'<li><strong>Sponsors</strong> tab থেকে banner যোগ, Activate/Deactivate ও Delete করা যাবে; মেয়াদ শেষ হলে banner নিজে নিজে লুকিয়ে যাবে।</li>'
+ +'<li><strong>Maintenance ON</strong> করলে visitor-রা “Maintenance চলছে” দেখবে, কিন্তু এই Portal #admin দিয়ে তখনও খোলা যাবে। কাজ শেষে OFF করতে ভুলবেন না।</li></ul></div>'
+ +'<div class="admin-card admin-help-card"><h3>নিরাপত্তা</h3><ul lang="bn">'
+ +'<li>শুধু আপনার owner email দিয়েই login হবে; অন্য কেউ account খুললেও Admin-এ ঢুকতে পারবে না।</li>'
+ +'<li>পরপর ৫ বার ভুল password দিলে login ৫ মিনিট lock থাকবে। Login-এর পর ১০ মিনিট ব্যবহার না করলে Portal নিজে নিজে lock হয়ে যাবে।</li>'
+ +'<li>Session শুধু এই tab-এর memory-তে থাকে — page refresh করলে আবার login করতে হবে, কিন্তু #admin-এই থাকবেন। কাজ শেষে <strong>Sign out</strong> করুন।</li>'
+ +'<li>Password কারো সাথে share করবেন না, আমাকেও পাঠাবেন না। Password ভুলে গেলে Supabase dashboard-এর Authentication → Users থেকে নিজে নতুন password set করুন।</li>'
+ +'<li>service_role secret key কখনো website-এর code বা GitHub-এ রাখবেন না।</li></ul></div>'
+ +'<div class="admin-card admin-help-card"><h3>সমস্যা হলে</h3><ul lang="bn">'
+ +'<li>Submission না দেখালে উপরের <strong>Refresh</strong> চাপুন; তবু না এলে internet connection check করে আবার login করুন।</li>'
+ +'<li>Login না হলে email ঠিক আছে কিনা ও Caps Lock বন্ধ আছে কিনা দেখুন। বারবার ভুল চেষ্টা করলে ৫ মিনিট lock হয়ে যাবে।</li>'
+ +'<li>Poster বা link যোগ না হলে link-টা http:// বা https:// দিয়ে শুরু হয়েছে কিনা এবং ছবি 5 MB-এর নিচে কিনা দেখুন।</li></ul></div>'
+ +'</div>';
 }
 function adminSectionHTML(){
  if(adminSection==="pending"){
@@ -2242,62 +2396,136 @@ function adminSectionHTML(){
   +'<label>Ends at<input type="date" name="ends_at"></label>'
   +'<button class="btn btn-amber" type="submit">Add sponsor</button></form>';
  }
- return '<h3>Maintenance</h3><div class="admin-card"><p>Maintenance এখন <strong>'+(maintenanceOn?"ON":"OFF")+'</strong>। ON থাকলে visitor-রা “Maintenance চলছে, একটু পরে আবার আসুন” দেখবে; Admin Inbox তখনও খোলা যাবে।</p>'
+ if(adminSection==="add"){
+  return '<h3>Add competition <span lang="bn">/ নিজে যোগ করুন</span></h3>'+adminAddFormHTML();
+ }
+ if(adminSection==="help"){
+  return adminHelpHTML();
+ }
+ return '<h3>Maintenance</h3><div class="admin-card"><p>Maintenance এখন <strong>'+(maintenanceOn?"ON":"OFF")+'</strong>। ON থাকলে visitor-রা “Maintenance চলছে, একটু পরে আবার আসুন” দেখবে; এই Admin Portal তখনও #admin দিয়ে খোলা যাবে।</p>'
  +'<div class="admin-actions"><button class="btn '+(maintenanceOn?"btn-success":"btn-danger")+'" type="button" data-admin-action="maintenance">'+(maintenanceOn?"Maintenance OFF করুন":"Maintenance ON করুন")+'</button></div></div>';
 }
 function renderAdmin(){
  var configured=supabaseConfigured();
- var loginSection="";
+ var main="";
  if(!configured){
-  loginSection='<div class="admin-card"><h3>Backend এখনো connect করা হয়নি — submission এখনো আপনার কাছে পৌঁছায় না</h3>'
-  +'<p lang="bn">এটি owner-only Admin Inbox। Normal visitor-রা কোনো Admin/Inbox option দেখতে পায় না। কিন্তু backend connect না থাকায় student-দের submit করা তথ্য ও poster <strong>এখনো আপনার কাছে আসে না</strong> — form এখন শুধু একটি copyable summary তৈরি করে, যেটা student-কে নিজে পাঠাতে হয়। নিচের setup শেষ হলেই প্রতিটি submission এই Inbox-এর <strong>Pending</strong> section-এ submitter-এর নাম, contact, সময় ও poster-সহ আসবে।</p>'
+  main='<div class="admin-card"><h3>Backend এখনো connect করা হয়নি — submission এখনো আপনার কাছে পৌঁছায় না</h3>'
+  +'<p lang="bn">এটি owner-only Admin Portal। Normal visitor-রা কোনো Admin option দেখতে পায় না। কিন্তু backend connect না থাকায় student-দের submit করা তথ্য ও poster <strong>এখনো আপনার কাছে আসে না</strong> — form এখন শুধু একটি copyable summary তৈরি করে, যেটা student-কে নিজে পাঠাতে হয়। নিচের setup শেষ হলেই প্রতিটি submission এই Portal-এর <strong>Pending</strong> section-এ submitter-এর নাম, contact, সময় ও poster-সহ আসবে।</p>'
   +'<ol class="steps"><li>Supabase project তৈরি করে <strong>competitions</strong> table, private <strong>posters-pending</strong> storage bucket, <strong>sponsors</strong> ও <strong>site_settings</strong> table বানান (code-এর উপরের comment-এ পুরো schema দেওয়া আছে)।</li>'
   +'<li>Code-এর config-এ শুধু <strong>Project URL</strong> ও <strong>public anon key</strong> বসান।</li>'
   +'<li>RLS policy বাধ্যতামূলক: public শুধু <strong>approved</strong> post পড়তে ও <strong>pending</strong> submit করতে পারবে; pending পড়া, Approve/Reject, Featured, Sponsors ও Maintenance শুধু authenticated owner পারবে। <strong>posters-pending</strong> bucket private থাকবে — poster শুধু login-এর পর signed URL দিয়ে খুলবে।</li>'
   +'<li>Code-এর config-এ <strong>OWNER_EMAIL</strong>-এ নিজের admin email বসান — শুধু ওই account-ই Admin খুলতে পারবে, অন্য authenticated user-ও পারবে না।</li>'
-  +'<li>Supabase Auth-এ নিজের admin account বানিয়ে (শক্ত password দিয়ে) এখানে login করুন — তখন Pending / Approved / Rejected / Featured / Sponsors / Maintenance, সব section চালু হবে। Login ছাড়া কোনো submission, contact, poster বা action দেখা/করা যাবে না।</li></ol>'
+  +'<li>Supabase Auth-এ নিজের admin account বানিয়ে (শক্ত password দিয়ে) এখানে login করুন — তখন Pending / Approved / Rejected / Featured / Sponsors / Add competition / Maintenance, সব section চালু হবে। Login ছাড়া কোনো submission, contact, poster বা action দেখা/করা যাবে না।</li></ol>'
   +'<form id="adminLoginPlaceholder"><label>Admin email<input type="email" disabled placeholder="Backend connect হলে login চালু হবে"></label>'
   +'<label>Admin password<input type="password" disabled placeholder="Password code/GitHub-এ রাখা হবে না"></label>'
   +'<button class="btn btn-navy" type="submit" disabled>Login (আগে backend connect করুন)</button></form>'
-  +'<p class="note"><strong>নিরাপত্তা:</strong> service_role secret key, database password বা Google/Blogger password কখনো এই file বা GitHub-এ রাখবেন না, কাউকে পাঠাবেন না। শুধু Project URL + anon key-ই public file-এ থাকবে — ভুল করে service_role key বসালে এই code নিজেই backend চালু করতে অস্বীকার করবে।</p></div>';
+  +'<p class="note"><strong>নিরাপত্তা:</strong> service_role secret key, database password বা Google/Blogger password কখনো এই file বা GitHub-এ রাখবেন না, কাউকে পাঠাবেন না। শুধু Project URL + anon key-ই public file-এ থাকবে — ভুল করে service_role key বসালে এই code নিজেই backend চালু করতে অস্বীকার করবে।</p></div>'
+  +adminInfoCardsHTML();
  }else if(!adminSession){
   var lockLeft=Math.max(0,Math.ceil((adminLockUntil-Date.now())/1000));
-  loginSection='<div class="admin-card"><h3>Admin login</h3>'
+  main='<div class="admin-card admin-login-card"><h3>Admin login</h3>'
   +'<p><strong>Login ready।</strong> শুধু owner account দিয়ে login করুন। Password সরাসরি Supabase Auth-এ যাবে; এই file, GitHub বা browser storage-এ save হবে না। Session শুধু এই tab-এর memory-তে থাকবে এবং কিছুক্ষণ ব্যবহার না করলে নিজে নিজে lock হয়ে যাবে। সফল login-এর আগে কোনো submission, contact, poster বা Admin action দেখা/করা যাবে না।</p>'
   +(lockLeft?'<p class="note"><strong>Login সাময়িকভাবে lock আছে।</strong> আবার চেষ্টা করতে পারবেন <span id="adminLockCountdown">'+Math.floor(lockLeft/60)+':'+String(lockLeft%60).padStart(2,"0")+'</span> পরে।</p>':"")
   +'<form id="adminLoginForm"><label>Admin email<input type="email" name="email" required autocomplete="username"'+(lockLeft?" disabled":"")+'></label>'
   +'<label>Admin password<input type="password" name="password" required autocomplete="current-password"'+(lockLeft?" disabled":"")+'></label>'
-  +'<button class="btn btn-amber" type="submit"'+(lockLeft?" disabled":"")+'>Login to Admin Inbox</button></form>'
-  +'<p class="note">Secret key দিয়ে login নয় — শুধু owner-এর নিজের admin account। পরপর ৫ বার ভুল login হলে এই screen ৫ মিনিট lock থাকবে; আসল সুরক্ষা Supabase Auth + RLS policy।</p></div>';
+  +'<button class="btn btn-amber" type="submit"'+(lockLeft?" disabled":"")+'>Login to Admin Portal</button></form>'
+  +'<p class="note">Secret key দিয়ে login নয় — শুধু owner-এর নিজের admin account। পরপর ৫ বার ভুল login হলে এই screen ৫ মিনিট lock থাকবে; আসল সুরক্ষা Supabase Auth + RLS policy।</p></div>'
+  +adminInfoCardsHTML();
  }else{
-  loginSection='<div class="admin-card"><h3>Signed in as '+esc(adminSession.email||"admin")+'</h3>'
-  +'<p>নতুন submission Pending section-এ আসবে — কে পাঠিয়েছে, কখন পাঠিয়েছে, contact ও poster-সহ। যাচাই ছাড়া Approve করবেন না।</p>'
-  +'<div class="admin-actions"><button class="btn btn-line" type="button" data-admin-action="refresh">Refresh inbox</button>'
-  +'<button class="btn btn-line" type="button" data-admin-action="signout">Sign out</button></div></div>'
+  main=adminDashboardHTML()
   +adminTabsHTML()
-  +adminSectionHTML();
+  +'<div class="admin-section">'+adminSectionHTML()+'</div>';
  }
- adminBody.innerHTML='<div class="detail-top"><button class="btn btn-line" type="button" data-admin-action="close">← Back to website</button><span class="badge '+(configured?"feat":"cat")+'">'+(configured?(ownerEmailConfigured()?"Backend connected · Login ready":"Backend connected"):"Manual mode")+'</span></div>'
- +'<h2 id="adminTitle">Owner Admin Inbox <span lang="bn">/ মালিকের Admin</span></h2>'
- +'<p>Student-রা competition submit করলে তথ্য ও poster কোথায় যাবে, কে পাঠিয়েছে, আর আপনি কীভাবে যাচাই করে প্রকাশ করবেন — সব এখান থেকে। Approve না হওয়া পর্যন্ত কোনো submission বা poster public হবে না।</p>'
+ var sessionActions=adminSession
+  ?'<span class="admin-email">'+esc(adminSession.email||"admin")+'</span>'
+   +'<button class="btn btn-line" type="button" data-admin-action="refresh">Refresh</button>'
+   +'<button class="btn btn-line" type="button" data-admin-action="signout">Sign out</button>'
+  :"";
+ adminBody.innerHTML='<div class="admin-topbar"><div class="admin-topbar-inner">'
+ +'<div class="admin-brand"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M24.5 10.2A9.5 9.5 0 1 0 24.5 21.8" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/><circle cx="23.6" cy="16" r="3.1" fill="#E8A317"/></svg></span>'
+ +'<div><strong>Campus Competition Admin</strong><span class="admin-brand-sub">Owner portal · মালিকের পোর্টাল</span></div></div>'
+ +'<div class="admin-topbar-actions"><span class="badge '+(configured?"feat":"cat")+'">'+(configured?(ownerEmailConfigured()?"Backend connected · Login ready":"Backend connected"):"Manual mode")+'</span>'
+ +sessionActions
+ +'<button class="btn btn-line" type="button" data-admin-action="close">← Back to website</button></div>'
+ +'</div></div>'
+ +'<div class="admin-portal-main">'
+ +'<h1 id="adminTitle" tabindex="-1">Admin Portal <span lang="bn">/ মালিকের Admin</span></h1>'
+ +'<p class="admin-lead">'+(adminSession
+   ?'Signed in as <strong>'+esc(adminSession.email||"admin")+'</strong>। নতুন submission Pending section-এ আসবে — কে পাঠিয়েছে, কখন পাঠিয়েছে, contact ও poster-সহ। যাচাই ছাড়া Approve করবেন না। Approve না হওয়া পর্যন্ত কোনো submission বা poster public হবে না।'
+   :'Student-রা competition submit করলে তথ্য ও poster কোথায় যাবে, কে পাঠিয়েছে, আর আপনি কীভাবে যাচাই করে প্রকাশ করবেন — সব এখান থেকে। Approve না হওয়া পর্যন্ত কোনো submission বা poster public হবে না।')
+ +'</p>'
  +adminStatusHTML()
- +'<div class="admin-grid">'
- +'<div class="two"><div class="admin-card"><h3>Submission কোথায় আসে?</h3><p lang="bn">Backend connect থাকলে student Submit করলেই তথ্যটা <strong>pending</strong> হিসেবে এই Inbox-এ আসবে, poster-সহ pending থাকবে (visitor দেখতে পাবে না)। আপনি এখানে submitter-এর নাম, email/phone, পাঠানোর সময়, সব তথ্য ও poster দেখে <strong>Approve</strong> করলে তবেই website-এ প্রকাশ হবে; ভুল/ভুয়া হলে <strong>Reject</strong>। দরকার হলে Approve-এর আগে তথ্য edit-ও করা যাবে।</p></div>'
- +'<div class="admin-card"><h3>Notification</h3><p lang="bn">এখনো email notification নেই — নতুন submission এলে email আসবে না। তাই <strong>প্রতিদিন একবার এই Inbox check করুন</strong>। পরে চাইলে email alert যোগ করা যাবে; এখন সেটা আছে বলে ধরে নেবেন না।</p></div></div>'
- +loginSection
+ +main
  +'</div>';
 }
-function openAdmin(){
+function adminInfoCardsHTML(){
+ return '<div class="two"><div class="admin-card"><h3>Submission কোথায় আসে?</h3><p lang="bn">Backend connect থাকলে student Submit করলেই তথ্যটা <strong>pending</strong> হিসেবে এই Portal-এ আসবে, poster-সহ pending থাকবে (visitor দেখতে পাবে না)। আপনি এখানে submitter-এর নাম, email/phone, পাঠানোর সময়, সব তথ্য ও poster দেখে <strong>Approve</strong> করলে তবেই website-এ প্রকাশ হবে; ভুল/ভুয়া হলে <strong>Reject</strong>। দরকার হলে Approve-এর আগে তথ্য edit-ও করা যাবে।</p></div>'
+ +'<div class="admin-card"><h3>Notification</h3><p lang="bn">এখনো email notification নেই — নতুন submission এলে email আসবে না। তাই <strong>প্রতিদিন একবার এই Portal check করুন</strong>। পরে চাইলে email alert যোগ করা যাবে; এখন সেটা আছে বলে ধরে নেবেন না।</p></div></div>';
+}
+/* Direct Admin Portal route: website link-এর শেষে #admin যোগ
+   করলেই (bookmark করা যায়) full-page Portal খুলবে; logo-তে
+   ৫ বার tap করলেও একই Portal-ই খোলে। Public nav-এ কোনো
+   Admin link/hint নেই, আর #admin link থাকলেই ঢোকা যায় না —
+   owner email + password দিয়ে login না করলে কোনো data বা
+   action পাওয়া যাবে না। Refresh করলে #admin-এই থাকবে
+   (session memory-তে থাকে বলে আবার login লাগতে পারে);
+   browser Back / Back to website দিলে website-এ ফিরে যাবে। */
+function isAdminHash(){
+ return location.hash==="#admin"||location.hash.indexOf("#admin/")===0;
+}
+function adminSectionFromHash(){
+ var sec=location.hash.split("/")[1]||"";
+ if(["pending","approved","rejected","featured","sponsors","add","maintenance","help"].indexOf(sec)>=0)adminSection=sec;
+}
+function showAdminPortal(){
+ if(adminPortalOpen){renderAdmin();return}
+ adminPortalOpen=true;
+ adminSavedScroll=window.scrollY;
+ document.documentElement.classList.add("admin-route");
+ adminPortal.hidden=false;
+ document.title="Campus Competition Admin";
+ applyMaintenance(maintenanceOn);
  renderAdmin();
- if(!adminDialog.open)adminDialog.showModal();
- adminBody.scrollTop=0;
+ window.scrollTo(0,0);
+ var title=document.getElementById("adminTitle");
+ if(title)title.focus({preventScroll:true});
  if(supabaseConfigured()&&adminSession)loadAdminInbox();
 }
-function closeAdmin(){if(adminDialog.open)adminDialog.close()}
-adminDialog.addEventListener("click",function(e){if(e.target===adminDialog)closeAdmin()});
+function hideAdminPortal(){
+ if(!adminPortalOpen)return;
+ adminPortalOpen=false;
+ adminPushedHistory=false;
+ document.documentElement.classList.remove("admin-route");
+ adminPortal.hidden=true;
+ document.title=publicTitle;
+ applyMaintenance(maintenanceOn);
+ var id=location.hash.slice(1);
+ var el=id&&id!=="top"?document.getElementById(id):null;
+ if(el&&!maintenanceOn)el.scrollIntoView();
+ else window.scrollTo(0,adminSavedScroll||0);
+}
+function openAdmin(){
+ if(isAdminHash()){adminSectionFromHash();showAdminPortal();return}
+ adminPushedHistory=true;
+ location.hash="admin";
+}
+function closeAdmin(){
+ if(adminPushedHistory&&isAdminHash()){history.back();return}
+ if(isAdminHash()){
+  /* সরাসরি #admin link থেকে এলে history-তে website নেই, তাই
+     hash বদলে website-এ ফেরা হয় (নতুন history entry ছাড়া)। */
+  if(history.replaceState)history.replaceState(null,"","#top");
+  else location.hash="top";
+ }
+ hideAdminPortal();
+}
+window.addEventListener("hashchange",function(){
+ if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
+ else if(adminPortalOpen)hideAdminPortal();
+});
 async function loadAdminInbox(){
  if(!adminSession)return;
- setAdminMessage("Admin Inbox load হচ্ছে…","");
+ setAdminMessage("Admin Portal load হচ্ছে…","");
  renderAdmin();
  try{
   var columns=PUBLIC_COLUMNS+",submitter_name,submitter_contact";
@@ -2309,7 +2537,7 @@ async function loadAdminInbox(){
   }catch(e){adminSponsors=null}
   setAdminMessage("","");
  }catch(err){
-  setAdminMessage("Inbox load করা যায়নি: "+err.message,"error");
+  setAdminMessage("Portal load করা যায়নি: "+err.message,"error");
  }
  renderAdmin();
 }
@@ -2328,7 +2556,7 @@ function startAdminLockCountdown(){
   var el=document.getElementById("adminLockCountdown");
   if(left<=0){
    clearInterval(adminLockTimer);adminLockTimer=null;adminLoginFails=0;
-   if(adminDialog.open&&!adminSession)renderAdmin();
+   if(adminPortalOpen&&!adminSession)renderAdmin();
    return;
   }
   if(el)el.textContent=Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
@@ -2342,7 +2570,7 @@ function armAdminIdleLock(){
  adminIdleTimer=setTimeout(function(){
   adminSession=null;adminRows={pending:[],approved:[],rejected:[]};adminSponsors=null;adminSection="pending";
   setAdminMessage("নিরাপত্তার জন্য Admin lock হয়ে গেছে। আবার login করুন।","error");
-  if(adminDialog.open)renderAdmin();
+  if(adminPortalOpen)renderAdmin();
  },10*60*1000);
 }
 async function adminLogin(email,password){
@@ -2386,7 +2614,7 @@ function moveAdminRow(id,toStatus){
 }
 async function handleAdminAction(action,id,button){
  if(action==="close"){closeAdmin();return}
- if(action==="tab"){adminSection=id;renderAdmin();return}
+ if(action==="tab"){adminSection=id;renderAdmin();window.scrollTo(0,0);return}
  if(!adminSession)return;
  if(action==="signout"){
   adminSession=null;adminRows={pending:[],approved:[],rejected:[]};adminSponsors=null;adminSection="pending";
@@ -2496,6 +2724,44 @@ async function handleAdminAction(action,id,button){
   }catch(err){setAdminMessage("Featured বদলানো যায়নি: "+err.message,"error")}
   renderAdmin();return;
  }
+ if(action==="save-edit"){
+  var editItem=button.closest(".pending-item");
+  var editPayload={};
+  if(editItem){
+   editItem.querySelectorAll("[data-edit-field]").forEach(function(input){
+    editPayload[input.getAttribute("data-edit-field")]=input.value.trim();
+   });
+  }
+  if(editPayload.official_link&&!safeUrl(editPayload.official_link)){setAdminMessage("Registration link-টি http:// বা https:// দিয়ে শুরু হতে হবে।","error");renderAdmin();return}
+  editPayload.official_link=safeUrl(editPayload.official_link);
+  button.disabled=true;
+  try{
+   await updateCompetitionStatus(id,editPayload);
+   Object.assign(row,editPayload);
+   setAdminMessage("তথ্য save হয়েছে।","success");
+   if(row.status==="approved"){try{await loadApprovedCompetitions()}catch(e){}}
+  }catch(err){setAdminMessage("তথ্য save করা যায়নি: "+err.message,"error")}
+  renderAdmin();return;
+ }
+ if(action==="delete"){
+  if(button.dataset.confirm!=="yes"){
+   button.dataset.confirm="yes";button.textContent="Confirm delete?";
+   setAdminMessage("Competition-টি পুরোপুরি delete নিশ্চিত করতে আবার Confirm delete চাপুন। শুধু লুকাতে চাইলে Unpublish/Reject ব্যবহার করুন।","error");
+   return;
+  }
+  button.disabled=true;
+  var wasApproved=row.status==="approved";
+  try{
+   await supabaseFetch("/rest/v1/competitions?id=eq."+encodeURIComponent(id),{
+    method:"DELETE",token:adminSession.accessToken,headers:{"Prefer":"return=minimal"}});
+   ["pending","approved","rejected"].forEach(function(k){
+    adminRows[k]=adminRows[k].filter(function(x){return String(x.id)!==String(id)});
+   });
+   setAdminMessage("Competition-টি delete হয়েছে।","success");
+   if(wasApproved){try{await loadApprovedCompetitions()}catch(e){}}
+  }catch(err){setAdminMessage("Delete করা যায়নি: "+err.message+"। Delete না হলে Reject/Unpublish করে লুকিয়ে রাখুন।","error")}
+  renderAdmin();return;
+ }
  if(action==="reject"){
   if(button.dataset.confirm!=="yes"){
    button.dataset.confirm="yes";button.textContent="Confirm reject?";
@@ -2518,7 +2784,90 @@ adminBody.addEventListener("click",function(e){
  if(!button)return;
  handleAdminAction(button.getAttribute("data-admin-action"),button.getAttribute("data-id"),button);
 });
+adminBody.addEventListener("change",function(e){
+ armAdminIdleLock();
+ if(e.target.id!=="adminPosterFile")return;
+ var file=e.target.files&&e.target.files[0];
+ var preview=document.getElementById("adminPosterPreview");
+ if(!preview)return;
+ if(!file){preview.classList.remove("has-image");preview.innerHTML="<span>Poster preview এখানে দেখাবে</span>";return}
+ var error=validatePosterFile(file);
+ if(error){e.target.value="";preview.classList.remove("has-image");preview.innerHTML="<span>"+esc(error)+"</span>";return}
+ var objectUrl=URL.createObjectURL(file);
+ preview.classList.add("has-image");
+ preview.innerHTML='<div class="poster-preview-inner"><img src="'+esc(objectUrl)+'" alt="Selected competition poster preview" decoding="async"><p class="note poster-preview-caption">'+esc(file.name+" · "+formatBytes(file.size))+'</p></div>';
+});
+adminBody.addEventListener("input",function(){armAdminIdleLock()});
 adminBody.addEventListener("submit",async function(e){
+ if(e.target.id==="adminAddForm"){
+  e.preventDefault();
+  if(!adminSession)return;
+  var adata=new FormData(e.target),abutton=e.target.querySelector("button[type=submit]");
+  var aName=cleanText(adata.get("name"),160),aOrganiser=cleanText(adata.get("organiser"),160);
+  var aLink=String(adata.get("official_link")||"").trim();
+  var aPosterUrl=String(adata.get("poster_url")||"").trim();
+  var aPosterFile=e.target.querySelector("#adminPosterFile");
+  var aFile=aPosterFile&&aPosterFile.files&&aPosterFile.files[0]?aPosterFile.files[0]:null;
+  var aStatus=String(adata.get("status")||"approved")==="pending"?"pending":"approved";
+  var aFeatured=!!adata.get("is_featured");
+  var aFeaturedUntil=String(adata.get("featured_until")||"")||null;
+  if(!aName||!aOrganiser){setAdminMessage("Competition-এর নাম ও Organiser অবশ্যই লিখুন।","error");renderAdmin();return}
+  if(aLink&&!safeUrl(aLink)){setAdminMessage("Official link-টি http:// বা https:// দিয়ে শুরু হতে হবে।","error");renderAdmin();return}
+  if(aPosterUrl&&!safeUrl(aPosterUrl)){setAdminMessage("Poster URL-টি http:// বা https:// দিয়ে শুরু হতে হবে।","error");renderAdmin();return}
+  var aFileError=validatePosterFile(aFile);
+  if(aFileError){setAdminMessage(aFileError,"error");renderAdmin();return}
+  abutton.disabled=true;abutton.textContent="যোগ হচ্ছে…";
+  try{
+   var aPosterValue=safeUrl(aPosterUrl);
+   if(aFile)aPosterValue=await posterFileToStoredValue(aFile);
+   /* আগে pending হিসেবে insert, তারপর Approved চাইলে owner
+      token দিয়ে status বদলে দেওয়া হয় — public insert policy
+      শুধু pending অনুমতি দিলেও এতে কাজ হবে। */
+   var inserted=await supabaseFetch("/rest/v1/competitions",{
+    method:"POST",token:adminSession.accessToken,
+    body:{
+     name:aName,organiser:aOrganiser,
+     institution:cleanText(adata.get("institution"),160),
+     category:cleanText(adata.get("category"),60)||"Other",
+     sub_type:cleanText(adata.get("sub_type"),60),
+     level:cleanText(adata.get("level"),40)||"National",
+     is_featured:aFeatured,featured_until:aFeatured?aFeaturedUntil:null,
+     event_date:cleanText(adata.get("event_date"),120)||"Check official page",
+     venue:cleanText(adata.get("venue"),200)||"Check official page",
+     entry_fee:cleanText(adata.get("entry_fee"),120)||"Check official page",
+     prize_pool:cleanText(adata.get("prize_pool"),160),
+     registration_deadline:cleanText(adata.get("registration_deadline"),160)||"Check official page",
+     team_size:cleanText(adata.get("team_size"),120)||"Check official page",
+     eligibility:cleanText(adata.get("eligibility"),240)||"Check official page",
+     official_link:safeUrl(aLink),
+     poster_url:aPosterValue,
+     rules_summary:cleanMultiline(adata.get("rules_summary"),3000),
+     submitter_name:"Owner (manual add)",
+     submitter_contact:adminSession.email||"",
+     status:"pending"
+    },
+    headers:{"Prefer":"return=representation"}});
+   var newRow=Array.isArray(inserted)&&inserted.length?inserted[0]:null;
+   if(aStatus==="approved"&&newRow&&newRow.id){
+    try{
+     await updateCompetitionStatus(newRow.id,{status:"approved",submitter_contact:"",is_featured:aFeatured,featured_until:aFeatured?aFeaturedUntil:null});
+     adminSection="approved";
+     setAdminMessage("Competition যোগ হয়েছে এবং public website-এ প্রকাশ হয়েছে।","success");
+     try{await loadApprovedCompetitions()}catch(err2){}
+    }catch(err3){
+     adminSection="pending";
+     setAdminMessage("Competition যোগ হয়েছে, কিন্তু সরাসরি Approve করা যায়নি ("+err3.message+")। এটি Pending section-এ আছে — সেখান থেকে Approve করুন।","error");
+    }
+   }else{
+    adminSection="pending";
+    setAdminMessage("Competition যোগ হয়েছে এবং Pending section-এ আছে। যাচাই করে Approve করলেই public হবে।","success");
+   }
+   await loadAdminInbox();
+  }catch(err){
+   setAdminMessage("Competition যোগ করা যায়নি: "+err.message,"error");renderAdmin();
+  }
+  return;
+ }
  if(e.target.id==="sponsorForm"){
   e.preventDefault();
   if(!adminSession)return;
@@ -2581,6 +2930,7 @@ adminBody.addEventListener("submit",async function(e){
 applyMaintenance(MAINTENANCE_MODE);
 render();
 loadBackend();
+if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
 </script>
 </body>
 </html>
