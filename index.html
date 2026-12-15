@@ -2255,6 +2255,33 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 @media(prefers-reduced-motion:reduce){
  .admin-shell,.admin-sidebar-toggle svg,.admin-nav-item,.admin-nav-tip{transition:none}
 }
+
+/* ===== Card buttons must never hide under the next post =====
+   The old 3D tilt (rotateX/rotateY on hover) pushed a tall
+   card's bottom edge past its grid cell and over the row
+   below, and because every card carried will-change:transform
+   the next row painted on top — Details / Register / Share /
+   Facebook page ended up covered and unclickable. Cards now
+   only lift a few px inside the grid gap (never over a
+   neighbour), the hovered/focused card always paints above
+   its neighbours, and touch devices get no hover shift at
+   all, so a tap can never move a button out from under a
+   finger. Poster zoom, shadow and border hover stay. */
+.grid{perspective:none}
+.card{position:relative;transform-style:flat;will-change:auto}
+.card.tilting{transition:transform .18s ease,box-shadow .2s ease}
+@media(hover:hover) and (pointer:fine){
+ .card:hover{transform:translateY(-4px);z-index:3}
+}
+.card:focus-within{z-index:3}
+@media(hover:none){
+ .card:hover{transform:none}
+}
+.card-actions,.featured-actions{position:relative;z-index:4}
+@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){
+ .card:hover{transform:none}
+}
 </style>
 </head>
 <body>
@@ -6774,37 +6801,11 @@ if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
     visual.style.setProperty("--rx","0deg");visual.style.setProperty("--ry","0deg")}
   });
  }
- /* Competition card tilt (delegated, survives re-renders). */
- var cardTicking=false,cardEvent=null,activeCard=null;
- function applyCard(){
-  cardTicking=false;
-  if(!activeCard||!cardEvent||!activeCard.isConnected)return;
-  var rect=activeCard.getBoundingClientRect();
-  var px=(cardEvent.clientX-rect.left)/Math.max(1,rect.width)-.5;
-  var py=(cardEvent.clientY-rect.top)/Math.max(1,rect.height)-.5;
-  activeCard.style.setProperty("--rx",(-py*5).toFixed(2)+"deg");
-  activeCard.style.setProperty("--ry",(px*6).toFixed(2)+"deg");
- }
- if(gridEl){
-  gridEl.addEventListener("pointermove",function(e){
-   var card=e.target&&e.target.closest?e.target.closest(".card"):null;
-   if(!card)return;
-   if(activeCard&&activeCard!==card){
-    activeCard.classList.remove("tilting");
-    activeCard.style.setProperty("--rx","0deg");activeCard.style.setProperty("--ry","0deg");
-   }
-   activeCard=card;cardEvent=e;card.classList.add("tilting");
-   if(!cardTicking){cardTicking=true;window.requestAnimationFrame(applyCard)}
-  });
-  gridEl.addEventListener("pointerout",function(e){
-   var card=e.target&&e.target.closest?e.target.closest(".card"):null;
-   if(!card)return;
-   if(e.relatedTarget&&card.contains(e.relatedTarget))return;
-   card.classList.remove("tilting");
-   card.style.setProperty("--rx","0deg");card.style.setProperty("--ry","0deg");
-   if(activeCard===card)activeCard=null;
-  });
- }
+ /* Competition cards deliberately get NO pointer tilt: tilting
+    a tall card pushed its Details / Register / Share / Facebook
+    buttons under the next row, where they could not be clicked.
+    Card hover is a small CSS lift only (see the final card
+    block in the stylesheet). */
 })();
 
 /* Falling lime-green/yellow snowballs, snowfall-like with a gentle
