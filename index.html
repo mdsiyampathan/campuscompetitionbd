@@ -2256,29 +2256,30 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
  .admin-shell,.admin-sidebar-toggle svg,.admin-nav-item,.admin-nav-tip{transition:none}
 }
 
-/* ===== Card buttons must never hide under the next post =====
+/* ===== Cards stay still — no movement when clicking =====
    The old 3D tilt (rotateX/rotateY on hover) pushed a tall
    card's bottom edge past its grid cell and over the row
-   below, and because every card carried will-change:transform
-   the next row painted on top — Details / Register / Share /
-   Facebook page ended up covered and unclickable. Cards now
-   only lift a few px inside the grid gap (never over a
-   neighbour), the hovered/focused card always paints above
-   its neighbours, and touch devices get no hover shift at
-   all, so a tap can never move a button out from under a
-   finger. Poster zoom, shadow and border hover stay. */
+   below, covering Details / Register / Share / Facebook page.
+   Even the small hover lift, poster zoom and button lift
+   that replaced it made the card feel like it moved away
+   while trying to click. Cards are now completely still:
+   no tilt, no lift, no poster zoom, no button shift, and
+   the entrance is a fade only. Hover feedback is border
+   and shadow colour only, which never moves a button out
+   from under the cursor or finger. */
 .grid{perspective:none}
-.card{position:relative;transform-style:flat;will-change:auto}
-.card.tilting{transition:transform .18s ease,box-shadow .2s ease}
-@media(hover:hover) and (pointer:fine){
- .card:hover{transform:translateY(-4px);z-index:3}
-}
-.card:focus-within{z-index:3}
-@media(hover:none){
- .card:hover{transform:none}
-}
+.card{position:relative;transform-style:flat;will-change:auto;
+ transition:border-color .18s ease,box-shadow .18s ease}
+.card.tilting{transition:border-color .18s ease,box-shadow .18s ease}
+.card:hover,.card:focus-within,.card:active{transform:none;z-index:3}
+.card .poster-img,.card .poster,
+.featured-media .poster-img,.featured-media .poster{transition:none}
+.card:hover .poster-img,.card:hover .poster,
+.featured-panel:hover .poster-img,.featured-panel:hover .poster{transform:none}
 .card-actions,.featured-actions{position:relative;z-index:4}
-@keyframes cardIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card-actions .btn:hover,.card-actions .btn:active,
+.featured-actions .btn:hover,.featured-actions .btn:active{transform:none}
+@keyframes cardIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){
  .card:hover{transform:none}
 }
@@ -6801,11 +6802,12 @@ if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
     visual.style.setProperty("--rx","0deg");visual.style.setProperty("--ry","0deg")}
   });
  }
- /* Competition cards deliberately get NO pointer tilt: tilting
-    a tall card pushed its Details / Register / Share / Facebook
-    buttons under the next row, where they could not be clicked.
-    Card hover is a small CSS lift only (see the final card
-    block in the stylesheet). */
+ /* Competition cards deliberately get NO pointer tilt and no
+    hover movement at all: tilting/lifting a tall card pushed
+    its Details / Register / Share / Facebook buttons under
+    the next row and made the card move while clicking.
+    Cards stay still; hover is border/shadow only (see the
+    final card block in the stylesheet). */
 })();
 
 /* Falling lime-green/yellow snowballs, snowfall-like with a gentle
