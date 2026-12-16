@@ -4041,7 +4041,7 @@ function facebookButtonHTML(c){
 function eventDeepLink(c){
  var canonical=document.querySelector('link[rel="canonical"]');
  var base=(canonical&&canonical.href)||"https://mdsiyampathan.github.io/campuscompetitionbd/";
- return base.replace(/#.*$/,"")+"#event="+encodeURIComponent(String(c&&c.id||""));
+ return base.replace(/#.*$/,"")+"share/"+encodeURIComponent(String(c&&c.id||""))+".html";
 }
 function shareButtonHTML(c,wide,label){
  return '<button class="btn btn-share'+(wide?" btn-share-wide":"")+'" type="button" data-share="'+esc(c.id)+'" aria-label="Share '+esc(c.name)+' — copy its direct link" title="Share / direct link copy করো">&#8599; '+esc(label||"Share")+'</button>';
@@ -6860,11 +6860,11 @@ if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
   var h=window.innerHeight||document.documentElement.clientHeight;
   if(!w||!h)return;
   W=w;H=h;
-  /* Phone flakes ~2x (radius 1.4–4px, diameter up to 8px) so the
+  /* Phone flakes ~1.6x (radius 1.1–3.2px, diameter up to 6.4px) so the
      snowfall actually reads on a small screen; tablet in between,
      laptop unchanged. Applied at draw time, so flakes already
      falling resize too when the width crosses a breakpoint. */
-  flakeScale=W<=640?2:(W<=1024?1.4:1);
+  flakeScale=W<=640?1.6:(W<=1024?1.4:1);
   canvas.width=Math.round(W*dpr);canvas.height=Math.round(H*dpr);
   ctx.setTransform(dpr,0,0,dpr,0,0);
   /* Count scales with viewport area (phone fewer than laptop in
