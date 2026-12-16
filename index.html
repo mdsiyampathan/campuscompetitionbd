@@ -4033,26 +4033,39 @@ function facebookButtonHTML(c){
  if(!url)return "";
  return '<a class="btn btn-facebook" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="facebook" data-source-code="'+esc(promoCodeFor(c))+'" aria-label="Facebook page of '+esc(c.name)+' (opens in new tab)">Facebook page</a>';
 }
-/* ---- Share / copy deep link ----
-   Every competition has its own link on the public website:
-   <site>/#event=<id> opens that competition's details directly.
-   The link is built from the canonical public address (never
-   from wherever this preview happens to be hosted), so a copied
-   link always lands on the real website. */
+/* ---- Share on Facebook / copy deep link ----
+   Every competition has a static share page, share/<id>.html,
+   carrying that event's poster as its Open Graph image. The
+   Share button opens Facebook's share dialog with that page,
+   so Facebook shows the poster preview and the user can write
+   their own caption before posting. Copy link stays as a
+   secondary option in the detail view, and as the fallback if
+   the Facebook popup is blocked. Links are built from the
+   canonical public address (never from wherever this preview
+   happens to be hosted), so they always land on the real site. */
 function eventDeepLink(c){
  var canonical=document.querySelector('link[rel="canonical"]');
  var base=(canonical&&canonical.href)||"https://mdsiyampathan.github.io/campuscompetitionbd/";
  return base.replace(/#.*$/,"")+"#event="+encodeURIComponent(String(c&&c.id||""));
 }
+function eventShareLink(c){
+ var canonical=document.querySelector('link[rel="canonical"]');
+ var base=(canonical&&canonical.href)||"https://mdsiyampathan.github.io/campuscompetitionbd/";
+ base=base.replace(/#.*$/,"");
+ if(base.charAt(base.length-1)!=="/")base+="/";
+ return base+"share/"+encodeURIComponent(String(c&&c.id||""))+".html";
+}
 function shareButtonHTML(c,wide,label){
- return '<button class="btn btn-share'+(wide?" btn-share-wide":"")+'" type="button" data-share="'+esc(c.id)+'" aria-label="Share '+esc(c.name)+' — copy its direct link" title="Share / direct link copy করো">&#8599; '+esc(label||"Share")+'</button>';
+ return '<button class="btn btn-share'+(wide?" btn-share-wide":"")+'" type="button" data-share="'+esc(c.id)+'" aria-label="Share '+esc(c.name)+' on Facebook with its poster preview" title="Facebook এ share করো — poster preview আসবে, caption লিখতে পারবে">&#8599; '+esc(label||"Share")+'</button>';
+}
+function copyLinkButtonHTML(c){
+ return '<button class="btn btn-share" type="button" data-copy-share="'+esc(c.id)+'" aria-label="Copy the direct link of '+esc(c.name)+'" title="Direct link copy করো">Copy link</button>';
 }
 function shareCompetition(btn){
- var id=btn.getAttribute("data-share"),c=null;
+ var id=btn.getAttribute("data-share")||btn.getAttribute("data-copy-share"),c=null;
  COMPETITIONS.forEach(function(x){if(String(x.id)===String(id))c=x});
  if(!c)return;
- var url=eventDeepLink(c);
- var text=c.name+(c.dateLabel?" — "+c.dateLabel:"")+(c.venue?" · "+c.venue:"")+" | Campus Competition Bangladesh";
+ var url=eventShareLink(c);
  var original=btn.innerHTML;
  function copied(){
   btn.innerHTML='&#10003; Link copied';
@@ -4072,13 +4085,20 @@ function shareCompetition(btn){
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(copied,manual);
   else manual();
  }
- if(navigator.share){
-  navigator.share({title:c.name+" — Campus Competition",text:text,url:url}).catch(function(err){
-   /* Closing the share sheet is not an error; anything else
-      falls back to copying the link. */
-   if(!err||err.name!=="AbortError")copyLink();
-  });
- }else copyLink();
+ if(btn.hasAttribute("data-copy-share")){copyLink();return}
+ /* Open Facebook's share dialog directly: it reads the share
+    page's Open Graph tags, shows the event poster as the post
+    preview, and lets the user write a caption before posting.
+    A centred popup on desktop; on phones it opens as a new
+    tab / the Facebook app. If the popup is blocked, fall back
+    to copying the share link. */
+ var fbUrl="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);
+ var w=640,h=640;
+ var left=Math.max(0,Math.round((window.screen.availWidth-w)/2));
+ var top=Math.max(0,Math.round((window.screen.availHeight-h)/2));
+ var win=window.open(fbUrl,"facebook-share","popup=yes,width="+w+",height="+h+",left="+left+",top="+top);
+ if(!win||win.closed||typeof win.closed==="undefined")copyLink();
+ else{try{win.opener=null;win.focus()}catch(err){}}
 }
 /* ---- Deadline countdown badge ----
    Shown only when the deadline is one verified calendar date
@@ -4793,7 +4813,7 @@ function openDetail(id,focusOfficial,fromDeepLink){
  +organiserTrackingHTML(c)
  +'<h3>About this competition</h3><p>'+esc(c.about||"Check the official page for full details.")+'</p>'
  +(rules.length?'<h3>Rules &amp; key points</h3><ul>'+rules.map(function(r){return "<li>"+esc(r)+"</li>"}).join("")+'</ul>':"")
- +'<div class="detail-actions"><button class="btn btn-line" type="button" id="backBtn2">← Back</button>'+link+officialLink+shareButtonHTML(c,false,"Share / শেয়ার করো")+facebookButtonHTML(c)+'</div>';
+ +'<div class="detail-actions"><button class="btn btn-line" type="button" id="backBtn2">← Back</button>'+link+officialLink+shareButtonHTML(c,false,"Share on Facebook")+copyLinkButtonHTML(c)+facebookButtonHTML(c)+'</div>';
  if(!dialog.open)dialog.showModal();
  detailBody.scrollTop=0;
  document.getElementById("backBtn").focus();
@@ -4855,7 +4875,7 @@ function copyRefCode(btn){
  else manual();
 }
 document.addEventListener("click",function(e){
- var shareBtn=e.target&&e.target.closest?e.target.closest("[data-share]"):null;
+ var shareBtn=e.target&&e.target.closest?e.target.closest("[data-share],[data-copy-share]"):null;
  if(shareBtn){shareCompetition(shareBtn);return}
  var copyBtn=e.target&&e.target.closest?e.target.closest("[data-copy-code]"):null;
  if(copyBtn){copyRefCode(copyBtn);return}
