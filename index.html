@@ -2090,7 +2090,8 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
  .brand-icon{width:24px}
  .wordmark{font-size:.64rem}
  .wordmark .wm-sub{font-size:.36rem;letter-spacing:.26em}
- .navlinks a{padding-top:7px;padding-bottom:7px}
+ .navlinks{gap:0}
+ .navlinks a{font-size:clamp(.54rem,2.5vw,.92rem);letter-spacing:-.015em;padding:7px 1px}
 }
 
 /* Segment cards: one event, every segment its own card in detail.
@@ -4041,7 +4042,7 @@ function facebookButtonHTML(c){
 function eventDeepLink(c){
  var canonical=document.querySelector('link[rel="canonical"]');
  var base=(canonical&&canonical.href)||"https://mdsiyampathan.github.io/campuscompetitionbd/";
- return base.replace(/#.*$/,"")+"share/"+encodeURIComponent(String(c&&c.id||""))+".html";
+ return base.replace(/#.*$/,"")+"#event="+encodeURIComponent(String(c&&c.id||""));
 }
 function shareButtonHTML(c,wide,label){
  return '<button class="btn btn-share'+(wide?" btn-share-wide":"")+'" type="button" data-share="'+esc(c.id)+'" aria-label="Share '+esc(c.name)+' — copy its direct link" title="Share / direct link copy করো">&#8599; '+esc(label||"Share")+'</button>';
