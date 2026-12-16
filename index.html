@@ -4067,7 +4067,7 @@ function eventShareLink(c){
  var base=(canonical&&canonical.href)||"https://mdsiyampathan.github.io/campuscompetitionbd/";
  base=base.replace(/#.*$/,"");
  if(base.charAt(base.length-1)!=="/")base+="/";
- return base+"share/"+encodeURIComponent(String(c&&c.id||""))+".html";
+ return base+"share/"+encodeURIComponent(String(c&&c.id||""))+".html?v=2";
 }
 function shareButtonHTML(c,wide,label){
  return '<button class="btn btn-share'+(wide?" btn-share-wide":"")+'" type="button" data-share="'+esc(c.id)+'" aria-label="Share '+esc(c.name)+' on Facebook with its poster preview" title="Facebook এ share করো — poster preview আসবে, caption লিখতে পারবে">&#8599; '+esc(label||"Share")+'</button>';
