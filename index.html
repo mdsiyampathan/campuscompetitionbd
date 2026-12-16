@@ -2284,6 +2284,18 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 @media(prefers-reduced-motion:reduce){
  .card:hover{transform:none}
 }
+
+/* Campus Competition BD logo watermark: small semi-transparent badge in the
+   bottom-left corner of the poster area. The poster is object-fit:contain,
+   so this corner is usually the empty letterbox area and does not cover the
+   organiser's own logo/text. CSS overlay only; poster files are unchanged. */
+.poster-wrap{position:relative}
+.poster-watermark{position:absolute;left:8px;bottom:8px;z-index:4;display:inline-flex;align-items:center;gap:5px;padding:3px 8px 3px 3px;border-radius:999px;background:rgba(5,5,5,.55);border:1px solid rgba(163,230,53,.35);color:#fff;font-size:.58rem;font-weight:800;letter-spacing:.02em;line-height:1;pointer-events:none;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+.poster-watermark img{width:16px;height:16px;border-radius:4px;display:block;object-fit:contain}
+.detail-poster .poster-watermark{left:12px;bottom:12px;gap:7px;padding:5px 12px 5px 5px;font-size:.78rem}
+.detail-poster .poster-watermark img{width:26px;height:26px;border-radius:6px}
+.featured-media .poster-watermark{left:10px;bottom:10px}
+@media(max-width:640px){.poster-watermark{left:6px;bottom:6px;font-size:.5rem;padding:2px 6px 2px 2px}.poster-watermark img{width:13px;height:13px}}
 </style>
 </head>
 <body>
@@ -4036,13 +4048,15 @@ function facebookButtonHTML(c){
 /* ---- Share on Facebook / copy deep link ----
    Every competition has a static share page, share/<id>.html,
    carrying that event's poster as its Open Graph image. The
-   Share button opens Facebook's share dialog with that page,
-   so Facebook shows the poster preview and the user can write
-   their own caption before posting. Copy link stays as a
-   secondary option in the detail view, and as the fallback if
-   the Facebook popup is blocked. Links are built from the
-   canonical public address (never from wherever this preview
-   happens to be hosted), so they always land on the real site. */
+   Share button goes straight to Facebook's share page in the
+   same tab (full page, no popup window), so Facebook shows
+   the poster preview and the user can write their own caption
+   before posting. On phones the facebook.com address is the
+   supported link for the Facebook app to open when the phone
+   offers that. Copy link stays as a secondary option in the
+   detail view. Links are built from the canonical public
+   address (never from wherever this preview happens to be
+   hosted), so they always land on the real site. */
 function eventDeepLink(c){
  var canonical=document.querySelector('link[rel="canonical"]');
  var base=(canonical&&canonical.href)||"https://mdsiyampathan.github.io/campuscompetitionbd/";
@@ -4086,19 +4100,16 @@ function shareCompetition(btn){
   else manual();
  }
  if(btn.hasAttribute("data-copy-share")){copyLink();return}
- /* Open Facebook's share dialog directly: it reads the share
-    page's Open Graph tags, shows the event poster as the post
-    preview, and lets the user write a caption before posting.
-    A centred popup on desktop; on phones it opens as a new
-    tab / the Facebook app. If the popup is blocked, fall back
-    to copying the share link. */
+ /* Go straight to Facebook's share page in this same tab
+    (full page, no popup / overlay window): Facebook reads
+    the share page's Open Graph tags, shows the event poster
+    as the post preview, and lets the user write a caption
+    before posting. On phones this facebook.com address lets
+    the Facebook app open the post preview when the phone
+    handles Facebook links in the app; otherwise it opens
+    full-page in the phone browser. Back returns to the site. */
  var fbUrl="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);
- var w=640,h=640;
- var left=Math.max(0,Math.round((window.screen.availWidth-w)/2));
- var top=Math.max(0,Math.round((window.screen.availHeight-h)/2));
- var win=window.open(fbUrl,"facebook-share","popup=yes,width="+w+",height="+h+",left="+left+",top="+top);
- if(!win||win.closed||typeof win.closed==="undefined")copyLink();
- else{try{win.opener=null;win.focus()}catch(err){}}
+ window.location.assign(fbUrl);
 }
 /* ---- Deadline countdown badge ----
    Shown only when the deadline is one verified calendar date
@@ -4181,13 +4192,18 @@ function generatedPosterHTML(c){
   +'<div class="poster-bottom"><p class="'+titleClass+'">'+esc(c.name)+'</p>'
   +'<span class="poster-date">'+esc(c.dateLabel||"Date: check official page")+'</span>'
   +(c.venue?'<span class="poster-venue">'+esc(c.venue)+'</span>':"")+'<span class="poster-note">Official poster: check official page</span>'
-  +'</div>'+ribbon+'</div>';
+  +'</div>'+posterWatermarkHTML()+ribbon+'</div>';
+}
+function posterWatermarkHTML(){
+ var icon=document.querySelector(".brand-icon");
+ var src=icon?icon.getAttribute("src"):"";
+ return '<span class="poster-watermark" aria-hidden="true">'+(src?'<img src="'+esc(src)+'" alt="">':"")+'Campus Competition BD</span>';
 }
 function posterHTML(c,eager){
  var posterUrl=posterSrc(c);
  var ribbon=isFeaturedActive(c)?'<span class="featured-ribbon">Featured</span>':"";
  if(posterUrl){
-  return '<span class="poster-wrap"><img class="poster-img" src="'+esc(posterUrl)+'" alt="'+esc(c.posterAlt||("Poster for "+c.name))+'" loading="'+(eager?"eager":"lazy")+'" decoding="async" data-poster-id="'+esc(c.id)+'" onerror="posterImageFallback(this)">'+ribbon+'</span>';
+  return '<span class="poster-wrap"><img class="poster-img" src="'+esc(posterUrl)+'" alt="'+esc(c.posterAlt||("Poster for "+c.name))+'" loading="'+(eager?"eager":"lazy")+'" decoding="async" data-poster-id="'+esc(c.id)+'" onerror="posterImageFallback(this)">'+posterWatermarkHTML()+ribbon+'</span>';
  }
  return generatedPosterHTML(c);
 }
