@@ -2287,6 +2287,31 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
  .card:hover .poster-img,.card:hover .poster,
  .featured-panel:hover .poster-img,.featured-panel:hover .poster{transform:scale(1.045)}
 }
+
+/* Clickable-buttons fix: gentle tilt only, no deep/overlap, buttons stable.
+   Tilt freezes flat while pointer is over any action button so Share /
+   Official / Facebook buttons never move away from the click. */
+.hero-ring{border:2px solid rgba(163,230,53,.42)!important;opacity:1;z-index:1}
+.hero-ring.r1{right:-70px;top:-170px}
+.hero-ring.r2{border-color:rgba(242,193,78,.5)!important;right:4%;bottom:-150px}
+.hero-ring.r3{border-color:rgba(163,230,53,.34)!important;left:-40px;bottom:-60px}
+.card-actions,.featured-actions,.detail-actions{position:relative;z-index:20;transform:translateZ(24px)}
+.card-actions .btn,.featured-actions .btn,.detail-actions .btn,
+.card-actions a,.featured-actions a,.detail-actions a{
+ position:relative;z-index:21;pointer-events:auto!important;cursor:pointer;touch-action:manipulation}
+.poster-watermark,#limeParticles{pointer-events:none!important}
+@media(hover:hover) and (pointer:fine){
+ .card:hover{transform:perspective(1400px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-2px)}
+ .card:hover .poster-img,.card:hover .poster,
+ .featured-panel:hover .poster-img,.featured-panel:hover .poster{transform:scale(1.02)}
+ .card:has(.card-actions:hover),.card:has(.card-actions:focus-within){
+  transform:translateY(-2px)}
+ .card:has(.card-actions:hover) .poster-img,.card:has(.card-actions:hover) .poster{transform:none}
+}
+@media(hover:none),(pointer:coarse){
+ .card:hover,.featured-panel:hover{transform:none!important}
+ .card:hover .poster-img,.card:hover .poster{transform:none!important}
+}
 </style>
 </head>
 <body>
@@ -6207,13 +6232,20 @@ if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
   var rect=activeCard.getBoundingClientRect();
   var px=(cardEvent.clientX-rect.left)/Math.max(1,rect.width)-.5;
   var py=(cardEvent.clientY-rect.top)/Math.max(1,rect.height)-.5;
-  activeCard.style.setProperty("--rx",(-py*5).toFixed(2)+"deg");
-  activeCard.style.setProperty("--ry",(px*6).toFixed(2)+"deg");
+  activeCard.style.setProperty("--rx",(-py*2.2).toFixed(2)+"deg");
+  activeCard.style.setProperty("--ry",(px*2.6).toFixed(2)+"deg");
  }
  if(gridEl){
   gridEl.addEventListener("pointermove",function(e){
+   if(e.pointerType&&e.pointerType!=="mouse")return;
    var card=e.target&&e.target.closest?e.target.closest(".card"):null;
    if(!card)return;
+   if(e.target.closest(".card-actions,.featured-actions,a,button")){
+    card.classList.remove("tilting");
+    card.style.setProperty("--rx","0deg");card.style.setProperty("--ry","0deg");
+    if(activeCard===card)activeCard=null;
+    return;
+   }
    if(activeCard&&activeCard!==card){
     activeCard.classList.remove("tilting");
     activeCard.style.setProperty("--rx","0deg");activeCard.style.setProperty("--ry","0deg");
