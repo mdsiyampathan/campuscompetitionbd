@@ -2299,6 +2299,7 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 .poster>.poster-watermark img{width:20px;height:20px}
 .poster-wrap>.featured-ribbon{right:8px;bottom:8px;padding:4px 9px;font-size:.58rem}
 @media(max-width:640px){.poster-watermark{left:6px;bottom:6px;padding:2px}.poster-watermark img{width:16px;height:16px}.detail-poster .poster-watermark img{width:24px;height:24px}}
+.poster-logo-frame{position:relative;display:block;overflow:hidden;border-radius:12px;line-height:0}.poster-logo-frame>img{display:block;width:100%}.live-preview-media .poster-logo-frame{width:100%;height:100%}.live-preview-media .poster-logo-frame>img{height:100%;object-fit:contain}
 </style>
 </head>
 <body>
@@ -3262,8 +3263,15 @@ function facebookButtonHTML(c){
  return '<a class="btn btn-facebook" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="facebook" data-source-code="'+esc(promoCodeFor(c))+'" aria-label="Facebook page of '+esc(c.name)+' (opens in new tab)">Facebook page</a>';
 }
 /* ---- Share on Facebook / copy deep link ----
-   Every competition has a static share page, share/<id>.html,
-   carrying that event's poster as its Open Graph image. The
+   Built-in competitions have a static share page, share/<id>.html,
+   carrying that event's poster (with the CCBD logo below it) as
+   its Open Graph image. Manual/admin-approved Supabase events are
+   dynamic, so no static share page or share JPG can exist for
+   them yet: Facebook share falls back to the homepage, whose
+   Open Graph image is the Campus Competition Bangladesh logo,
+   while Copy link gives the direct #event= deep link. On the
+   website itself every manual poster still gets the small CCBD
+   logo icon overlay in its corner automatically. The
    Share button goes straight to Facebook's share page in the
    same tab (full page, no popup window), so Facebook shows
    the poster preview and the user can write their own caption
@@ -3283,6 +3291,9 @@ function eventShareLink(c){
  var base=(canonical&&canonical.href)||"https://mdsiyampathan.github.io/campuscompetitionbd/";
  base=base.replace(/#.*$/,"");
  if(base.charAt(base.length-1)!=="/")base+="/";
+ /* Dynamic manual event: no share/<id>.html exists (it would
+    404), so share the homepage logo Open Graph preview. */
+ if(c&&c.isManual&&!c.hasStaticShare)return base;
  return base+"share/"+encodeURIComponent(String(c&&c.id||""))+".html?v=3";
 }
 function shareButtonHTML(c,wide,label){
@@ -3295,7 +3306,7 @@ function shareCompetition(btn){
  var id=btn.getAttribute("data-share")||btn.getAttribute("data-copy-share"),c=null;
  COMPETITIONS.forEach(function(x){if(String(x.id)===String(id))c=x});
  if(!c)return;
- var url=eventShareLink(c);
+ var url=btn.hasAttribute("data-copy-share")&&c.isManual&&!c.hasStaticShare?eventDeepLink(c):eventShareLink(c);
  var original=btn.innerHTML;
  function copied(){
   btn.innerHTML='&#10003; Link copied';
@@ -4276,6 +4287,9 @@ function mapCompetitionRow(row){
  if(!isNaN(deadlineTime))status=deadlineTime>=Date.now()-86400000?"open":"closed";
  var prize=cleanText(row.prize_pool,160);
  return {
+  isManual:true,
+  hasStaticShare:false,
+  backendId:cleanText(row.id,80),
   id:cleanText(row.id,80)||("backend-"+String(row.name||"competition").toLowerCase().replace(/[^a-z0-9]+/g,"-")),
   name:cleanText(row.name,160)||"Untitled competition",
   category:cleanText(row.category,60)||"Other",
@@ -4332,7 +4346,14 @@ function mergeApprovedRows(rows,keepCurrent){
     ||String(c.dateLabel||"").toLowerCase()===String(mapped.dateLabel||"").toLowerCase();
    if(String(c.id)===String(mapped.id)||(sameName&&sameDate))found=i;
   });
-  if(found>=0){if(!mapped.facebookPage)mapped.facebookPage=COMPETITIONS[found].facebookPage||"";if(!mapped.promoCode)mapped.promoCode=COMPETITIONS[found].promoCode||"";COMPETITIONS[found]=mapped}else COMPETITIONS.push(mapped);
+  if(found>=0){
+   var existing=COMPETITIONS[found];
+   if(!mapped.facebookPage)mapped.facebookPage=existing.facebookPage||"";
+   if(!mapped.promoCode)mapped.promoCode=existing.promoCode||"";
+   if(!mapped.posterUrl){mapped.posterUrl=existing.posterUrl||"";mapped.posterAlt=existing.posterAlt||"";mapped.posterCredit=existing.posterCredit||"";mapped.posterCreditUrl=existing.posterCreditUrl||""}
+   if(!existing.isManual){mapped.id=existing.id;mapped.hasStaticShare=true}
+   COMPETITIONS[found]=mapped;
+  }else COMPETITIONS.push(mapped);
  });
 }
 var PUBLIC_COLUMNS="id,created_at,name,organiser,institution,category,sub_type,level,is_featured,featured_until,event_date,venue,entry_fee,prize_pool,registration_deadline,team_size,eligibility,official_link,poster_url,rules_summary,status";
@@ -4414,12 +4435,12 @@ function showPosterPreview(src,caption){
  src=safeImageUrl(src);
  if(!src){resetPosterPreview("Poster URL-টি http:// বা https:// দিয়ে শুরু হতে হবে।");return}
  posterPreview.classList.add("has-image");
- posterPreview.innerHTML='<div class="poster-preview-inner"><img id="posterPreviewImg" src="'+esc(src)+'" alt="Selected competition poster preview" decoding="async"><p class="note poster-preview-caption">'+esc(caption||"Poster preview")+'</p></div>';
+ posterPreview.innerHTML='<div class="poster-preview-inner"><span class="poster-logo-frame"><img id="posterPreviewImg" src="'+esc(src)+'" alt="Selected competition poster preview" decoding="async">'+posterWatermarkHTML()+'</span><p class="note poster-preview-caption">'+esc(caption||"Poster preview")+' · CCBD logo poster-এর corner-এ auto বসবে</p></div>';
  var img=document.getElementById("posterPreviewImg");
  img.onerror=function(){resetPosterPreview("এই poster image-টি load করা যায়নি। সরাসরি ছবির link দিন অথবা ছবি upload করুন।")};
  var media=document.getElementById("livePreviewMedia");
  if(media){
-  media.innerHTML='<img src="'+esc(src)+'" alt="Poster preview" decoding="async">';
+  media.innerHTML='<span class="poster-logo-frame"><img src="'+esc(src)+'" alt="Poster preview" decoding="async">'+posterWatermarkHTML()+'</span>';
   var liveImg=media.querySelector("img");
   if(liveImg)liveImg.onerror=function(){media.innerHTML='<span lang="bn">Poster load করা যায়নি</span>'};
  }
@@ -4855,7 +4876,7 @@ function adminRowById(id){
 function adminPosterHTML(row){
  var posterUrl=safeImageUrl(row.poster_url);
  if(!posterUrl)return '<p class="note">No poster supplied.</p>';
- return '<div data-poster-area><img class="pending-poster" src="'+esc(posterUrl)+'" alt="Poster for '+esc(row.name||"competition")+'"><p class="note">'
+ return '<div data-poster-area><span class="poster-logo-frame"><img class="pending-poster" src="'+esc(posterUrl)+'" alt="Poster for '+esc(row.name||"competition")+'">'+posterWatermarkHTML()+'</span><p class="note">Approve করলেই poster-এর corner-এ CCBD logo auto বসে live হবে। '
  +(/^data:image\//i.test(posterUrl)?'<a href="'+esc(posterUrl)+'" download="poster.jpg">Download poster</a>':'<a href="'+esc(posterUrl)+'" target="_blank" rel="noopener noreferrer">Open poster full size</a>')
  +'</p></div>';
 }
@@ -5712,7 +5733,7 @@ async function handleAdminAction(action,id,button){
    await updateCompetitionStatus(id,{status:toStatus});
    moveAdminRow(id,toStatus);
    setAdminMessage(toStatus==="approved"?"Approve হয়েছে — competition-টি আবার public website-এ দেখাবে।":"Unpublish হয়েছে — competition-টি Pending section-এ ফিরে গেছে, এখন public নয়।","success");
-   try{await loadApprovedCompetitions()}catch(e){}
+   try{await loadApprovedCompetitions()}catch(e){if(toStatus==="approved"){mergeApprovedRows([Object.assign({},row,{status:"approved"})],true);render()}}
   }catch(err){setAdminMessage("Status বদলানো যায়নি: "+err.message,"error")}
   renderAdmin();return;
  }
@@ -5804,7 +5825,7 @@ adminBody.addEventListener("change",function(e){
  if(error){e.target.value="";preview.classList.remove("has-image");preview.innerHTML="<span>"+esc(error)+"</span>";return}
  var objectUrl=URL.createObjectURL(file);
  preview.classList.add("has-image");
- preview.innerHTML='<div class="poster-preview-inner"><img src="'+esc(objectUrl)+'" alt="Selected competition poster preview" decoding="async"><p class="note poster-preview-caption">'+esc(file.name+" · "+formatBytes(file.size))+'</p></div>';
+ preview.innerHTML='<div class="poster-preview-inner"><span class="poster-logo-frame"><img src="'+esc(objectUrl)+'" alt="Selected competition poster preview" decoding="async">'+posterWatermarkHTML()+'</span><p class="note poster-preview-caption">'+esc(file.name+" · "+formatBytes(file.size))+' · CCBD logo poster-এর corner-এ auto বসবে</p></div>';
 });
 adminBody.addEventListener("input",function(){armAdminIdleLock()});
 adminBody.addEventListener("submit",async function(e){
@@ -5874,7 +5895,7 @@ adminBody.addEventListener("submit",async function(e){
      await updateCompetitionStatus(newRow.id,{status:"approved",submitter_contact:"",is_featured:aFeatured,featured_until:aFeatured?aFeaturedUntil:null});
      adminSection="approved";
      setAdminMessage("Competition যোগ হয়েছে এবং public website-এ প্রকাশ হয়েছে।","success");
-     try{await loadApprovedCompetitions()}catch(err2){}
+     try{await loadApprovedCompetitions()}catch(err2){mergeApprovedRows([Object.assign({},newRow,{status:"approved",poster_url:aPosterValue,submitter_contact:""})],true);render()}
     }catch(err3){
      adminSection="pending";
      setAdminMessage("Competition যোগ হয়েছে, কিন্তু সরাসরি Approve করা যায়নি ("+err3.message+")। এটি Pending section-এ আছে — সেখান থেকে Approve করুন।","error");
