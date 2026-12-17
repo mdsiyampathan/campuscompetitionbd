@@ -2311,8 +2311,8 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 
 /* Rotate fix: JS-driven tilt must work even if hover/reduced-motion
    media queries report differently on the owner's device. */
-.card.tilting{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px)!important}
-.card.tilting .poster-img,.card.tilting .poster{transform:scale(1.03)!important}
+.card.tilting{transform:perspective(1600px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-2px)!important;transition:transform .18s ease-out,box-shadow .2s ease}
+.card.tilting .poster-img,.card.tilting .poster{transform:scale(1.015)!important}
 .card:has(.card-actions:hover),.card:has(.card-actions:focus-within){transform:translateY(-2px)!important}
 
 /* Hero photo rotate + orbit line parallax: restore original transforms
@@ -3468,13 +3468,12 @@ function posterWatermarkHTML(){
    it never sits in the black letterbox or over busy text/logo areas
    when a emptier spot exists. Remote images that block canvas
    reading (CORS) fall back to the poster's bottom-right corner. */
-var CCBD_SPOTS=[
- {id:"tl",x:0,y:0},{id:"tr",x:1,y:0},{id:"bl",x:0,y:1},{id:"br",x:1,y:1},
- {id:"ml",x:0,y:.5},{id:"mr",x:1,y:.5},{id:"mt",x:.5,y:0},{id:"mb",x:.5,y:1}
-];
+var CCBD_SPOTS=[];
+[0,.25,.5,.75,1].forEach(function(y){[0,.25,.5,.75,1].forEach(function(x){
+ CCBD_SPOTS.push({id:"s"+x+"-"+y,x:x,y:y});});});
 var ccbdSpotCache={};
 function ccbdScoreSpot(data,w,h,spot){
- var rw=Math.max(8,Math.round(w*.17)),rh=Math.max(8,Math.round(h*.17));
+ var rw=Math.max(8,Math.round(w*.15)),rh=Math.max(8,Math.round(h*Math.min(.45,Math.max(.15,.15*w/h))));
  var x0=Math.round(spot.x*(w-rw)),y0=Math.round(spot.y*(h-rh));
  var sum=0,sum2=0,edge=0,n=0,prevRow=null;
  for(var y=y0;y<y0+rh;y++){
@@ -3518,13 +3517,13 @@ function ccbdAnalysePoster(src,avoidBottomRight){
     var best=null,bestScore=1e18;
     CCBD_SPOTS.forEach(function(spot){
      var score=ccbdScoreSpot(data,w,h,spot);
-     if(avoidBottomRight&&(spot.id==="br"||spot.id==="mb"))score+=60;
+     if(avoidBottomRight&&spot.x>=.75&&spot.y>=.75)score+=60;
      if(score<bestScore){bestScore=score;best=spot}
     });
-    resolve(best||CCBD_SPOTS[3]);
-   }catch(e){resolve(CCBD_SPOTS[3])}
+    resolve(bestScore>26?null:best);
+   }catch(e){resolve(null)}
   };
-  img.onerror=function(){resolve(CCBD_SPOTS[3])};
+  img.onerror=function(){resolve(null)};
   img.src=src;
  });
  return ccbdSpotCache[src];
@@ -3532,7 +3531,7 @@ function ccbdAnalysePoster(src,avoidBottomRight){
 function ccbdPositionWatermark(mark){
  var parent=mark.parentElement;if(!parent)return;
  var spotId=mark.getAttribute("data-ccbd-spot")||"br";
- var spot=CCBD_SPOTS.filter(function(x){return x.id===spotId})[0]||CCBD_SPOTS[3];
+ var spot=CCBD_SPOTS.filter(function(x){return x.id===spotId})[0];if(!spot)return;
  var img=parent.querySelector(":scope > img");
  var parentRect=parent.getBoundingClientRect();
  var rx=0,ry=0,rw=parentRect.width,rh=parentRect.height;
@@ -3559,7 +3558,7 @@ function ccbdPlaceWatermark(mark){
  var img=parent.querySelector(":scope > img");
  if(!img){
   /* Generated poster (no image): middle-right is the empty area. */
-  mark.setAttribute("data-ccbd-spot","mr");
+  mark.setAttribute("data-ccbd-spot","s1-0.5");
   requestAnimationFrame(function(){ccbdPositionWatermark(mark)});
   return;
  }
@@ -3567,7 +3566,7 @@ function ccbdPlaceWatermark(mark){
   var src=img.currentSrc||img.getAttribute("src")||"";
   var avoid=!!parent.querySelector(":scope > .featured-ribbon");
   ccbdAnalysePoster(src,avoid).then(function(spot){
-   if(!mark.isConnected)return;
+   if(!mark.isConnected||!spot)return; /* no truly empty area: never cover title/logo/sponsor/text */
    mark.setAttribute("data-ccbd-spot",spot.id);
    requestAnimationFrame(function(){ccbdPositionWatermark(mark)});
   });
@@ -3575,10 +3574,7 @@ function ccbdPlaceWatermark(mark){
  if(img.complete&&img.naturalWidth)start();
  else{
   img.addEventListener("load",start,{once:true});
-  img.addEventListener("error",function(){
-   mark.setAttribute("data-ccbd-spot","br");
-   requestAnimationFrame(function(){ccbdPositionWatermark(mark)});
-  },{once:true});
+  img.addEventListener("error",function(){},{once:true});
  }
 }
 function ccbdScanWatermarks(root){
@@ -6255,8 +6251,8 @@ if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
   var rect=activeCard.getBoundingClientRect();
   var px=Math.max(-.5,Math.min(.5,(cardEvent.clientX-rect.left)/Math.max(1,rect.width)-.5));
   var py=Math.max(-.5,Math.min(.5,(cardEvent.clientY-rect.top)/Math.max(1,rect.height)-.5));
-  activeCard.style.setProperty("--rx",(-py*4).toFixed(2)+"deg");
-  activeCard.style.setProperty("--ry",(px*4.8).toFixed(2)+"deg");
+  activeCard.style.setProperty("--rx",(-py*1.6).toFixed(2)+"deg");
+  activeCard.style.setProperty("--ry",(px*1.9).toFixed(2)+"deg");
  }
  if(gridEl){
   gridEl.addEventListener("pointermove",function(e){
