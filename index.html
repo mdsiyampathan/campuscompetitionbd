@@ -6478,7 +6478,9 @@ function adminLogoHTML(){
  return '<h3>Poster &amp; logo <span lang="bn">/ poster বদলান, logo drag করুন, duplicate delete করুন</span></h3>'
  +'<p class="note">Event select করে poster-এর উপর logo-টা drag করে যেখানে চান সেখানে ছাড়ুন — ছাড়লেই save হয়ে card ও Details-এ ঠিক ওই জায়গায় থাকবে। Title / event-এর নিজের logo / sponsor-এর উপর বসাবেন না, খালি জায়গায় বসান।</p>'
  +'<p class="note">Save হয় এই browser-এ (localStorage)। সব visitor-এর জন্য permanent করতে নিচের Export copy করে আমাকে পাঠান, আমি index-এ বসিয়ে দেব। এখন saved: <strong>'+count+'টা event</strong>।</p>'
+ +'<label>Event search করুন<input type="search" id="ccbdLogoSearch" placeholder="Event-এর নাম লিখুন, যেমন DUQS / BdMO / Free Fire" autocomplete="off"></label>'
  +'<label>Event<select id="ccbdLogoSelect">'+opts+'</select></label>'
+ +'<p class="note" id="ccbdLogoSearchCount"></p>'
  +'<div id="ccbdLogoStageWrap"></div>'
  +'<label>নতুন poster upload করুন (খালি জায়গায় / replace)<input type="file" id="ccbdPosterFile" accept="image/*"></label>'
  +'<label>অথবা poster image URL<input type="url" id="ccbdPosterUrl" placeholder="https://…/poster.jpg"></label>'
@@ -6539,6 +6541,20 @@ function ccbdLogoStageRender(){
 }
 document.addEventListener("change",function(e){
  if(e.target&&e.target.id==="ccbdLogoSelect"){ccbdLogoEventId=e.target.value;ccbdLogoStageRender()}
+});
+document.addEventListener("input",function(e){
+ if(!e.target||e.target.id!=="ccbdLogoSearch")return;
+ var q=String(e.target.value||"").trim().toLowerCase();
+ var sel=document.getElementById("ccbdLogoSelect");if(!sel)return;
+ var first=null,shown=0;
+ Array.prototype.forEach.call(sel.options,function(o){
+  var match=!q||o.textContent.toLowerCase().indexOf(q)>-1;
+  o.hidden=!match;o.disabled=!match;
+  if(match){shown++;if(!first)first=o}
+ });
+ var note=document.getElementById("ccbdLogoSearchCount");
+ if(note)note.textContent=q?(shown?shown+"টা event পাওয়া গেছে।":"কোনো event পাওয়া যায়নি, নামটা আবার check করুন।"):"";
+ if(first&&sel.value!==first.value){sel.value=first.value;ccbdLogoEventId=first.value;ccbdLogoStageRender()}
 });
 document.addEventListener("click",function(e){
  var t=e.target;if(!t||!t.id)return;
