@@ -2257,33 +2257,6 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
  .admin-shell,.admin-sidebar-toggle svg,.admin-nav-item,.admin-nav-tip{transition:none}
 }
 
-/* ===== Cards stay still — no movement when clicking =====
-   The old 3D tilt (rotateX/rotateY on hover) pushed a tall
-   card's bottom edge past its grid cell and over the row
-   below, covering Details / Register / Share / Facebook page.
-   Even the small hover lift, poster zoom and button lift
-   that replaced it made the card feel like it moved away
-   while trying to click. Cards are now completely still:
-   no tilt, no lift, no poster zoom, no button shift, and
-   the entrance is a fade only. Hover feedback is border
-   and shadow colour only, which never moves a button out
-   from under the cursor or finger. */
-.grid{perspective:none}
-.card{position:relative;transform-style:flat;will-change:auto;
- transition:border-color .18s ease,box-shadow .18s ease}
-.card.tilting{transition:border-color .18s ease,box-shadow .18s ease}
-.card:hover,.card:focus-within,.card:active{transform:none;z-index:3}
-.card .poster-img,.card .poster,
-.featured-media .poster-img,.featured-media .poster{transition:none}
-.card:hover .poster-img,.card:hover .poster,
-.featured-panel:hover .poster-img,.featured-panel:hover .poster{transform:none}
-.card-actions,.featured-actions{position:relative;z-index:4}
-.card-actions .btn:hover,.card-actions .btn:active,
-.featured-actions .btn:hover,.featured-actions .btn:active{transform:none}
-@keyframes cardIn{from{opacity:0}to{opacity:1}}
-@media(prefers-reduced-motion:reduce){
- .card:hover{transform:none}
-}
 
 /* CCBD logo icon only (no text): JS analyses each poster and places
    the small exact Option 7 icon on the poster image itself (never in
@@ -2303,41 +2276,6 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 @media(max-width:640px){.poster-watermark{left:6px;bottom:6px;padding:2px}.poster-watermark img{width:16px;height:16px}.detail-poster .poster-watermark img{width:24px;height:24px}}
 .poster-logo-frame{position:relative;display:block;overflow:hidden;border-radius:12px;line-height:0}.poster-logo-frame>img{display:block;width:100%}.live-preview-media .poster-logo-frame{width:100%;height:100%}.live-preview-media .poster-logo-frame>img{height:100%;object-fit:contain}
 
-/* ===== Restored moving design (poster-only tilt + orbit) =====
-   User asked for the old mouse-rotate photos and moving circular
-   line back. Tilt applies ONLY inside the poster/hero image area,
-   clipped by overflow:hidden; the card itself and all Details /
-   Register / Share / Facebook buttons stay completely still and
-   clickable. Gentle angles only. */
-.poster-wrap,.featured-media,.detail-poster{perspective:900px}
-.card .poster-wrap,.featured-media .poster-wrap,.detail-poster{overflow:hidden}
-.card .poster-img,.card .poster,
-.featured-media .poster-img,.featured-media .poster,
-.detail-poster img,.detail-poster .poster{
- transition:transform .35s cubic-bezier(.22,.8,.3,1);will-change:transform;
- transform:perspective(900px) rotateX(var(--prx,0deg)) rotateY(var(--pry,0deg)) scale(var(--pscale,1))}
-.poster-wrap.ccbd-tilting .poster-img,.poster-wrap.ccbd-tilting .poster,
-.featured-media.ccbd-tilting .poster-img,.featured-media.ccbd-tilting .poster,
-.detail-poster.ccbd-tilting img,.detail-poster.ccbd-tilting .poster{transition:transform .08s linear}
-.card:hover,.card:focus-within,.card:active{transform:none}
-.card-actions,.featured-actions{position:relative;z-index:4}
-.hero-visual .hero-main{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) scale(1.015)}
-/* Moving circular orbit lines on the right / hero, with a small
-   travelling dot so the rotation is visible. Pointer-events none. */
-.hero-ring{animation:ccbdOrbit 26s linear infinite}
-.hero-ring.r2{animation-duration:19s;animation-direction:reverse}
-.hero-ring.r3{animation-duration:32s}
-.hero-ring::after{content:"";position:absolute;top:-4px;left:50%;width:7px;height:7px;margin-left:-3.5px;
- border-radius:50%;background:rgba(200,255,0,.85);box-shadow:0 0 10px rgba(200,255,0,.55)}
-.hero-ring.r2::after{background:rgba(163,230,53,.9)}
-@keyframes ccbdOrbit{
- from{transform:translate(calc(var(--mx,0)*12px),calc(var(--my,0)*9px)) rotate(0deg)}
- to{transform:translate(calc(var(--mx,0)*12px),calc(var(--my,0)*9px)) rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){
- .card .poster-img,.card .poster,.featured-media .poster-img,.featured-media .poster,
- .detail-poster img,.detail-poster .poster,.hero-visual .hero-main{transform:none;transition:none}
- .hero-ring{animation:none}
-}
 </style>
 </head>
 <body>
@@ -6251,29 +6189,6 @@ if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
     visual.style.setProperty("--rx","0deg");visual.style.setProperty("--ry","0deg")}
   });
  }
- /* Restored poster-only tilt: mouse rotates the photo/poster
-    inside its clipped area; card + buttons never move. */
- (function(){
-  var sel=".poster-wrap,.featured-media,.detail-poster";
-  var current=null,raf=0,last=null;
-  function targetOf(el){return el?el.querySelector(".poster-img,.poster,img"):null}
-  function reset(el){if(!el)return;el.classList.remove("ccbd-tilting");
-   el.style.setProperty("--prx","0deg");el.style.setProperty("--pry","0deg");
-   el.style.setProperty("--pscale","1")}
-  function apply(){raf=0;if(!current||!last)return;
-   var r=current.getBoundingClientRect();if(!r.width||!r.height)return;
-   var mx=((last.clientX-r.left)/r.width-.5)*2;
-   var my=((last.clientY-r.top)/r.height-.5)*2;
-   current.style.setProperty("--prx",(-my*4).toFixed(2)+"deg");
-   current.style.setProperty("--pry",(mx*5).toFixed(2)+"deg");
-   current.style.setProperty("--pscale","1.035")}
-  document.addEventListener("pointermove",function(e){
-   var el=e.target.closest?e.target.closest(sel):null;
-   if(el!==current){reset(current);current=el;if(current)current.classList.add("ccbd-tilting")}
-   if(!current)return;last=e;if(!raf)raf=requestAnimationFrame(apply);
-  },{passive:true});
-  document.addEventListener("pointerleave",function(){reset(current);current=null},true);
- })();
 })();
 
 /* Falling lime-green/yellow snowballs, snowfall-like with a gentle
