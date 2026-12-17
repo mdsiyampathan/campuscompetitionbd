@@ -2314,6 +2314,16 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 .card.tilting{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-3px)!important}
 .card.tilting .poster-img,.card.tilting .poster{transform:scale(1.03)!important}
 .card:has(.card-actions:hover),.card:has(.card-actions:focus-within){transform:translateY(-2px)!important}
+
+/* Hero photo rotate + orbit line parallax: restore original transforms
+   even when the device reports prefers-reduced-motion (that block
+   above set transform:none!important, which stopped both). Values
+   are the original ones; no colour/design change. */
+.hero-visual .hero-main{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))!important}
+.hero-ring.r1{transform:translate(calc(var(--mx,0)*14px),calc(var(--my,0)*10px))!important}
+.hero-ring.r2{transform:translate(calc(var(--mx,0)*-10px),calc(var(--my,0)*-8px))!important}
+.hero-ring.r3{transform:translate(calc(var(--mx,0)*8px),calc(var(--my,0)*6px))!important}
+.float-chip{transform:translate(calc(var(--mx,0)*7px),calc(var(--my,0)*5px))!important}
 </style>
 </head>
 <body>
@@ -3270,9 +3280,19 @@ function shortLinkLabel(label){
  if(/official|tournament|report|announcement|website|page|post/i.test(text))return /post/i.test(text)?"Official post":"Official page";
  return text.length>18?"Official page":text;
 }
+function hasSeparateFacebookButton(c){
+ var fb=safeUrl(c&&c.facebookPage);
+ if(!fb)return false;
+ var norm=function(u){return String(u||"").replace(/\/+$/,"")};
+ var link=safeUrl(c.link);
+ if(link&&(shortLinkLabel(c.linkLabel)==="Facebook page"||norm(link)===norm(fb)))return false;
+ var off=safeUrl(c.officialUrl);
+ if(off&&(shortLinkLabel(c.officialLabel||"")==="Facebook page"||norm(off)===norm(fb)))return false;
+ return true;
+}
 function facebookButtonHTML(c){
  var url=safeUrl(c&&c.facebookPage);
- if(!url)return "";
+ if(!url||!hasSeparateFacebookButton(c))return "";
  return '<a class="btn btn-facebook" href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="facebook" data-source-code="'+esc(promoCodeFor(c))+'" aria-label="Facebook page of '+esc(c.name)+' (opens in new tab)">Facebook page</a>';
 }
 /* ---- Share on Facebook / copy deep link ----
@@ -3414,7 +3434,7 @@ function renderFeatured(){
  +refCodeHTML(c)
  +'<div class="featured-actions"><button class="btn btn-navy" type="button" data-detail="'+esc(c.id)+'">Details</button>'
   +(linkUrl?'<a class="btn btn-amber" href="'+esc(withReferralParams(linkUrl,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="register" data-source-code="'+esc(promoCodeFor(c))+'" title="'+esc(c.linkLabel||"Register now")+'">'+esc(shortLinkLabel(c.linkLabel))+'</a>':'<button class="btn btn-amber" type="button" data-detail="'+esc(c.id)+'" data-check-official="1" title="'+esc(c.linkLabel||"Check official page")+'">'+esc(shortLinkLabel(c.linkLabel||"Check official page"))+'</button>')
- +shareButtonHTML(c,!safeUrl(c.facebookPage))
+ +shareButtonHTML(c,!hasSeparateFacebookButton(c))
  +facebookButtonHTML(c)
  +'</div></div></div>';
 }
@@ -3981,7 +4001,7 @@ function card(c,index){
  +'<ul class="meta"><li><span>Date</span> <b class="grad-date">'+esc(c.dateLabel)+'</b></li><li><span>Venue</span> '+esc(c.venue)+'</li><li><span>Fee</span> <b>'+esc(c.fee||"Check official page")+'</b></li><li><span>Deadline</span> <b class="'+deadlineTextClass(c)+'">'+esc(c.deadline)+'</b></li></ul>'
  +'<div class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</div>'
  +refCodeHTML(c)
- +'<div class="card-actions"><button class="btn btn-line" type="button" data-detail="'+esc(c.id)+'">Details</button>'+link+shareButtonHTML(c,!safeUrl(c.facebookPage))+facebookButtonHTML(c)+'</div></div></article>';
+ +'<div class="card-actions"><button class="btn btn-line" type="button" data-detail="'+esc(c.id)+'">Details</button>'+link+shareButtonHTML(c,!hasSeparateFacebookButton(c))+facebookButtonHTML(c)+'</div></div></article>';
 }
 /* Scope for the stat tiles: an explicit scope field wins (the
    Supabase competitions table may carry scope 'bangladesh' /
@@ -6201,8 +6221,8 @@ if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
   ticking=false;
   if(!hero||!lastEvent)return;
   var rect=hero.getBoundingClientRect();
-  var mx=((lastEvent.clientX-rect.left)/Math.max(1,rect.width)-.5)*2;
-  var my=((lastEvent.clientY-rect.top)/Math.max(1,rect.height)-.5)*2;
+  var mx=Math.max(-1,Math.min(1,((lastEvent.clientX-rect.left)/Math.max(1,rect.width)-.5)*2));
+  var my=Math.max(-1,Math.min(1,((lastEvent.clientY-rect.top)/Math.max(1,rect.height)-.5)*2));
   hero.style.setProperty("--mx",mx.toFixed(3));
   hero.style.setProperty("--my",my.toFixed(3));
   var visual=hero.querySelector(".hero-visual");
@@ -6212,12 +6232,14 @@ if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
   }
  }
  if(hero){
-  hero.addEventListener("pointermove",function(e){
+  var onHeroMove=function(e){
    lastEvent=e;
    var visual=hero.querySelector(".hero-visual");
    if(visual)visual.classList.add("tilting");
    if(!ticking){ticking=true;window.requestAnimationFrame(applyHero)}
-  });
+  };
+  hero.addEventListener("pointermove",onHeroMove);
+  hero.addEventListener("mousemove",onHeroMove);
   hero.addEventListener("pointerleave",function(){
    hero.style.setProperty("--mx","0");hero.style.setProperty("--my","0");
    var visual=hero.querySelector(".hero-visual");
@@ -6231,8 +6253,8 @@ if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
   cardTicking=false;
   if(!activeCard||!cardEvent||!activeCard.isConnected)return;
   var rect=activeCard.getBoundingClientRect();
-  var px=(cardEvent.clientX-rect.left)/Math.max(1,rect.width)-.5;
-  var py=(cardEvent.clientY-rect.top)/Math.max(1,rect.height)-.5;
+  var px=Math.max(-.5,Math.min(.5,(cardEvent.clientX-rect.left)/Math.max(1,rect.width)-.5));
+  var py=Math.max(-.5,Math.min(.5,(cardEvent.clientY-rect.top)/Math.max(1,rect.height)-.5));
   activeCard.style.setProperty("--rx",(-py*4).toFixed(2)+"deg");
   activeCard.style.setProperty("--ry",(px*4.8).toFixed(2)+"deg");
  }
