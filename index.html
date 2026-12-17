@@ -2285,14 +2285,16 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
  .card:hover{transform:none}
 }
 
-/* CCBD logo icon only (no text): small exact Option 7 icon directly
-   on the poster in the bottom-left corner, over empty background as
-   far as CSS allows, with a small semi-transparent dark backing.
-   No black strip below the poster, no white fade. Same phone/laptop. */
+/* CCBD logo icon only (no text): JS analyses each poster and places
+   the small exact Option 7 icon on the poster image itself (never in
+   the black letterbox) in its emptiest corner / middle edge, so it
+   does not sit over organiser text, logos or details. Hidden until
+   placed. No black strip, no white fade. Same phone/laptop. */
 .poster-wrap{position:relative;display:block;background:#050505}
 .poster-wrap>.poster-img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#050505}
-.poster-watermark{position:absolute;left:8px;bottom:8px;z-index:6;display:block;padding:3px;background:rgba(5,5,5,.55);border:1px solid rgba(163,230,53,.35);border-radius:8px;pointer-events:none;line-height:0}
-.poster-watermark img{width:20px;height:20px;border-radius:5px;display:block;object-fit:contain}
+.poster-watermark{position:absolute;left:8px;bottom:8px;z-index:6;display:block;padding:3px;background:rgba(5,5,5,.18);border:1px solid rgba(163,230,53,.45);border-radius:8px;pointer-events:none;line-height:0;opacity:0;backdrop-filter:blur(1px);transition:opacity .2s ease}
+.poster-watermark.ccbd-placed{opacity:1}
+.poster-watermark img{width:20px;height:20px;border-radius:5px;display:block;object-fit:contain;opacity:.92}
 .detail-poster .poster-watermark{left:12px;bottom:12px;padding:4px;border-radius:10px}
 .detail-poster .poster-watermark img{width:28px;height:28px;border-radius:7px}
 .poster>.poster-watermark{left:8px;bottom:8px}
@@ -3426,6 +3428,143 @@ function posterWatermarkHTML(){
  var src=icon?icon.getAttribute("src"):"";
  return src?'<span class="poster-watermark" aria-hidden="true"><img src="'+esc(src)+'" alt=""></span>':"";
 }
+
+/* ---- CCBD logo placement: emptiest corner of the poster itself ----
+   Each poster image is drawn to a small canvas and its corners and
+   middle edges are scored for detail (edge energy + variance).
+   The logo goes to the lowest-detail spot, positioned inside the
+   actual rendered poster rectangle (object-fit: contain maths), so
+   it never sits in the black letterbox or over busy text/logo areas
+   when a emptier spot exists. Remote images that block canvas
+   reading (CORS) fall back to the poster's bottom-right corner. */
+var CCBD_SPOTS=[
+ {id:"tl",x:0,y:0},{id:"tr",x:1,y:0},{id:"bl",x:0,y:1},{id:"br",x:1,y:1},
+ {id:"ml",x:0,y:.5},{id:"mr",x:1,y:.5},{id:"mt",x:.5,y:0},{id:"mb",x:.5,y:1}
+];
+var ccbdSpotCache={};
+function ccbdScoreSpot(data,w,h,spot){
+ var rw=Math.max(8,Math.round(w*.17)),rh=Math.max(8,Math.round(h*.17));
+ var x0=Math.round(spot.x*(w-rw)),y0=Math.round(spot.y*(h-rh));
+ var sum=0,sum2=0,edge=0,n=0,prevRow=null;
+ for(var y=y0;y<y0+rh;y++){
+  var prev=null;
+  for(var x=x0;x<x0+rw;x++){
+   var i=(y*w+x)*4;
+   var g=.299*data[i]+.587*data[i+1]+.114*data[i+2];
+   sum+=g;sum2+=g*g;n++;
+   if(prev!==null)edge+=Math.abs(g-prev);
+   if(prevRow&&prevRow[x-x0]!==undefined)edge+=Math.abs(g-prevRow[x-x0]);
+   prev=g;
+   if(!prevRow)prevRow=[];
+   prevRow[x-x0]=g;
+  }
+ }
+ if(!n)return 1e9;
+ var mean=sum/n,variance=Math.max(0,sum2/n-mean*mean);
+ /* Edge energy dominates: text/logos are high-frequency. A small
+    variance term avoids busy gradients; corner spots get a tiny
+    preference over middle edges when scores are close. */
+ var corner=(spot.x===0||spot.x===1)&&(spot.y===0||spot.y===1);
+ return edge/n*3+Math.sqrt(variance)*.35+(corner?0:2.5);
+}
+function ccbdAnalysePoster(src,avoidBottomRight){
+ if(ccbdSpotCache[src])return ccbdSpotCache[src];
+ ccbdSpotCache[src]=new Promise(function(resolve){
+  var img=new Image();
+  try{
+   var u=new URL(src,location.href);
+   if(u.origin!==location.origin)img.crossOrigin="anonymous";
+  }catch(e){}
+  img.onload=function(){
+   try{
+    var scale=Math.min(1,180/(img.naturalWidth||180));
+    var w=Math.max(24,Math.round((img.naturalWidth||180)*scale));
+    var h=Math.max(24,Math.round((img.naturalHeight||180)*scale));
+    var canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+    var ctx=canvas.getContext("2d",{willReadFrequently:true});
+    ctx.drawImage(img,0,0,w,h);
+    var data=ctx.getImageData(0,0,w,h).data;
+    var best=null,bestScore=1e18;
+    CCBD_SPOTS.forEach(function(spot){
+     var score=ccbdScoreSpot(data,w,h,spot);
+     if(avoidBottomRight&&(spot.id==="br"||spot.id==="mb"))score+=60;
+     if(score<bestScore){bestScore=score;best=spot}
+    });
+    resolve(best||CCBD_SPOTS[3]);
+   }catch(e){resolve(CCBD_SPOTS[3])}
+  };
+  img.onerror=function(){resolve(CCBD_SPOTS[3])};
+  img.src=src;
+ });
+ return ccbdSpotCache[src];
+}
+function ccbdPositionWatermark(mark){
+ var parent=mark.parentElement;if(!parent)return;
+ var spotId=mark.getAttribute("data-ccbd-spot")||"br";
+ var spot=CCBD_SPOTS.filter(function(x){return x.id===spotId})[0]||CCBD_SPOTS[3];
+ var img=parent.querySelector(":scope > img");
+ var parentRect=parent.getBoundingClientRect();
+ var rx=0,ry=0,rw=parentRect.width,rh=parentRect.height;
+ if(img&&img.naturalWidth&&img.naturalHeight){
+  var ir=img.getBoundingClientRect();
+  var scale=Math.min(ir.width/img.naturalWidth,ir.height/img.naturalHeight);
+  rw=img.naturalWidth*scale;rh=img.naturalHeight*scale;
+  rx=(ir.left-parentRect.left)+(ir.width-rw)/2;
+  ry=(ir.top-parentRect.top)+(ir.height-rh)/2;
+ }
+ var inset=parent.closest(".detail-poster")?10:6;
+ var mw=mark.offsetWidth||26,mh=mark.offsetHeight||26;
+ var left=rx+inset+spot.x*Math.max(0,rw-mw-inset*2);
+ var top=ry+inset+spot.y*Math.max(0,rh-mh-inset*2);
+ mark.style.left=Math.round(left)+"px";
+ mark.style.top=Math.round(top)+"px";
+ mark.style.right="auto";mark.style.bottom="auto";
+ mark.classList.add("ccbd-placed");
+}
+function ccbdPlaceWatermark(mark){
+ if(mark.getAttribute("data-ccbd-scan"))return;
+ mark.setAttribute("data-ccbd-scan","1");
+ var parent=mark.parentElement;if(!parent)return;
+ var img=parent.querySelector(":scope > img");
+ if(!img){
+  /* Generated poster (no image): middle-right is the empty area. */
+  mark.setAttribute("data-ccbd-spot","mr");
+  requestAnimationFrame(function(){ccbdPositionWatermark(mark)});
+  return;
+ }
+ var start=function(){
+  var src=img.currentSrc||img.getAttribute("src")||"";
+  var avoid=!!parent.querySelector(":scope > .featured-ribbon");
+  ccbdAnalysePoster(src,avoid).then(function(spot){
+   if(!mark.isConnected)return;
+   mark.setAttribute("data-ccbd-spot",spot.id);
+   requestAnimationFrame(function(){ccbdPositionWatermark(mark)});
+  });
+ };
+ if(img.complete&&img.naturalWidth)start();
+ else{
+  img.addEventListener("load",start,{once:true});
+  img.addEventListener("error",function(){
+   mark.setAttribute("data-ccbd-spot","br");
+   requestAnimationFrame(function(){ccbdPositionWatermark(mark)});
+  },{once:true});
+ }
+}
+function ccbdScanWatermarks(root){
+ (root||document).querySelectorAll(".poster-watermark:not([data-ccbd-scan])").forEach(ccbdPlaceWatermark);
+}
+var ccbdResizeTimer=null;
+window.addEventListener("resize",function(){
+ clearTimeout(ccbdResizeTimer);
+ ccbdResizeTimer=setTimeout(function(){
+  document.querySelectorAll(".poster-watermark.ccbd-placed").forEach(ccbdPositionWatermark);
+ },120);
+});
+if(window.MutationObserver){
+ new MutationObserver(function(){ccbdScanWatermarks(document)})
+  .observe(document.documentElement,{childList:true,subtree:true});
+}
+document.addEventListener("DOMContentLoaded",function(){ccbdScanWatermarks(document)});
 function posterHTML(c,eager){
  var posterUrl=posterSrc(c);
  var ribbon=isFeaturedActive(c)?'<span class="featured-ribbon">Featured</span>':"";
