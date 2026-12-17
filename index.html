@@ -3976,11 +3976,28 @@ function filtered(){
   if(state.ambassador&&!isAmbassadorOpen(c))return false;
   if(!matchesSearch(c,state.q))return false;
   return true});
+ /* Default list only: group similar-height cards together so rows
+    have little blank space; long title/segment cards sit together.
+    Search/filter/sort choices keep their own order untouched. */
+ function estCardHeight(c){
+  function lines(t,n){return Math.max(1,Math.ceil(String(t||"").length/n))}
+  var seg=(c.segments||[]).join("  ");
+  var org=c.universityClub?c.organiser+", "+c.universityClub:c.organiser;
+  return lines(c.name,26)*32+lines(org,34)*20
+   +Math.ceil((seg.length+(c.segments||[]).length*6)/36)*36
+   +lines(c.prize,26)*30
+   +(lines(c.dateLabel,24)+lines(c.venue,24)+lines(c.fee,24)+lines(c.deadline,24))*22;
+ }
+ var isDefaultList=!state.q&&state.cat==="All"&&state.sub==="All"&&!state.level&&!state.status&&!state.ambassador&&state.sort==="date";
  list.sort(function(a,b){
   var fa=isFeaturedActive(a)?0:1,fb=isFeaturedActive(b)?0:1;
   if(fa!==fb)return fa-fb;
   if(state.sort==="prize")return Number(b.prizeValue||0)-Number(a.prizeValue||0);
   if(state.sort==="name")return String(a.name).localeCompare(String(b.name));
+  if(isDefaultList){
+   var ha=Math.round(estCardHeight(a)/70),hb=Math.round(estCardHeight(b)/70);
+   if(ha!==hb)return ha-hb;
+  }
   return String(a.sortDate||"9999-12-31")<String(b.sortDate||"9999-12-31")?-1:1;
  });
  return list;
