@@ -2285,26 +2285,20 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
  .card:hover{transform:none}
 }
 
-/* CCBD logo icon only: sits in its own black strip BELOW the poster,
-   never over the organiser's logo, text or details. The poster image
-   shrinks (object-fit:contain, uncropped) to make room for the strip,
-   so no corner of the poster is covered on card, featured or detail.
-   Exact Option 7 icon from the header, no white fade. Same layout
-   phone and laptop, only scaled. */
-.poster-wrap{position:relative;display:flex;flex-direction:column;background:#050505}
-.poster-wrap>.poster-img{flex:1 1 auto;min-height:0;height:auto;width:100%;object-fit:contain;object-position:center;background:#050505}
-.poster-watermark{flex:0 0 auto;display:flex;align-items:center;justify-content:center;padding:4px 0 5px;background:#050505;border-top:1px solid rgba(163,230,53,.18);pointer-events:none;line-height:0}
-.poster-watermark img{width:18px;height:18px;border-radius:5px;display:block;object-fit:contain}
-.detail-poster .poster-watermark{padding:6px 0 7px}
-.detail-poster .poster-watermark img{width:24px;height:24px;border-radius:6px}
-.featured-media .poster-watermark{padding:4px 0 5px}
-/* Generated poster (no official image): icon in flow at the bottom,
-   not overlaid on the generated text. */
-.poster>.poster-watermark{align-self:center;background:transparent;border-top:0;padding:0}
+/* CCBD logo icon only (no text): small exact Option 7 icon directly
+   on the poster in the bottom-left corner, over empty background as
+   far as CSS allows, with a small semi-transparent dark backing.
+   No black strip below the poster, no white fade. Same phone/laptop. */
+.poster-wrap{position:relative;display:block;background:#050505}
+.poster-wrap>.poster-img{display:block;width:100%;height:100%;object-fit:contain;object-position:center;background:#050505}
+.poster-watermark{position:absolute;left:8px;bottom:8px;z-index:6;display:block;padding:3px;background:rgba(5,5,5,.55);border:1px solid rgba(163,230,53,.35);border-radius:8px;pointer-events:none;line-height:0}
+.poster-watermark img{width:20px;height:20px;border-radius:5px;display:block;object-fit:contain}
+.detail-poster .poster-watermark{left:12px;bottom:12px;padding:4px;border-radius:10px}
+.detail-poster .poster-watermark img{width:28px;height:28px;border-radius:7px}
+.poster>.poster-watermark{left:8px;bottom:8px}
 .poster>.poster-watermark img{width:20px;height:20px}
-/* Featured ribbon also moves off the poster into the black strip area. */
-.poster-wrap>.featured-ribbon{right:8px;bottom:4px;padding:4px 9px;font-size:.58rem}
-@media(max-width:640px){.poster-watermark{padding:3px 0 4px}.poster-watermark img{width:15px;height:15px}.detail-poster .poster-watermark img{width:22px;height:22px}}
+.poster-wrap>.featured-ribbon{right:8px;bottom:8px;padding:4px 9px;font-size:.58rem}
+@media(max-width:640px){.poster-watermark{left:6px;bottom:6px;padding:2px}.poster-watermark img{width:16px;height:16px}.detail-poster .poster-watermark img{width:24px;height:24px}}
 </style>
 </head>
 <body>
