@@ -2349,6 +2349,8 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 .ccbd-picker .ccbd-logo-results{margin:0;border:0;border-radius:0}
 .ccbd-picker-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 12px;border-top:1px solid rgba(163,230,53,.35);font-size:12.5px;color:#a3a3a3}
 .ccbd-picker-foot .ccbd-logo-current{margin:0;font-size:12.5px}
+.ccbd-navtip{position:fixed;z-index:9999;padding:7px 12px;border-radius:9px;background:#f5f5f5;color:#111;font-size:.85rem;font-weight:750;white-space:nowrap;box-shadow:0 12px 28px rgba(0,0,0,.45);opacity:0;pointer-events:none;transform:translateY(-50%);transition:opacity .16s ease}
+.ccbd-navtip.is-on{opacity:1}
 </style>
 </head>
 <body>
@@ -6668,6 +6670,43 @@ if(window.MutationObserver){
   if(sel&&!document.getElementById("ccbdLogoStage"))ccbdLogoStageRender();
  }).observe(document.documentElement,{childList:true,subtree:true});
 }
+
+/* ===== Admin sidebar rail: name tooltip =====
+   The sidebar scrolls (overflow:auto), which clipped the old tooltip that sat
+   outside the narrow rail. This one lives on <body>, so nothing can clip it.
+   Shows on mouse hover / keyboard focus, and for ~1.4s after a tap on touch. */
+(function(){
+ var tip=null,hideTimer=null;
+ function ensure(){
+  if(tip&&document.body.contains(tip))return tip;
+  tip=document.createElement("div");tip.className="ccbd-navtip";tip.setAttribute("aria-hidden","true");
+  document.body.appendChild(tip);return tip;
+ }
+ function railMode(btn){
+  var shell=btn.closest(".admin-shell");if(!shell)return false;
+  if(shell.classList.contains("is-open"))return false;
+  return shell.classList.contains("is-collapsed")||window.innerWidth<=760;
+ }
+ function show(btn,ms){
+  if(!btn||!railMode(btn))return;
+  var src=btn.querySelector(".admin-nav-tip"),text=(src&&src.textContent)||btn.getAttribute("aria-label")||"";
+  if(!text)return;
+  var t=ensure(),r=btn.getBoundingClientRect();
+  t.textContent=text.replace(/,\s*\d+$|,\s*(ON|OFF)$/,"");
+  t.style.left=Math.round(r.right+12)+"px";t.style.top=Math.round(r.top+r.height/2)+"px";
+  t.classList.add("is-on");
+  clearTimeout(hideTimer);
+  if(ms)hideTimer=setTimeout(hide,ms);
+ }
+ function hide(){clearTimeout(hideTimer);if(tip)tip.classList.remove("is-on")}
+ function item(e){return e.target&&e.target.closest?e.target.closest(".admin-nav-item"):null}
+ document.addEventListener("mouseover",function(e){var b=item(e);if(b)show(b,0);else hide()});
+ document.addEventListener("mouseout",function(e){if(item(e))hide()});
+ document.addEventListener("focusin",function(e){var b=item(e);if(b&&e.target.matches&&e.target.matches(":focus-visible"))show(b,0)});
+ document.addEventListener("focusout",function(e){if(item(e))hide()});
+ document.addEventListener("touchstart",function(e){var b=item(e);if(b)show(b,1400)},{passive:true});
+ window.addEventListener("scroll",hide,{passive:true,capture:true});
+})();
 
 /* ===== Admin poster replace + duplicate delete ===== */
 function ccbdDeletedListRender(){
