@@ -2256,22 +2256,6 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 @media(prefers-reduced-motion:reduce){
  .admin-shell,.admin-sidebar-toggle svg,.admin-nav-item,.admin-nav-tip{transition:none}
 }
-/* Sidebar cut-off fix: overflow-y:auto above also made overflow-x
-   compute to auto, and the nav tooltip sitting outside the sidebar
-   (left:calc(100% + 14px)) created horizontal scrollable overflow.
-   Clicking/focusing a menu item then scrolled the whole menu left,
-   cutting off the profile, icons and labels (hard refresh only
-   reset it until the next click). Lock horizontal scrolling, keep
-   every row inside the sidebar width, and drop the tooltip box
-   (each item keeps its aria-label; collapsed rail shows the icon
-   and badge fully, nothing shifted or clipped). */
-.admin-shell{width:100%;max-width:100%}
-.admin-sidebar{overflow-x:hidden;min-width:0}
-.admin-profile,.admin-nav,.admin-sidebar-foot{width:100%;min-width:0;max-width:100%}
-.admin-nav-item{max-width:100%;min-width:0}
-.admin-nav-tip{display:none!important}
-.admin-shell.is-collapsed .admin-nav-item{justify-content:center}
-.admin-shell.is-collapsed .admin-nav-icon{margin:0 auto}
 
 
 /* CCBD logo icon only (no text): JS analyses each poster and places
@@ -3521,25 +3505,102 @@ function posterWatermarkHTML(id){
  return src?'<span class="poster-watermark" aria-hidden="true"'+(id?' data-ccbd-event="'+esc(id)+'"':"")+'><img src="'+esc(src)+'" alt=""></span>':"";
 }
 /* Manual CCBD logo positions set by owner in Admin > Logo position.
-   Stored per event id as {x:0..1,y:0..1} in this browser (localStorage)
-   and exportable from Admin so they can be baked into the index for
-   every visitor. CCBD_LOGO_DEFAULTS is where exported positions go. */
-var CCBD_LOGO_DEFAULTS={};
+   Stored per event id as {x:0..1,y:0..1}. Admin drag saves to
+   Supabase site_settings.logo_positions, so every visitor sees the
+   same spot immediately; localStorage + CCBD_LOGO_DEFAULTS are the
+   offline / pre-SQL fallback. */
+var CCBD_LOGO_DEFAULTS={"naro-2026":{"x":0,"y":0},"concevium-iiuc":{"x":0,"y":0},"cenovus-2-uap":{"x":1,"y":1},"ai-builders-congress-2026":{"x":1,"y":0},"civil-engineers-career-summit-s4":{"x":1,"y":0},"diu-fest-2027":{"x":1,"y":1},"iro-vienna":{"x":0,"y":0},"vex-2027":{"x":0,"y":0},"first-2027":{"x":0,"y":0},"eurobot-2027":{"x":0,"y":0},"robocup-2027":{"x":0,"y":0},"wro-final-2027":{"x":1,"y":0},"wro-bd-2027":{"x":0,"y":1},"iro-bd-2026":{"x":0,"y":0},"biruni-science-fest-2026":{"x":1,"y":0},"culture-olympiad-s3":{"x":1,"y":1},"isc-uttara-2027":{"x":0,"y":0.126},"truss-trekker":{"x":0,"y":0},"cenex-bubt":{"x":1,"y":1},"mechnovation-sust-2027":{"x":1,"y":0},"ruet-cse-fest-2027":{"x":1,"y":0},"bas-science-olympiad-2027":{"x":0,"y":0},"economics-olympiad-2027":{"x":1,"y":0},"mindverse-ndub-2027":{"x":1,"y":0.642},"codecarnival-dpi-2027":{"x":0,"y":0},"acps-art-festival-2027":{"x":1,"y":0},"etechnovation-ruet-2027":{"x":0,"y":0},"innovatrix-aust-2026":{"x":0,"y":0},"aethermind-brac-2026":{"x":1,"y":1},"masters-ideation-nsu-2026":{"x":0,"y":0},"uiu-vc-cup-2027":{"x":0,"y":0},"premier-sports-carnival-2027":{"x":0,"y":0},"bugmun-2027":{"x":1,"y":0},"eee-innovation-day-adust-2027":{"x":1,"y":0},"cumun-2027":{"x":0,"y":0},"mojo-gamechangers-2027":{"x":1,"y":0},"hult-prize-iub-2027":{"x":1,"y":0},"hult-prize-mec-2027":{"x":0,"y":1},"national-sports-summit-2027":{"x":0,"y":0},"bcwo-season2-2027":{"x":1,"y":0},"jessup-bangladesh-2027":{"x":0.789,"y":0},"bscf-astronomy-camp-2026":{"x":0.068,"y":0},"rumun-2027":{"x":0.991,"y":0.19},"ngdc-quantum-quest-2026":{"x":1,"y":1},"rusc-science-fiesta-2027":{"x":0,"y":0},"steam-fest":{"x":1,"y":1},"icrest-aiub-2027":{"x":0.695,"y":1},"aiub-quiz-mania-2":{"x":1,"y":0.19},"smuct-robofest-2026":{"x":1,"y":0},"josephite-cultural-fest-2027":{"x":1,"y":0},"winter-school-of-robotics-2026":{"x":0,"y":0},"spacetalk-workshop-2027":{"x":1,"y":0},"bcgtx-2027":{"x":1,"y":0},"bso-bangladesh-space-olympiad-s4":{"x":0,"y":0},"acps-linguistic-mathematical-expedition":{"x":1,"y":0.224},"adamjee-cultural-festival-2027":{"x":0,"y":0},"lenscape-bangladesh":{"x":0,"y":0},"nessx-earth-space-summit-2027":{"x":0,"y":0},"akscelc-english-carnival-2026":{"x":0,"y":1},"igso-sylhet-divisional-2027":{"x":0,"y":1},"mgcsc-mindspark-science-expo-2026":{"x":1,"y":0.216},"ffbpl-s5-2026":{"x":1,"y":0},"cirkle-gaming-arena-2026":{"x":1,"y":1},"pmnc-bangladesh-2026-fall":{"x":0,"y":0},"efootball-championship-2027":{"x":1,"y":0},"vct-2027-south-asia-qualifiers":{"x":0,"y":0.29},"codm-world-championship-2026":{"x":1,"y":1},"bdmo-2027":{"x":0,"y":1},"innovation-olympiad-2027":{"x":1,"y":0.042},"duqs-quiz-fest-2027":{"x":0.892,"y":0.967}};
 var ccbdLogoPosCache=null;
+var ccbdRemoteLogoPositions=null; /* null = not loaded yet; {} = loaded, none saved */
+var ccbdLogoSyncTimer=null;
+function ccbdCleanLogoPos(v){
+ if(v===null)return null;
+ if(v&&isFinite(v.x)&&isFinite(v.y))return {x:Math.min(1,Math.max(0,Number(v.x))),y:Math.min(1,Math.max(0,Number(v.y)))};
+ return undefined;
+}
 function ccbdLogoPositions(){
  if(ccbdLogoPosCache)return ccbdLogoPosCache;
- var out={},k;
- for(k in CCBD_LOGO_DEFAULTS)out[k]=CCBD_LOGO_DEFAULTS[k];
+ var out={},k,v;
+ for(k in CCBD_LOGO_DEFAULTS){v=ccbdCleanLogoPos(CCBD_LOGO_DEFAULTS[k]);if(v)out[k]=v}
  try{var saved=JSON.parse(localStorage.getItem("ccbdLogoPositionsV1")||"{}");
-  for(k in saved)if(saved[k]&&isFinite(saved[k].x)&&isFinite(saved[k].y))out[k]=saved[k];}catch(e){}
+  for(k in saved){v=ccbdCleanLogoPos(saved[k]);if(v===null)delete out[k];else if(v)out[k]=v}}catch(e){}
+ if(ccbdRemoteLogoPositions){
+  for(k in ccbdRemoteLogoPositions){v=ccbdCleanLogoPos(ccbdRemoteLogoPositions[k]);
+   if(v===null)delete out[k];else if(v)out[k]=v}
+ }
  ccbdLogoPosCache=out;
  return out;
 }
+function ccbdApplyLogoPositionsToPage(){
+ var all=ccbdLogoPositions();
+ document.querySelectorAll(".poster-watermark[data-ccbd-event]").forEach(function(mark){
+  var id=mark.getAttribute("data-ccbd-event"),pos=all[id];
+  if(pos){
+   mark.setAttribute("data-ccbd-manual",pos.x+","+pos.y);
+   mark.setAttribute("data-ccbd-scan","1");
+   if(typeof ccbdPositionWatermark==="function")ccbdPositionWatermark(mark);
+  }else if(mark.hasAttribute("data-ccbd-manual")){
+   /* Reset to auto: drop manual spot and let the emptiest-corner scan re-place it. */
+   mark.removeAttribute("data-ccbd-manual");
+   mark.removeAttribute("data-ccbd-scan");
+   mark.removeAttribute("data-ccbd-spot");
+   mark.classList.remove("ccbd-placed");
+   if(typeof ccbdPlaceWatermark==="function")ccbdPlaceWatermark(mark);
+  }
+ });
+}
+async function ccbdLoadRemoteLogoPositions(){
+ if(typeof supabaseConfigured!=="function"||!supabaseConfigured())return false;
+ try{
+  var rows=await supabaseFetch("/rest/v1/site_settings?select=logo_positions&id=eq.1&limit=1");
+  var remote=(rows&&rows.length&&rows[0].logo_positions&&typeof rows[0].logo_positions==="object")?rows[0].logo_positions:{};
+  var changed=JSON.stringify(remote)!==JSON.stringify(ccbdRemoteLogoPositions||{});
+  ccbdRemoteLogoPositions=remote;
+  if(changed){ccbdLogoPosCache=null;ccbdApplyLogoPositionsToPage()}
+  return true;
+ }catch(e){return false} /* column/SQL not run yet: baked defaults + local still work, site never blocks */
+}
+async function ccbdSyncLogoPositionsToSupabase(){
+ var msg=document.getElementById("ccbdLogoMsg");
+ if(typeof supabaseConfigured!=="function"||!supabaseConfigured()||!adminSession||!adminSession.accessToken){
+  if(msg)msg.textContent="Save হয়েছে এই browser-এ। সবার জন্য live করতে Admin login থাকা অবস্থায় আবার drag করুন।";
+  return false;
+ }
+ var payload=ccbdLogoPositions();
+ /* Keep explicit resets (null) so auto position also syncs over baked defaults. */
+ try{var local=JSON.parse(localStorage.getItem("ccbdLogoPositionsV1")||"{}");
+  Object.keys(local).forEach(function(k){if(local[k]===null)payload[k]=null})}catch(e){}
+ if(ccbdRemoteLogoPositions)Object.keys(ccbdRemoteLogoPositions).forEach(function(k){
+  if(ccbdRemoteLogoPositions[k]===null&&!(k in payload))payload[k]=null});
+ try{
+  var updated=await supabaseFetch("/rest/v1/site_settings?id=eq.1",{
+   method:"PATCH",token:adminSession.accessToken,
+   body:{logo_positions:payload},headers:{"Prefer":"return=representation"}});
+  if(!updated||!updated.length){
+   await supabaseFetch("/rest/v1/site_settings",{
+    method:"POST",token:adminSession.accessToken,
+    body:{id:1,maintenance_mode:!!maintenanceOn,logo_positions:payload},
+    headers:{"Prefer":"return=minimal"}});
+  }
+  ccbdRemoteLogoPositions=payload;ccbdLogoPosCache=null;ccbdApplyLogoPositionsToPage();
+  if(msg)msg.textContent="Save হয়েছে — main website-এ সবার জন্য এখনই এই জায়গায় logo থাকবে।";
+  return true;
+ }catch(err){
+  if(msg)msg.textContent="এই browser-এ save হয়েছে, কিন্তু সবার জন্য live হয়নি। Supabase SQL Editor-এ logo_positions SQL-টা একবার run করুন, তারপর আবার drag করুন। ("+err.message+")";
+  return false;
+ }
+}
+function ccbdQueueLogoSync(){
+ if(ccbdLogoSyncTimer)clearTimeout(ccbdLogoSyncTimer);
+ ccbdLogoSyncTimer=setTimeout(function(){ccbdSyncLogoPositionsToSupabase()},250);
+}
 function ccbdSaveLogoPosition(id,x,y){
  var all={};try{all=JSON.parse(localStorage.getItem("ccbdLogoPositionsV1")||"{}")}catch(e){}
- if(x===null)delete all[id];else all[id]={x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000};
+ if(x===null)all[id]=null;else all[id]={x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000};
  try{localStorage.setItem("ccbdLogoPositionsV1",JSON.stringify(all))}catch(e){}
  ccbdLogoPosCache=null;
+ ccbdApplyLogoPositionsToPage();
+ ccbdQueueLogoSync();
  return all;
 }
 
@@ -4678,6 +4739,13 @@ async function loadBackend(){
  if(!supabaseConfigured())return;
  var problems=[];
  try{await loadMaintenanceSetting()}catch(e){problems.push("maintenance setting")}
+ ccbdLoadRemoteLogoPositions();
+ if(!window.__ccbdLogoPoll){window.__ccbdLogoPoll=setInterval(function(){
+   if(!document.hidden)ccbdLoadRemoteLogoPositions();
+  },15000);
+  document.addEventListener("visibilitychange",function(){
+   if(!document.hidden)ccbdLoadRemoteLogoPositions()});
+ }
  try{await loadApprovedCompetitions()}catch(e){problems.push("approved competitions")}
  await loadSponsors();
  if(problems.length){
@@ -5897,8 +5965,6 @@ async function handleAdminAction(action,id,button){
    button.setAttribute("aria-expanded",String(!adminSidebarCollapsed));
    button.setAttribute("aria-label",adminSidebarCollapsed?"Expand sidebar":"Collapse sidebar");
   }
-  var sidebarEl=shell.querySelector(".admin-sidebar");
-  if(sidebarEl)sidebarEl.scrollLeft=0;
   return;
  }
  if(action==="sidebar-close"){
@@ -6533,7 +6599,7 @@ function adminLogoHTML(){
  var count=Object.keys(saved).length;
  return '<h3>Poster &amp; logo <span lang="bn">/ poster বদলান, logo drag করুন, duplicate delete করুন</span></h3>'
  +'<p class="note">Event select করে poster-এর উপর logo-টা drag করে যেখানে চান সেখানে ছাড়ুন — ছাড়লেই save হয়ে card ও Details-এ ঠিক ওই জায়গায় থাকবে। Title / event-এর নিজের logo / sponsor-এর উপর বসাবেন না, খালি জায়গায় বসান।</p>'
- +'<p class="note">Save হয় এই browser-এ (localStorage)। সব visitor-এর জন্য permanent করতে নিচের Export copy করে আমাকে পাঠান, আমি index-এ বসিয়ে দেব। এখন saved: <strong>'+count+'টা event</strong>।</p>'
+ +'<p class="note">Drag ছাড়লেই Supabase-এ save হয়ে main website-এ সবার জন্য সাথে সাথে ওই জায়গায় logo থাকবে, নড়বে না। এখন saved: <strong>'+count+'টা event</strong>।</p>'
  +'<div class="ccbd-picker">'
  +'<input type="search" id="ccbdLogoSearch" aria-label="Event search" placeholder="Event search করুন — নাম লিখুন (DUQS / BdMO / Free Fire), তারপর Enter বা click" autocomplete="off" role="combobox" aria-controls="ccbdLogoResults" aria-expanded="true">'
  +'<div class="ccbd-logo-results" id="ccbdLogoResults" role="listbox" aria-label="Event search results"></div>'
@@ -6587,7 +6653,7 @@ function ccbdLogoStageRender(){
   if(!dragging)return;dragging=false;
   ccbdSaveLogoPosition(c.id,pos.x,pos.y);
   var msg=document.getElementById("ccbdLogoMsg");
-  if(msg)msg.textContent="Save হয়েছে: "+c.name+" — card ও Details-এ logo এখন এই জায়গায় থাকবে।";
+  if(msg)msg.textContent="Save হচ্ছে: "+c.name+" — main website-এ সবার জন্য live করা হচ্ছে…";
   document.querySelectorAll('.poster-watermark[data-ccbd-event="'+CSS.escape(String(c.id))+'"]').forEach(function(mark){
    mark.setAttribute("data-ccbd-manual",pos.x+","+pos.y);
    mark.setAttribute("data-ccbd-scan","1");ccbdPositionWatermark(mark);
@@ -6672,7 +6738,7 @@ document.addEventListener("click",function(e){
  if(t.id==="ccbdLogoReset"){
   ccbdSaveLogoPosition(ccbdLogoEventId,null);
   var msg=document.getElementById("ccbdLogoMsg");
-  if(msg)msg.textContent="Auto জায়গায় ফেরত গেছে। Page refresh করলে card-এ auto position দেখাবে।";
+  if(msg)msg.textContent="Auto জায়গায় ফেরত যাচ্ছে — সবার জন্য live করা হচ্ছে…";
   ccbdLogoStageRender();
  }
  if(t.id==="ccbdLogoExportBtn"){
@@ -6692,8 +6758,8 @@ document.addEventListener("click",function(e){
      clean[k]={x:Math.min(1,Math.max(0,data[k].x)),y:Math.min(1,Math.max(0,data[k].y))};
    });
    localStorage.setItem("ccbdLogoPositionsV1",JSON.stringify(clean));
-   ccbdLogoPosCache=null;
-   if(m3)m3.textContent="Import হয়েছে: "+Object.keys(clean).length+"টা event।";
+   ccbdRemoteLogoPositions=clean;ccbdLogoPosCache=null;ccbdApplyLogoPositionsToPage();ccbdQueueLogoSync();
+   if(m3)m3.textContent="Import হয়েছে: "+Object.keys(clean).length+"টা event — সবার জন্য live করা হচ্ছে…";
    ccbdLogoStageRender();
   }catch(err){if(m3)m3.textContent="JSON ঠিক নেই, আবার check করুন।"}
  }
