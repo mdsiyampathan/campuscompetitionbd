@@ -3513,6 +3513,25 @@ var CCBD_LOGO_DEFAULTS={"naro-2026":{"x":0,"y":0},"concevium-iiuc":{"x":0,"y":0}
 var ccbdLogoPosCache=null;
 var ccbdRemoteLogoPositions=null; /* null = not loaded yet; {} = loaded, none saved */
 var ccbdLogoSyncTimer=null;
+var ccbdLogoSyncInFlight=false,ccbdLogoSyncAgain=false,ccbdLogoLoadInFlight=false;
+var ccbdLogoRemoteGen=0; /* bumped on every local edit / successful sync: stale poll results are discarded */
+/* Edits not yet confirmed in Supabase. These MUST win over remote data:
+   a 15s poll (or a refresh) returning the pre-drag remote copy used to
+   overwrite the new spot, so some logos jumped back to the old place. */
+var ccbdLogoPending=(function(){
+ try{
+  var raw=localStorage.getItem("ccbdLogoPendingV1");
+  if(raw!==null)return JSON.parse(raw)||{};
+  /* First run of this version: existing local edits were never
+     confirmed synced, so treat them as pending instead of losing them. */
+  var legacy=JSON.parse(localStorage.getItem("ccbdLogoPositionsV1")||"{}");
+  localStorage.setItem("ccbdLogoPendingV1",JSON.stringify(legacy));
+  return legacy;
+ }catch(e){return {}}
+})();
+function ccbdPersistLogoPending(){
+ try{localStorage.setItem("ccbdLogoPendingV1",JSON.stringify(ccbdLogoPending))}catch(e){}
+}
 function ccbdCleanLogoPos(v){
  if(v===null)return null;
  if(v&&isFinite(v.x)&&isFinite(v.y))return {x:Math.min(1,Math.max(0,Number(v.x))),y:Math.min(1,Math.max(0,Number(v.y)))};
@@ -3522,12 +3541,13 @@ function ccbdLogoPositions(){
  if(ccbdLogoPosCache)return ccbdLogoPosCache;
  var out={},k,v;
  for(k in CCBD_LOGO_DEFAULTS){v=ccbdCleanLogoPos(CCBD_LOGO_DEFAULTS[k]);if(v)out[k]=v}
- try{var saved=JSON.parse(localStorage.getItem("ccbdLogoPositionsV1")||"{}");
-  for(k in saved){v=ccbdCleanLogoPos(saved[k]);if(v===null)delete out[k];else if(v)out[k]=v}}catch(e){}
  if(ccbdRemoteLogoPositions){
   for(k in ccbdRemoteLogoPositions){v=ccbdCleanLogoPos(ccbdRemoteLogoPositions[k]);
    if(v===null)delete out[k];else if(v)out[k]=v}
  }
+ /* Unsynced owner edits last: never let a stale remote copy revert them. */
+ for(k in ccbdLogoPending){v=ccbdCleanLogoPos(ccbdLogoPending[k]);
+  if(v===null)delete out[k];else if(v)out[k]=v}
  ccbdLogoPosCache=out;
  return out;
 }
@@ -3538,7 +3558,13 @@ function ccbdApplyLogoPositionsToPage(){
   if(pos){
    mark.setAttribute("data-ccbd-manual",pos.x+","+pos.y);
    mark.setAttribute("data-ccbd-scan","1");
-   if(typeof ccbdPositionWatermark==="function")ccbdPositionWatermark(mark);
+   var pimg=mark.parentElement?mark.parentElement.querySelector(":scope > img"):null;
+   if(pimg&&!(pimg.complete&&pimg.naturalWidth)){
+    /* Measuring before the lazy poster loads uses the letterbox box,
+       so the logo landed in the wrong spot until the next refresh. */
+    if(!mark._ccbdLoadWait){mark._ccbdLoadWait=true;
+     pimg.addEventListener("load",function(){mark._ccbdLoadWait=false;ccbdPositionWatermark(mark)},{once:true});}
+   }else if(typeof ccbdPositionWatermark==="function")ccbdPositionWatermark(mark);
   }else if(mark.hasAttribute("data-ccbd-manual")){
    /* Reset to auto: drop manual spot and let the emptiest-corner scan re-place it. */
    mark.removeAttribute("data-ccbd-manual");
@@ -3551,28 +3577,40 @@ function ccbdApplyLogoPositionsToPage(){
 }
 async function ccbdLoadRemoteLogoPositions(){
  if(typeof supabaseConfigured!=="function"||!supabaseConfigured())return false;
+ if(ccbdLogoLoadInFlight)return false;
+ ccbdLogoLoadInFlight=true;
+ var gen=ccbdLogoRemoteGen;
  try{
   var rows=await supabaseFetch("/rest/v1/site_settings?select=logo_positions&id=eq.1&limit=1");
+  /* A drag/sync happened while this fetch was in flight: its result is
+     the old copy and must not revert the new position. */
+  if(gen!==ccbdLogoRemoteGen)return false;
   var remote=(rows&&rows.length&&rows[0].logo_positions&&typeof rows[0].logo_positions==="object")?rows[0].logo_positions:{};
   var changed=JSON.stringify(remote)!==JSON.stringify(ccbdRemoteLogoPositions||{});
   ccbdRemoteLogoPositions=remote;
   if(changed){ccbdLogoPosCache=null;ccbdApplyLogoPositionsToPage()}
   return true;
  }catch(e){return false} /* column/SQL not run yet: baked defaults + local still work, site never blocks */
+ finally{ccbdLogoLoadInFlight=false}
 }
 async function ccbdSyncLogoPositionsToSupabase(){
  var msg=document.getElementById("ccbdLogoMsg");
+ if(ccbdLogoSyncInFlight){ccbdLogoSyncAgain=true;return false}
  if(typeof supabaseConfigured!=="function"||!supabaseConfigured()||!adminSession||!adminSession.accessToken){
-  if(msg)msg.textContent="Save হয়েছে এই browser-এ। সবার জন্য live করতে Admin login থাকা অবস্থায় আবার drag করুন।";
+  if(msg)msg.textContent="এই browser-এ save হয়েছে, কিন্তু সবার জন্য live হয়নি। Admin login থাকা অবস্থায় আবার drag করুন — ততক্ষণ এই জায়গাটাই থাকবে, আগের জায়গায় ফিরবে না।";
   return false;
  }
- var payload=ccbdLogoPositions();
- /* Keep explicit resets (null) so auto position also syncs over baked defaults. */
- try{var local=JSON.parse(localStorage.getItem("ccbdLogoPositionsV1")||"{}");
-  Object.keys(local).forEach(function(k){if(local[k]===null)payload[k]=null})}catch(e){}
- if(ccbdRemoteLogoPositions)Object.keys(ccbdRemoteLogoPositions).forEach(function(k){
-  if(ccbdRemoteLogoPositions[k]===null&&!(k in payload))payload[k]=null});
+ if(!Object.keys(ccbdLogoPending).length)return true;
+ ccbdLogoSyncInFlight=true;
  try{
+  /* Never build the payload before the current remote copy is known,
+     or positions saved earlier (not in baked defaults) would be wiped. */
+  if(ccbdRemoteLogoPositions===null)await ccbdLoadRemoteLogoPositions();
+  var snapshot=JSON.parse(JSON.stringify(ccbdLogoPending));
+  var payload=ccbdLogoPositions();
+  Object.keys(snapshot).forEach(function(k){if(snapshot[k]===null)payload[k]=null});
+  if(ccbdRemoteLogoPositions)Object.keys(ccbdRemoteLogoPositions).forEach(function(k){
+   if(ccbdRemoteLogoPositions[k]===null&&!(k in payload))payload[k]=null});
   var updated=await supabaseFetch("/rest/v1/site_settings?id=eq.1",{
    method:"PATCH",token:adminSession.accessToken,
    body:{logo_positions:payload},headers:{"Prefer":"return=representation"}});
@@ -3581,13 +3619,26 @@ async function ccbdSyncLogoPositionsToSupabase(){
     method:"POST",token:adminSession.accessToken,
     body:{id:1,maintenance_mode:!!maintenanceOn,logo_positions:payload},
     headers:{"Prefer":"return=minimal"}});
+   updated=[{logo_positions:payload}];
   }
-  ccbdRemoteLogoPositions=payload;ccbdLogoPosCache=null;ccbdApplyLogoPositionsToPage();
-  if(msg)msg.textContent="Save হয়েছে — main website-এ সবার জন্য এখনই এই জায়গায় logo থাকবে।";
+  /* Confirm the database really stored this copy before dropping the
+     pending edits; an RLS-blocked PATCH returns no row, not an error. */
+  var stored=(updated[0]&&updated[0].logo_positions&&typeof updated[0].logo_positions==="object")?updated[0].logo_positions:payload;
+  ccbdRemoteLogoPositions=stored;ccbdLogoRemoteGen++;
+  Object.keys(snapshot).forEach(function(k){
+   if(JSON.stringify(ccbdLogoPending[k])===JSON.stringify(snapshot[k]))delete ccbdLogoPending[k];
+  });
+  ccbdPersistLogoPending();
+  try{localStorage.setItem("ccbdLogoPositionsV1",JSON.stringify(ccbdLogoPositions()))}catch(e){}
+  ccbdLogoPosCache=null;ccbdApplyLogoPositionsToPage();
+  if(msg)msg.textContent="Save হয়েছে — main website-এ সবার জন্য এখনই এই জায়গায় logo থাকবে, নড়বে না।";
   return true;
  }catch(err){
-  if(msg)msg.textContent="এই browser-এ save হয়েছে, কিন্তু সবার জন্য live হয়নি। Supabase SQL Editor-এ logo_positions SQL-টা একবার run করুন, তারপর আবার drag করুন। ("+err.message+")";
+  if(msg)msg.textContent="এই browser-এ save হয়েছে, কিন্তু সবার জন্য live হয়নি ("+err.message+")। আবার drag করলে বা Admin-এ ফিরলে retry হবে — ততক্ষণ নতুন জায়গাটাই থাকবে।";
   return false;
+ }finally{
+  ccbdLogoSyncInFlight=false;
+  if(ccbdLogoSyncAgain){ccbdLogoSyncAgain=false;ccbdQueueLogoSync()}
  }
 }
 function ccbdQueueLogoSync(){
@@ -3595,13 +3646,15 @@ function ccbdQueueLogoSync(){
  ccbdLogoSyncTimer=setTimeout(function(){ccbdSyncLogoPositionsToSupabase()},250);
 }
 function ccbdSaveLogoPosition(id,x,y){
- var all={};try{all=JSON.parse(localStorage.getItem("ccbdLogoPositionsV1")||"{}")}catch(e){}
- if(x===null)all[id]=null;else all[id]={x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000};
- try{localStorage.setItem("ccbdLogoPositionsV1",JSON.stringify(all))}catch(e){}
+ if(x!==null&&(!isFinite(x)||!isFinite(y)))return ccbdLogoPending; /* broken poster geometry must not save NaN as a reset */
+ var value=x===null?null:{x:Math.round(Math.min(1,Math.max(0,x))*1000)/1000,y:Math.round(Math.min(1,Math.max(0,y))*1000)/1000};
+ ccbdLogoPending[String(id)]=value;
+ ccbdPersistLogoPending();
+ ccbdLogoRemoteGen++;
  ccbdLogoPosCache=null;
  ccbdApplyLogoPositionsToPage();
  ccbdQueueLogoSync();
- return all;
+ return ccbdLogoPending;
 }
 
 /* ---- CCBD logo placement: emptiest corner of the poster itself ----
@@ -6631,6 +6684,7 @@ function ccbdLogoStageRender(){
  var stage=document.getElementById("ccbdLogoStage"),drag=document.getElementById("ccbdLogoDrag");
  var place=function(){
   var r=stage.getBoundingClientRect(),img=stage.querySelector("img");
+  if(!img.naturalWidth||!img.naturalHeight)return;
   var scale=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
   var rw=img.naturalWidth*scale,rh=img.naturalHeight*scale;
   var rx=(r.width-rw)/2,ry=(r.height-rh)/2,inset=6;
@@ -6640,17 +6694,20 @@ function ccbdLogoStageRender(){
  };
  var img=stage.querySelector("img");
  if(img.complete&&img.naturalWidth)place();else img.addEventListener("load",place,{once:true});
- var dragging=false;
- drag.addEventListener("pointerdown",function(e){dragging=true;drag.setPointerCapture(e.pointerId);e.preventDefault()});
+ var dragging=false,dragMoved=false,dragStartPos=null;
+ drag.addEventListener("pointerdown",function(e){dragging=true;dragMoved=false;dragStartPos={x:pos.x,y:pos.y};place();try{drag.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault()});
  drag.addEventListener("pointermove",function(e){
   if(!dragging||!stage._ccbd)return;
+  dragMoved=true;
   var r=stage.getBoundingClientRect(),g=stage._ccbd;
   var x=(e.clientX-r.left-g.rx-g.inset-drag.offsetWidth/2)/Math.max(1,g.rw-drag.offsetWidth-g.inset*2);
   var y=(e.clientY-r.top-g.ry-g.inset-drag.offsetHeight/2)/Math.max(1,g.rh-drag.offsetHeight-g.inset*2);
   pos={x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y))};place();
  });
- var end=function(){
+ var end=function(e){
   if(!dragging)return;dragging=false;
+  if(e&&e.type==="pointercancel"){pos=dragStartPos||pos;place();return}
+  if(!dragMoved)return; /* a plain click on the logo is not a new position */
   ccbdSaveLogoPosition(c.id,pos.x,pos.y);
   var msg=document.getElementById("ccbdLogoMsg");
   if(msg)msg.textContent="Save হচ্ছে: "+c.name+" — main website-এ সবার জন্য live করা হচ্ছে…";
@@ -6754,11 +6811,13 @@ document.addEventListener("click",function(e){
   try{
    var data=JSON.parse(box2.value),clean={};
    Object.keys(data).forEach(function(k){
-    if(data[k]&&isFinite(data[k].x)&&isFinite(data[k].y))
+    if(data[k]===null)clean[k]=null;
+    else if(data[k]&&isFinite(data[k].x)&&isFinite(data[k].y))
      clean[k]={x:Math.min(1,Math.max(0,data[k].x)),y:Math.min(1,Math.max(0,data[k].y))};
    });
-   localStorage.setItem("ccbdLogoPositionsV1",JSON.stringify(clean));
-   ccbdRemoteLogoPositions=clean;ccbdLogoPosCache=null;ccbdApplyLogoPositionsToPage();ccbdQueueLogoSync();
+   Object.keys(clean).forEach(function(k){ccbdLogoPending[k]=clean[k]});
+   ccbdPersistLogoPending();ccbdLogoRemoteGen++;
+   ccbdLogoPosCache=null;ccbdApplyLogoPositionsToPage();ccbdQueueLogoSync();
    if(m3)m3.textContent="Import হয়েছে: "+Object.keys(clean).length+"টা event — সবার জন্য live করা হচ্ছে…";
    ccbdLogoStageRender();
   }catch(err){if(m3)m3.textContent="JSON ঠিক নেই, আবার check করুন।"}
