@@ -2331,6 +2331,24 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 .ccbd-logo-drag{position:absolute;z-index:5;padding:3px;background:rgba(5,5,5,.25);border:2px dashed rgba(163,230,53,.9);border-radius:9px;cursor:grab;line-height:0;touch-action:none}
 .ccbd-logo-drag:active{cursor:grabbing}
 .ccbd-logo-drag img{width:34px;height:34px;border-radius:6px;display:block;pointer-events:none}
+.ccbd-logo-results{max-height:240px;overflow-y:auto;margin:6px 0;border:1px solid rgba(163,230,53,.35);border-radius:12px;background:#0b0b0b;-webkit-overflow-scrolling:touch}
+.ccbd-logo-results button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;background:transparent;border:0;border-bottom:1px solid rgba(255,255,255,.07);color:#fff;font:inherit;font-size:14px;text-align:left;cursor:pointer}
+.ccbd-logo-results button:last-child{border-bottom:0}
+.ccbd-logo-results button:hover,.ccbd-logo-results button.is-active{background:rgba(163,230,53,.12)}
+.ccbd-logo-results button.is-selected{background:rgba(163,230,53,.22);box-shadow:inset 3px 0 0 #a3e635}
+.ccbd-logo-results img{width:34px;height:34px;object-fit:cover;border-radius:6px;background:#161616;flex:0 0 auto}
+.ccbd-logo-results .ccbd-noimg{width:34px;height:34px;border-radius:6px;background:#161616;flex:0 0 auto}
+.ccbd-logo-results .ccbd-rname{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ccbd-logo-results .ccbd-rtag{font-size:11px;color:#a3e635;flex:0 0 auto}
+.ccbd-logo-results .ccbd-rtag.warn{color:#fbbf24}
+.ccbd-logo-results .ccbd-rempty{padding:14px;color:#a3a3a3;font-size:14px}
+.ccbd-logo-current{margin:4px 0;font-size:14px;color:#a3e635}
+.ccbd-picker{margin:8px 0;border:1px solid rgba(163,230,53,.45);border-radius:14px;background:#0b0b0b;overflow:hidden}
+.ccbd-picker input[type=search]{display:block;width:100%;box-sizing:border-box;margin:0;border:0;border-bottom:1px solid rgba(163,230,53,.35);border-radius:0;background:#111;color:#fff;padding:13px 14px;font:inherit;font-size:15px;outline:0;box-shadow:none}
+.ccbd-picker input[type=search]:focus{background:#161616;box-shadow:inset 0 -2px 0 #a3e635}
+.ccbd-picker .ccbd-logo-results{margin:0;border:0;border-radius:0}
+.ccbd-picker-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 12px;border-top:1px solid rgba(163,230,53,.35);font-size:12.5px;color:#a3a3a3}
+.ccbd-picker-foot .ccbd-logo-current{margin:0;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -6478,9 +6496,11 @@ function adminLogoHTML(){
  return '<h3>Poster &amp; logo <span lang="bn">/ poster বদলান, logo drag করুন, duplicate delete করুন</span></h3>'
  +'<p class="note">Event select করে poster-এর উপর logo-টা drag করে যেখানে চান সেখানে ছাড়ুন — ছাড়লেই save হয়ে card ও Details-এ ঠিক ওই জায়গায় থাকবে। Title / event-এর নিজের logo / sponsor-এর উপর বসাবেন না, খালি জায়গায় বসান।</p>'
  +'<p class="note">Save হয় এই browser-এ (localStorage)। সব visitor-এর জন্য permanent করতে নিচের Export copy করে আমাকে পাঠান, আমি index-এ বসিয়ে দেব। এখন saved: <strong>'+count+'টা event</strong>।</p>'
- +'<label>Event search করুন<input type="search" id="ccbdLogoSearch" placeholder="Event-এর নাম লিখুন, যেমন DUQS / BdMO / Free Fire" autocomplete="off"></label>'
- +'<label>Event<select id="ccbdLogoSelect">'+opts+'</select></label>'
- +'<p class="note" id="ccbdLogoSearchCount"></p>'
+ +'<div class="ccbd-picker">'
+ +'<input type="search" id="ccbdLogoSearch" aria-label="Event search" placeholder="Event search করুন — নাম লিখুন (DUQS / BdMO / Free Fire), তারপর Enter বা click" autocomplete="off" role="combobox" aria-controls="ccbdLogoResults" aria-expanded="true">'
+ +'<div class="ccbd-logo-results" id="ccbdLogoResults" role="listbox" aria-label="Event search results"></div>'
+ +'<div class="ccbd-picker-foot"><span class="ccbd-logo-current" id="ccbdLogoCurrent"></span><span id="ccbdLogoSearchCount"></span></div></div>'
+ +'<select id="ccbdLogoSelect" hidden aria-hidden="true" tabindex="-1">'+opts+'</select>'
  +'<div id="ccbdLogoStageWrap"></div>'
  +'<label>নতুন poster upload করুন (খালি জায়গায় / replace)<input type="file" id="ccbdPosterFile" accept="image/*"></label>'
  +'<label>অথবা poster image URL<input type="url" id="ccbdPosterUrl" placeholder="https://…/poster.jpg"></label>'
@@ -6542,19 +6562,72 @@ function ccbdLogoStageRender(){
 document.addEventListener("change",function(e){
  if(e.target&&e.target.id==="ccbdLogoSelect"){ccbdLogoEventId=e.target.value;ccbdLogoStageRender()}
 });
+/* Event search: live result list, click or Enter picks the event (no dropdown clicking). */
+var ccbdLogoActive=-1;
+function ccbdLogoMatches(){
+ var inp=document.getElementById("ccbdLogoSearch");
+ var words=String(inp&&inp.value||"").toLowerCase().split(/\s+/).filter(Boolean);
+ return COMPETITIONS.filter(function(c){
+  if(!words.length)return true;
+  var hay=[c.name,c.organiser,c.category,c.subType,c.id,(c.segments||[]).join(" ")].join(" ").toLowerCase();
+  return words.every(function(w){return hay.indexOf(w)>-1});
+ });
+}
+function ccbdLogoPick(id,keepList){
+ ccbdLogoEventId=String(id);
+ var sel=document.getElementById("ccbdLogoSelect");if(sel)sel.value=ccbdLogoEventId;
+ ccbdLogoResultsRender(keepList);
+ ccbdLogoStageRender();
+}
+function ccbdLogoResultsRender(keepScroll){
+ var box=document.getElementById("ccbdLogoResults");if(!box)return;
+ var scroll=box.scrollTop;
+ var list=ccbdLogoMatches(),q=String((document.getElementById("ccbdLogoSearch")||{}).value||"").trim();
+ if(ccbdLogoActive>=list.length)ccbdLogoActive=list.length-1;
+ box.innerHTML=list.length?list.map(function(c,i){
+  var src=posterSrc(c),tag=isCcbdDeleted(c)?'<span class="ccbd-rtag warn">DELETED</span>':(!src?'<span class="ccbd-rtag warn">poster নেই</span>':'');
+  var cls=(String(c.id)===String(ccbdLogoEventId)?" is-selected":"")+(i===ccbdLogoActive?" is-active":"");
+  return '<button type="button" role="option" class="'+cls.trim()+'" data-ccbd-pick="'+esc(c.id)+'" aria-selected="'+(String(c.id)===String(ccbdLogoEventId))+'">'
+   +(src?'<img src="'+esc(src)+'" alt="" loading="lazy" decoding="async">':'<span class="ccbd-noimg"></span>')
+   +'<span class="ccbd-rname">'+esc(c.name)+'</span>'+tag+'</button>';
+ }).join(""):'<div class="ccbd-rempty">কোনো event পাওয়া যায়নি, নামটা আবার check করুন।</div>';
+ var note=document.getElementById("ccbdLogoSearchCount");
+ if(note)note.textContent=q?(list.length+"টা event পাওয়া গেছে — click করুন অথবা Enter চাপুন।"):COMPETITIONS.length+"টা event — নাম লিখলে filter হবে।";
+ var cur=null;COMPETITIONS.forEach(function(x){if(String(x.id)===String(ccbdLogoEventId))cur=x});
+ var curEl=document.getElementById("ccbdLogoCurrent");
+ if(curEl)curEl.textContent=cur?"এখন select করা: "+cur.name:"";
+ box.scrollTop=keepScroll?scroll:0;
+}
 document.addEventListener("input",function(e){
  if(!e.target||e.target.id!=="ccbdLogoSearch")return;
- var q=String(e.target.value||"").trim().toLowerCase();
- var sel=document.getElementById("ccbdLogoSelect");if(!sel)return;
- var first=null,shown=0;
- Array.prototype.forEach.call(sel.options,function(o){
-  var match=!q||o.textContent.toLowerCase().indexOf(q)>-1;
-  o.hidden=!match;o.disabled=!match;
-  if(match){shown++;if(!first)first=o}
- });
- var note=document.getElementById("ccbdLogoSearchCount");
- if(note)note.textContent=q?(shown?shown+"টা event পাওয়া গেছে।":"কোনো event পাওয়া যায়নি, নামটা আবার check করুন।"):"";
- if(first&&sel.value!==first.value){sel.value=first.value;ccbdLogoEventId=first.value;ccbdLogoStageRender()}
+ ccbdLogoActive=-1;ccbdLogoResultsRender(false);
+ var list=ccbdLogoMatches(),q=String(e.target.value||"").trim();
+ /* Exactly one match -> open it straight away, no extra click. */
+ if(q&&list.length===1&&String(list[0].id)!==String(ccbdLogoEventId))ccbdLogoPick(list[0].id,false);
+});
+document.addEventListener("keydown",function(e){
+ if(!e.target||e.target.id!=="ccbdLogoSearch")return;
+ var list=ccbdLogoMatches();if(!list.length)return;
+ if(e.key==="ArrowDown"||e.key==="ArrowUp"){
+  e.preventDefault();
+  ccbdLogoActive=e.key==="ArrowDown"?Math.min(list.length-1,ccbdLogoActive+1):Math.max(0,ccbdLogoActive-1);
+  ccbdLogoResultsRender(true);
+  var el=document.querySelector("#ccbdLogoResults .is-active");if(el&&el.scrollIntoView)el.scrollIntoView({block:"nearest"});
+ }else if(e.key==="Enter"){
+  e.preventDefault();
+  ccbdLogoPick(list[ccbdLogoActive>-1?ccbdLogoActive:0].id,false);
+ }
+});
+/* Poster file not uploaded to GitHub yet: show a plain box + tag instead of a broken-image icon. */
+document.addEventListener("error",function(e){
+ var t=e.target;if(!t||t.tagName!=="IMG"||!t.closest)return;
+ var row=t.closest("#ccbdLogoResults button");if(!row)return;
+ var ph=document.createElement("span");ph.className="ccbd-noimg";t.replaceWith(ph);
+ if(!row.querySelector(".ccbd-rtag")){var tag=document.createElement("span");tag.className="ccbd-rtag warn";tag.textContent="poster file upload হয়নি";row.appendChild(tag)}
+},true);
+document.addEventListener("click",function(e){
+ var b=e.target&&e.target.closest?e.target.closest("[data-ccbd-pick]"):null;
+ if(b)ccbdLogoPick(b.getAttribute("data-ccbd-pick"),true);
 });
 document.addEventListener("click",function(e){
  var t=e.target;if(!t||!t.id)return;
@@ -6590,6 +6663,8 @@ document.addEventListener("click",function(e){
 if(window.MutationObserver){
  new MutationObserver(function(){
   var sel=document.getElementById("ccbdLogoSelect");
+  var rb=document.getElementById("ccbdLogoResults");
+  if(rb&&!rb.firstChild)ccbdLogoResultsRender(false);
   if(sel&&!document.getElementById("ccbdLogoStage"))ccbdLogoStageRender();
  }).observe(document.documentElement,{childList:true,subtree:true});
 }
