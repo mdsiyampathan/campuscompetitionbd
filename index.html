@@ -2256,6 +2256,22 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 @media(prefers-reduced-motion:reduce){
  .admin-shell,.admin-sidebar-toggle svg,.admin-nav-item,.admin-nav-tip{transition:none}
 }
+/* Sidebar cut-off fix: overflow-y:auto above also made overflow-x
+   compute to auto, and the nav tooltip sitting outside the sidebar
+   (left:calc(100% + 14px)) created horizontal scrollable overflow.
+   Clicking/focusing a menu item then scrolled the whole menu left,
+   cutting off the profile, icons and labels (hard refresh only
+   reset it until the next click). Lock horizontal scrolling, keep
+   every row inside the sidebar width, and drop the tooltip box
+   (each item keeps its aria-label; collapsed rail shows the icon
+   and badge fully, nothing shifted or clipped). */
+.admin-shell{width:100%;max-width:100%}
+.admin-sidebar{overflow-x:hidden;min-width:0}
+.admin-profile,.admin-nav,.admin-sidebar-foot{width:100%;min-width:0;max-width:100%}
+.admin-nav-item{max-width:100%;min-width:0}
+.admin-nav-tip{display:none!important}
+.admin-shell.is-collapsed .admin-nav-item{justify-content:center}
+.admin-shell.is-collapsed .admin-nav-icon{margin:0 auto}
 
 
 /* CCBD logo icon only (no text): JS analyses each poster and places
@@ -2828,11 +2844,17 @@ function safeImageUrl(value){
 /* Owner overrides from Admin > Poster & logo (this browser):
    replaced posters and deleted duplicate events. Export from Admin
    to bake them into the index for every visitor. */
+var ccbdOverridesCache=null,ccbdDeletedCache=null;
 function ccbdPosterOverrides(){
- try{return JSON.parse(localStorage.getItem("ccbdPosterOverridesV1")||"{}")}catch(e){return{}}
+ if(ccbdOverridesCache)return ccbdOverridesCache;
+ try{ccbdOverridesCache=JSON.parse(localStorage.getItem("ccbdPosterOverridesV1")||"{}")}catch(e){ccbdOverridesCache={}}
+ if(!ccbdOverridesCache||typeof ccbdOverridesCache!=="object")ccbdOverridesCache={};
+ return ccbdOverridesCache;
 }
 function ccbdDeletedIds(){
- try{var v=JSON.parse(localStorage.getItem("ccbdDeletedEventsV1")||"[]");return Array.isArray(v)?v:[]}catch(e){return[]}
+ if(ccbdDeletedCache)return ccbdDeletedCache;
+ try{var v=JSON.parse(localStorage.getItem("ccbdDeletedEventsV1")||"[]");ccbdDeletedCache=Array.isArray(v)?v:[]}catch(e){ccbdDeletedCache=[]}
+ return ccbdDeletedCache;
 }
 function isCcbdDeleted(c){
  return !!c&&ccbdDeletedIds().indexOf(String(c.id))>=0;
@@ -3503,17 +3525,21 @@ function posterWatermarkHTML(id){
    and exportable from Admin so they can be baked into the index for
    every visitor. CCBD_LOGO_DEFAULTS is where exported positions go. */
 var CCBD_LOGO_DEFAULTS={};
+var ccbdLogoPosCache=null;
 function ccbdLogoPositions(){
+ if(ccbdLogoPosCache)return ccbdLogoPosCache;
  var out={},k;
  for(k in CCBD_LOGO_DEFAULTS)out[k]=CCBD_LOGO_DEFAULTS[k];
  try{var saved=JSON.parse(localStorage.getItem("ccbdLogoPositionsV1")||"{}");
   for(k in saved)if(saved[k]&&isFinite(saved[k].x)&&isFinite(saved[k].y))out[k]=saved[k];}catch(e){}
+ ccbdLogoPosCache=out;
  return out;
 }
 function ccbdSaveLogoPosition(id,x,y){
  var all={};try{all=JSON.parse(localStorage.getItem("ccbdLogoPositionsV1")||"{}")}catch(e){}
  if(x===null)delete all[id];else all[id]={x:Math.round(x*1000)/1000,y:Math.round(y*1000)/1000};
  try{localStorage.setItem("ccbdLogoPositionsV1",JSON.stringify(all))}catch(e){}
+ ccbdLogoPosCache=null;
  return all;
 }
 
@@ -3659,8 +3685,11 @@ window.addEventListener("resize",function(){
  },120);
 });
 if(window.MutationObserver){
- new MutationObserver(function(){ccbdScanWatermarks(document)})
-  .observe(document.documentElement,{childList:true,subtree:true});
+ var ccbdScanQueued=false;
+ new MutationObserver(function(){
+  if(ccbdScanQueued)return;ccbdScanQueued=true;
+  window.setTimeout(function(){ccbdScanQueued=false;ccbdScanWatermarks(document)},0);
+ }).observe(document.documentElement,{childList:true,subtree:true});
 }
 document.addEventListener("DOMContentLoaded",function(){ccbdScanWatermarks(document)});
 function posterHTML(c,eager){
@@ -5678,6 +5707,13 @@ function renderAdmin(){
  +adminDashboardHTML()
  +'<div class="admin-section">'+adminSectionHTML()+'</div>'
  +'</div></div>';
+ if(adminSection==="logo"){
+  window.setTimeout(function(){
+   if(!document.getElementById("ccbdLogoSelect"))return;
+   ccbdLogoResultsRender(false);
+   ccbdLogoStageRender();
+  },0);
+ }
 }
 function adminInfoCardsHTML(){
  return '<div class="two"><div class="admin-card"><h3>Submission কোথায় আসে?</h3><p lang="bn">Backend connect থাকলে student Submit করলেই তথ্যটা <strong>pending</strong> হিসেবে এই Inbox-এ আসবে, poster-সহ pending থাকবে (visitor দেখতে পাবে না)। আপনি এখানে submitter-এর নাম, email/phone, পাঠানোর সময়, সব তথ্য ও poster দেখে <strong>Approve</strong> করলে তবেই website-এ প্রকাশ হবে; ভুল/ভুয়া হলে <strong>Reject</strong>। দরকার হলে Approve-এর আগে তথ্য edit-ও করা যাবে।</p></div>'
@@ -5861,6 +5897,8 @@ async function handleAdminAction(action,id,button){
    button.setAttribute("aria-expanded",String(!adminSidebarCollapsed));
    button.setAttribute("aria-label",adminSidebarCollapsed?"Expand sidebar":"Collapse sidebar");
   }
+  var sidebarEl=shell.querySelector(".admin-sidebar");
+  if(sidebarEl)sidebarEl.scrollLeft=0;
   return;
  }
  if(action==="sidebar-close"){
@@ -6236,11 +6274,11 @@ adminBody.addEventListener("submit",async function(e){
 
 
 /* ================= Start ================= */
-applyMaintenance(MAINTENANCE_MODE);
-render();
-openEventFromHash();
-loadBackend().then(function(){if(eventIdFromHash()&&!dialog.open)openEventFromHash()});
-if(isAdminHash()){adminSectionFromHash();showAdminPortal()}
+try{applyMaintenance(MAINTENANCE_MODE)}catch(e){}
+try{render()}catch(e){}
+try{openEventFromHash()}catch(e){}
+try{loadBackend().then(function(){if(eventIdFromHash()&&!dialog.open)openEventFromHash()})}catch(e){}
+try{if(isAdminHash()){adminSectionFromHash();showAdminPortal()}}catch(e){}
 
 /* ============================================================
    3D depth + premium polish behaviour
@@ -6654,20 +6692,17 @@ document.addEventListener("click",function(e){
      clean[k]={x:Math.min(1,Math.max(0,data[k].x)),y:Math.min(1,Math.max(0,data[k].y))};
    });
    localStorage.setItem("ccbdLogoPositionsV1",JSON.stringify(clean));
+   ccbdLogoPosCache=null;
    if(m3)m3.textContent="Import হয়েছে: "+Object.keys(clean).length+"টা event।";
    ccbdLogoStageRender();
   }catch(err){if(m3)m3.textContent="JSON ঠিক নেই, আবার check করুন।"}
  }
 });
-/* Render stage whenever admin logo section appears */
-if(window.MutationObserver){
- new MutationObserver(function(){
-  var sel=document.getElementById("ccbdLogoSelect");
-  var rb=document.getElementById("ccbdLogoResults");
-  if(rb&&!rb.firstChild)ccbdLogoResultsRender(false);
-  if(sel&&!document.getElementById("ccbdLogoStage"))ccbdLogoStageRender();
- }).observe(document.documentElement,{childList:true,subtree:true});
-}
+/* Admin logo section init is done once from renderAdmin (below the
+   section HTML is set). Do NOT use a MutationObserver here: for a
+   poster-less event the stage element is never created, so an
+   observer retrying on every DOM change loops forever and freezes
+   the whole website. */
 
 /* ===== Admin poster replace + duplicate delete ===== */
 function ccbdDeletedListRender(){
@@ -6677,10 +6712,12 @@ function ccbdDeletedListRender(){
 }
 function ccbdAdminMsg(t){var m=document.getElementById("ccbdLogoMsg");if(m)m.textContent=t}
 function ccbdApplyPosterOverride(id,dataUrl){
- var all=ccbdPosterOverrides();
+ var all={},src=ccbdPosterOverrides(),k;
+ for(k in src)all[k]=src[k];
  if(dataUrl)all[String(id)]=dataUrl;else delete all[String(id)];
  try{localStorage.setItem("ccbdPosterOverridesV1",JSON.stringify(all))}
  catch(e){ccbdAdminMsg("Save হয়নি — browser storage ভরে গেছে। ছোট ছবি দিন।");return false}
+ ccbdOverridesCache=all;
  return true;
 }
 function ccbdRefreshAfterAdminChange(){
@@ -6728,12 +6765,14 @@ document.addEventListener("click",function(e){
   var ids=ccbdDeletedIds();
   if(ids.indexOf(String(c.id))<0)ids.push(String(c.id));
   try{localStorage.setItem("ccbdDeletedEventsV1",JSON.stringify(ids))}catch(err){}
+  ccbdDeletedCache=ids.slice();
   ccbdAdminMsg("Delete হয়েছে: "+c.name);
   ccbdRefreshAfterAdminChange();
  }
  if(t.id==="ccbdEventRestore"){
   var ids2=ccbdDeletedIds().filter(function(x){return x!==String(ccbdLogoEventId)});
   try{localStorage.setItem("ccbdDeletedEventsV1",JSON.stringify(ids2))}catch(err){}
+  ccbdDeletedCache=ids2.slice();
   ccbdAdminMsg("Event ফেরত এসেছে।");ccbdRefreshAfterAdminChange();
  }
 });
