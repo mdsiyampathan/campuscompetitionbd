@@ -2149,7 +2149,15 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 .preview-badges{display:flex;flex-wrap:wrap;gap:6px}
 .preview-badges .badge{font-size:.72rem}
 #submitForm .field-error{margin-top:2px}
-#submitForm input[aria-invalid=true],#submitForm textarea[aria-invalid=true]{border-color:#f87171!important;box-shadow:0 0 0 3px rgba(248,113,113,.18)}
+#submitForm input[aria-invalid=true],#submitForm textarea[aria-invalid=true],#submitForm select[aria-invalid=true]{border-color:#f87171!important;box-shadow:0 0 0 3px rgba(248,113,113,.18)}
+#submitForm .form-section.has-error{border-color:#f87171;box-shadow:0 0 0 1px rgba(248,113,113,.55),0 0 24px rgba(248,113,113,.12);position:relative}
+#submitForm .form-section.has-error::after{content:"";position:absolute;top:14px;right:14px;width:12px;height:12px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 4px rgba(239,68,68,.22)}
+#submitForm .form-section.has-error>h3 .sec-num{background:#ef4444;color:#fff}
+#submitForm label.has-error{position:relative}
+#submitForm label.has-error::after{content:"";position:absolute;top:2px;right:2px;width:10px;height:10px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.22);pointer-events:none}
+.submit-steps li.has-error{border-color:#f87171;color:#fca5a5;position:relative}
+.submit-steps li.has-error::after{content:"";position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 3px rgba(239,68,68,.22)}
+.submit-steps li.has-error .step-num{background:#ef4444;color:#fff;border-color:transparent}
 .form-status.success{border:1px solid rgba(200,255,0,.6)}
 .form-status.error{border:1px solid rgba(248,113,113,.6)}
 @media(max-width:640px){
@@ -4935,6 +4943,7 @@ segmentList.addEventListener("click",function(e){
  if(!btn||btn.disabled)return;
  btn.closest(".segment-row").remove();
  renumberSegmentRows();updateSubmitProgress();updateLivePreview();
+ refreshFieldErrors(document.getElementById("submitForm"));
 });
 function resetSegmentRows(){
  segmentList.innerHTML="";
@@ -5043,11 +5052,31 @@ function validateSubmission(v){
  if(fileError)errors.push({field:"posterFile",message:fileError});
  return errors;
 }
+function markSubmitErrorSections(form){
+ form.querySelectorAll(".form-section.has-error").forEach(function(el){el.classList.remove("has-error")});
+ form.querySelectorAll("label.has-error").forEach(function(el){el.classList.remove("has-error")});
+ document.querySelectorAll("[data-progress-step].has-error").forEach(function(el){el.classList.remove("has-error")});
+ updateSubmitProgress();
+ form.querySelectorAll('[aria-invalid="true"]').forEach(function(input){
+  var label=input.closest("label");
+  if(label)label.classList.add("has-error");
+  var section=input.closest(".form-section");
+  if(!section)return;
+  section.classList.add("has-error");
+  var step=document.querySelector('[data-progress-step="'+section.getAttribute("data-form-step")+'"]');
+  if(step){
+   step.classList.add("has-error");
+   var num=step.querySelector(".step-num");
+   if(num)num.textContent="!";
+  }
+ });
+}
 function clearFieldErrors(form){
  form.querySelectorAll(".field-error").forEach(function(el){el.remove()});
  form.querySelectorAll("[aria-invalid]").forEach(function(el){
   el.removeAttribute("aria-invalid");el.removeAttribute("aria-describedby");
  });
+ markSubmitErrorSections(form);
 }
 function showFieldErrors(form,errors){
  clearFieldErrors(form);
@@ -5062,8 +5091,38 @@ function showFieldErrors(form,errors){
   input.insertAdjacentElement("afterend",note);
   if(!first)first=input;
  });
- if(first)first.focus();
+ markSubmitErrorSections(form);
+ if(first){
+  first.scrollIntoView({behavior:"smooth",block:"center"});
+  try{first.focus({preventScroll:true})}catch(e){first.focus()}
+ }
  return first;
+}
+/* As soon as a marked field is fixed, its red box, red dot and
+   section warning clear by themselves. When the last one is
+   fixed, the warning banner is replaced so the visitor knows
+   they can submit now. */
+function refreshFieldErrors(form){
+ var marked=Array.prototype.slice.call(form.querySelectorAll('[aria-invalid="true"]'));
+ if(!marked.length){markSubmitErrorSections(form);return}
+ var errors=validateSubmission(collectSubmission(form));
+ marked.forEach(function(input){
+  var match=null;
+  errors.forEach(function(error){
+   if(error.input===input||error.field===input.id||error.field===input.name)match=error;
+  });
+  var note=document.getElementById("err-"+(input.id||input.name));
+  if(match){
+   if(note)note.textContent=match.message;
+  }else{
+   input.removeAttribute("aria-invalid");input.removeAttribute("aria-describedby");
+   if(note)note.remove();
+  }
+ });
+ markSubmitErrorSections(form);
+ if(!form.querySelector('[aria-invalid="true"]')){
+  setSubmitStatus("সব ঠিক আছে — লাল warning চলে গেছে। এখন Submit for admin approval চাপতে পারবেন।","success");
+ }
 }
 function buildSummary(v,modeLine){
  return "New competition submission — Campus Competition\n"
@@ -5208,16 +5267,12 @@ document.getElementById("submitForm").addEventListener("submit",async function(e
  }
 });
 document.getElementById("submitForm").addEventListener("input",function(e){
- var input=e.target;
- if(input.getAttribute&&input.getAttribute("aria-invalid")==="true"){
-  input.removeAttribute("aria-invalid");input.removeAttribute("aria-describedby");
-  var note=document.getElementById("err-"+(input.id||input.name));
-  if(note)note.remove();
- }
  refreshSubmitHelpers();
+ refreshFieldErrors(e.currentTarget);
 });
-document.getElementById("submitForm").addEventListener("change",function(){
+document.getElementById("submitForm").addEventListener("change",function(e){
  refreshSubmitHelpers();
+ refreshFieldErrors(e.currentTarget);
 });
 document.getElementById("copyBtn").onclick=function(){
  var btn=this;
