@@ -2357,6 +2357,15 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 .ccbd-picker .ccbd-logo-results{margin:0;border:0;border-radius:0}
 .ccbd-picker-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 12px;border-top:1px solid rgba(163,230,53,.35);font-size:12.5px;color:#a3a3a3}
 .ccbd-picker-foot .ccbd-logo-current{margin:0;font-size:12.5px}
+.ccbd-pin-results{max-height:540px;overflow-y:auto;display:grid;gap:10px;padding-right:2px;-webkit-overflow-scrolling:touch}
+.ccbd-pin-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ccbd-pin-row .ccbd-pin-info{flex:1 1 220px;min-width:0}
+.ccbd-pin-row h4{margin:0 0 4px;overflow-wrap:anywhere}
+.ccbd-pin-row .note{margin:0}
+.ccbd-pin-order{flex:0 0 auto;min-width:34px;height:34px;padding:0 8px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;background:#a3e635;color:#050505;font-weight:900}
+.ccbd-pin-thumb{width:52px;height:52px;object-fit:cover;border-radius:8px;background:#161616;flex:0 0 auto}
+.ccbd-pin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.ccbd-pin-search{margin:12px 0}
 </style>
 </head>
 <body>
@@ -3293,6 +3302,247 @@ function isFeaturedActive(c){
  var until=parseDateBound(c.featuredUntil||c.featured_until||"",true);
  return !until||until.getTime()>=Date.now();
 }
+
+/* ===== CCBD PIN TOP START =====
+   Universal manual Pin-to-top: owner can pin ANY competition
+   (built-in competitions.js list + manual approved rows) from
+   Admin > Featured. Ordered ids live in Supabase
+   site_settings.pinned_competition_ids (jsonb array), so every
+   visitor sees the same top order instantly, like logo sync.
+   If the one-time SQL has not run yet, loading simply fails
+   quietly: the site still loads all competitions and the old
+   is_featured behaviour is unchanged. A just-made pin/unpin/
+   reorder is kept as a pending local edit and MUST win over a
+   stale poll copy until Supabase confirms the save. */
+var ccbdRemotePinnedIds=null; /* null = not loaded yet; [] = loaded, none pinned */
+var ccbdPinnedPending=(function(){
+ try{
+  var raw=localStorage.getItem("ccbdPinnedPendingV1");
+  if(raw===null)return null;
+  var parsed=JSON.parse(raw);
+  return Array.isArray(parsed)?parsed:null;
+ }catch(e){return null}
+})();
+var ccbdPinRemoteGen=0; /* bumped on local edit / confirmed sync: stale polls discarded */
+var ccbdPinLoadInFlight=false,ccbdPinSyncInFlight=false,ccbdPinSyncAgain=false,ccbdPinSyncTimer=null;
+var ccbdPinSearch="",ccbdPinMessage="";
+function ccbdCleanPinnedIds(value){
+ if(!Array.isArray(value))return [];
+ var seen={},out=[];
+ value.forEach(function(id){
+  var clean=String(id==null?"":id).trim().slice(0,200);
+  if(clean&&!seen[clean]){seen[clean]=1;out.push(clean)}
+ });
+ return out.slice(0,300);
+}
+function ccbdPinnedList(){
+ if(ccbdPinnedPending)return ccbdCleanPinnedIds(ccbdPinnedPending);
+ return ccbdCleanPinnedIds(ccbdRemotePinnedIds||[]);
+}
+function ccbdPinIndex(c){
+ var id=String((c&&c.id)!=null?c.id:c);
+ return ccbdPinnedList().indexOf(id);
+}
+function isPinnedCompetition(c){return ccbdPinIndex(c)>=0}
+function ccbdPersistPinnedPending(){
+ try{
+  if(ccbdPinnedPending)localStorage.setItem("ccbdPinnedPendingV1",JSON.stringify(ccbdPinnedPending));
+  else localStorage.removeItem("ccbdPinnedPendingV1");
+ }catch(e){}
+}
+function ccbdSetPinMessage(text){
+ ccbdPinMessage=text||"";
+ var el=document.getElementById("ccbdPinMsg");
+ if(el)el.textContent=ccbdPinMessage;
+}
+function ccbdApplyPinnedToPage(){
+ if(typeof render==="function"){try{render()}catch(e){}}
+ ccbdRenderPinAdmin();
+}
+async function ccbdLoadRemotePinnedIds(){
+ if(typeof supabaseConfigured!=="function"||!supabaseConfigured())return false;
+ if(ccbdPinLoadInFlight)return false;
+ ccbdPinLoadInFlight=true;
+ var gen=ccbdPinRemoteGen;
+ try{
+  var rows=await supabaseFetch("/rest/v1/site_settings?select=pinned_competition_ids&id=eq.1&limit=1");
+  /* A pin/unpin/reorder or a confirmed sync happened while this
+     fetch was in flight: its result is the old copy and must not
+     revert the owner's newest order. */
+  if(gen!==ccbdPinRemoteGen)return false;
+  var remote=ccbdCleanPinnedIds(rows&&rows.length?rows[0].pinned_competition_ids:[]);
+  var changed=JSON.stringify(remote)!==JSON.stringify(ccbdRemotePinnedIds||[]);
+  ccbdRemotePinnedIds=remote;
+  /* Pending owner edits still win over this remote copy. */
+  if(changed&&!ccbdPinnedPending)ccbdApplyPinnedToPage();
+  return true;
+ }catch(e){return false} /* SQL not run yet: no pins, old Featured behaviour, site never blocks */
+ finally{ccbdPinLoadInFlight=false}
+}
+async function ccbdSyncPinnedToSupabase(){
+ if(ccbdPinSyncInFlight){ccbdPinSyncAgain=true;return false}
+ if(!ccbdPinnedPending)return true;
+ if(typeof supabaseConfigured!=="function"||!supabaseConfigured()||!adminSession||!adminSession.accessToken){
+  ccbdSetPinMessage("Pin save হয়নি সবার জন্য — Admin login থাকা অবস্থায় আবার Pin/Remove চাপুন। ততক্ষণ এই browser-এ নতুন order-টাই থাকবে, আগের order-এ ফিরবে না।");
+  return false;
+ }
+ ccbdPinSyncInFlight=true;
+ try{
+  var snapshot=ccbdCleanPinnedIds(ccbdPinnedPending);
+  var updated=await supabaseFetch("/rest/v1/site_settings?id=eq.1",{
+   method:"PATCH",token:adminSession.accessToken,
+   body:{pinned_competition_ids:snapshot},headers:{"Prefer":"return=representation"}});
+  if(!updated||!updated.length){
+   await supabaseFetch("/rest/v1/site_settings",{
+    method:"POST",token:adminSession.accessToken,
+    body:{id:1,maintenance_mode:!!maintenanceOn,pinned_competition_ids:snapshot},
+    headers:{"Prefer":"return=minimal"}});
+   updated=[{pinned_competition_ids:snapshot}];
+  }
+  /* Confirm the database really stored this copy before dropping
+     the pending edit; an RLS-blocked PATCH returns no row. */
+  var stored=ccbdCleanPinnedIds(updated[0]&&updated[0].pinned_competition_ids);
+  if(JSON.stringify(stored)!==JSON.stringify(snapshot))
+   throw new Error("Supabase pin order confirm করেনি");
+  ccbdRemotePinnedIds=stored;ccbdPinRemoteGen++;
+  if(ccbdPinnedPending&&JSON.stringify(ccbdCleanPinnedIds(ccbdPinnedPending))===JSON.stringify(snapshot)){
+   ccbdPinnedPending=null;ccbdPersistPinnedPending();
+  }
+  ccbdSetPinMessage("Save হয়েছে — main website-এ সবার জন্য এখনই এই order-এ সবার উপরে থাকবে। Export copy পাঠাতে হবে না।");
+  ccbdApplyPinnedToPage();
+  return true;
+ }catch(err){
+  ccbdSetPinMessage("Pin সবার জন্য live হয়নি ("+err.message+")। Supabase-এ pin-top SQL-টা একবার run করা হয়েছে কিনা check করুন, তারপর Admin-এ ফিরে আবার Pin/Remove/Up/Down চাপুন। ততক্ষণ এই browser-এ নতুন order-টাই থাকবে।");
+  ccbdRenderPinAdmin();
+  return false;
+ }finally{
+  ccbdPinSyncInFlight=false;
+  if(ccbdPinSyncAgain){ccbdPinSyncAgain=false;ccbdQueuePinSync()}
+ }
+}
+function ccbdQueuePinSync(){
+ if(ccbdPinSyncTimer)clearTimeout(ccbdPinSyncTimer);
+ ccbdPinSyncTimer=setTimeout(function(){ccbdSyncPinnedToSupabase()},250);
+}
+function ccbdSetPinnedIds(next){
+ ccbdPinnedPending=ccbdCleanPinnedIds(next);
+ ccbdPersistPinnedPending();
+ ccbdPinRemoteGen++;
+ ccbdSetPinMessage("Save হচ্ছে — main website-এ সবার জন্য live করা হচ্ছে…");
+ ccbdApplyPinnedToPage();
+ ccbdQueuePinSync();
+}
+function ccbdPinCompetition(id){
+ var list=ccbdPinnedList(),key=String(id);
+ if(list.indexOf(key)===-1)list.push(key);
+ ccbdSetPinnedIds(list);
+}
+function ccbdUnpinCompetition(id){
+ var key=String(id);
+ ccbdSetPinnedIds(ccbdPinnedList().filter(function(x){return x!==key}));
+}
+function ccbdMovePinned(id,dir){
+ var list=ccbdPinnedList(),i=list.indexOf(String(id)),j=i+dir;
+ if(i<0||j<0||j>=list.length)return;
+ var tmp=list[i];list[i]=list[j];list[j]=tmp;
+ ccbdSetPinnedIds(list);
+}
+/* Every competition the owner may pin: the merged public list
+   (built-in + manual approved). Approved backend rows that have
+   not merged yet are added too, mapped the same way, so search
+   never misses a manual approved post. */
+function ccbdPinCandidates(){
+ var out=COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)});
+ ((adminRows&&adminRows.approved)||[]).forEach(function(row){
+  var mapped=mapCompetitionRow(row),exists=false;
+  out.forEach(function(c){
+   var sameName=String(c.name).toLowerCase()===String(mapped.name).toLowerCase();
+   var sameDate=(c.sortDate&&mapped.sortDate&&String(c.sortDate)===String(mapped.sortDate))
+    ||String(c.dateLabel||"").toLowerCase()===String(mapped.dateLabel||"").toLowerCase();
+   if(String(c.id)===String(mapped.id)||(sameName&&sameDate))exists=true;
+  });
+  if(!exists&&!isCcbdDeleted(mapped))out.push(mapped);
+ });
+ return out;
+}
+function ccbdPinCandidateById(id,candidates){
+ var found=null;
+ (candidates||ccbdPinCandidates()).forEach(function(c){
+  if(String(c.id)===String(id))found=c;
+ });
+ return found;
+}
+function ccbdPinRowHTML(c,order,isPinnedRow){
+ var src=c?posterSrc(c):"";
+ var name=c?c.name:arguments[3];
+ var sub=c?((c.organiser||"")+(c.dateLabel?" · "+c.dateLabel:"")+" · "+(c.isManual?"Manual approved":"Built-in")):"এই event এখন list-এ পাওয়া যাচ্ছে না — Remove করে দিতে পারো।";
+ var id=c?c.id:arguments[3];
+ var actions="";
+ if(isPinnedRow){
+  actions='<button class="btn btn-line" type="button" data-ccbd-pin-action="up" data-id="'+esc(id)+'"'+(order===0?" disabled":"")+'>↑ Up</button>'
+   +'<button class="btn btn-line" type="button" data-ccbd-pin-action="down" data-id="'+esc(id)+'"'+(arguments[4]?" disabled":"")+'>↓ Down</button>'
+   +'<button class="btn btn-danger" type="button" data-ccbd-pin-action="unpin" data-id="'+esc(id)+'">Remove pin</button>';
+ }else if(order>=0){
+  actions='<span class="badge feat">Pinned #'+(order+1)+'</span>'
+   +'<button class="btn btn-danger" type="button" data-ccbd-pin-action="unpin" data-id="'+esc(id)+'">Remove pin</button>';
+ }else{
+  actions='<button class="btn btn-success" type="button" data-ccbd-pin-action="pin" data-id="'+esc(id)+'">Pin to top</button>';
+ }
+ return '<article class="pending-item ccbd-pin-row">'
+  +(isPinnedRow?'<span class="ccbd-pin-order" aria-label="Pin order '+(order+1)+'">'+(order+1)+'</span>':"")
+  +(src?'<img class="ccbd-pin-thumb" src="'+esc(src)+'" alt="" loading="lazy" decoding="async">':"")
+  +'<div class="ccbd-pin-info"><h4>'+esc(name)+'</h4><p class="note">'+esc(sub)+'</p></div>'
+  +'<div class="ccbd-pin-actions">'+actions+'</div></article>';
+}
+function ccbdRenderPinAdmin(){
+ var pinnedBox=document.getElementById("ccbdPinnedList");
+ var resultsBox=document.getElementById("ccbdPinResults");
+ if(!pinnedBox&&!resultsBox)return;
+ var candidates=ccbdPinCandidates();
+ var pinned=ccbdPinnedList();
+ if(pinnedBox){
+  pinnedBox.innerHTML=pinned.length?pinned.map(function(id,i){
+   return ccbdPinRowHTML(ccbdPinCandidateById(id,candidates),i,true,id,i===pinned.length-1);
+  }).join(""):'<div class="empty">এখন কোনো post pin করা নেই। নিচে search করে যেকোনো competition-এ Pin to top চাপলেই সেটা সবার উপরে চলে যাবে।</div>';
+ }
+ if(resultsBox){
+  var q=String(ccbdPinSearch||"").trim();
+  var matches=candidates.filter(function(c){return matchesSearch(c,q)});
+  var shown=matches.slice(0,60);
+  resultsBox.innerHTML=(shown.length?shown.map(function(c){
+   return ccbdPinRowHTML(c,pinned.indexOf(String(c.id)),false);
+  }).join(""):'<div class="empty">কোনো competition পাওয়া যায়নি, নামটা আবার check করুন।</div>')
+   +(matches.length>shown.length?'<p class="note">আরো '+(matches.length-shown.length)+'টা আছে — নাম লিখে search করলে তাড়াতাড়ি পাবেন। মোট '+candidates.length+'টা competition থেকে pin করা যাবে।</p>'
+    :'<p class="note">'+matches.length+'টা competition দেখাচ্ছে। মোট '+candidates.length+'টা competition (built-in + manual approved) থেকে pin করা যাবে।</p>');
+ }
+ var msg=document.getElementById("ccbdPinMsg");
+ if(msg&&ccbdPinMessage)msg.textContent=ccbdPinMessage;
+}
+function ccbdPinAdminHTML(){
+ return '<h3>Pin to top / Featured post <span lang="bn">(সবার উপরে রাখুন)</span></h3>'
+ +'<p class="note">যেকোনো competition manually সবার উপরে রাখতে পারবেন — built-in 88টা হোক বা manual approved post হোক। নিচে নাম লিখে search করুন, <strong>Pin to top</strong> চাপুন। Pin করা post গুলো list-এর সবার আগে, আপনার দেওয়া order-এ থাকবে; প্রথম pin করা post-টা উপরের Featured section-এও দেখাবে। Up/Down দিয়ে order বদলান, Remove pin দিলে normal জায়গায় ফিরে যাবে। Save হলেই সবার জন্য live — Export copy লাগবে না।</p>'
+ +'<h4>Pinned এখন ('+ccbdPinnedList().length+'টা)</h4><div id="ccbdPinnedList" class="ccbd-pin-results"></div>'
+ +'<label class="ccbd-pin-search">Competition search করুন<input type="search" id="ccbdPinSearch" value="'+esc(ccbdPinSearch)+'" placeholder="নাম লিখুন — যেমন DUQS / BdMO / Truss / Free Fire" autocomplete="off"></label>'
+ +'<div id="ccbdPinResults" class="ccbd-pin-results"></div>'
+ +'<p class="note" id="ccbdPinMsg" role="status">'+esc(ccbdPinMessage)+'</p>';
+}
+document.addEventListener("input",function(e){
+ if(!e.target||e.target.id!=="ccbdPinSearch")return;
+ ccbdPinSearch=e.target.value;
+ ccbdRenderPinAdmin();
+});
+document.addEventListener("click",function(e){
+ var b=e.target&&e.target.closest?e.target.closest("[data-ccbd-pin-action]"):null;
+ if(!b||b.disabled)return;
+ if(!adminSession){ccbdSetPinMessage("Pin বদলাতে Admin login লাগবে।");return}
+ var action=b.getAttribute("data-ccbd-pin-action"),id=b.getAttribute("data-id");
+ if(action==="pin")ccbdPinCompetition(id);
+ else if(action==="unpin")ccbdUnpinCompetition(id);
+ else if(action==="up")ccbdMovePinned(id,-1);
+ else if(action==="down")ccbdMovePinned(id,1);
+});
+/* ===== CCBD PIN TOP END ===== */
+
 function sponsorIsLive(sp,placement){
  if(!sp||sp.placement!==placement)return false;
  if(sp.is_active===false||sp.isActive===false)return false;
@@ -3319,6 +3569,14 @@ function renderSponsorHomeTop(){
  el.innerHTML=html;el.hidden=!html;
 }
 function featuredCompetition(){
+ var pinned=ccbdPinnedList();
+ for(var i=0;i<pinned.length;i++){
+  var found=null;
+  COMPETITIONS.forEach(function(c){
+   if(String(c.id)===pinned[i]&&!isCcbdDeleted(c))found=c;
+  });
+  if(found)return found;
+ }
  var list=COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)&&isFeaturedActive(c)});
  list.sort(function(a,b){return String(a.sortDate||"9999-12-31")<String(b.sortDate||"9999-12-31")?-1:1});
  return list.length?list[0]:null;
@@ -3480,7 +3738,7 @@ function renderFeatured(){
  section.hidden=false;
  body.innerHTML='<div class="featured-panel">'
  +'<div class="featured-media">'+posterHTML(c,true)+'</div>'
- +'<div class="featured-body"><span class="featured-eyebrow">Featured competition</span>'+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)
+ +'<div class="featured-body"><span class="featured-eyebrow">'+(isPinnedCompetition(c)?"Pinned · Featured competition":"Featured competition")+'</span>'+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)
  +'<h2>'+esc(c.name)+'</h2><p>'+esc(organiser)+'</p>'
  +(c.prize?'<div class="prize">'+esc(c.prize)+'</div>':"")
  +'<ul class="meta"><li><span>Date</span> <b class="grad-date">'+esc(c.dateLabel)+'</b></li><li><span>Venue</span> '+esc(c.venue)+'</li><li><span>Fee</span> <b>'+esc(c.fee||"Check official page")+'</b></li><li><span>Deadline</span> <b class="'+deadlineTextClass(c)+'">'+esc(c.deadline)+'</b></li></ul>'
@@ -3498,7 +3756,7 @@ function posterTheme(c){
  return "p"+(sum%6);
 }
 function generatedPosterHTML(c){
- var ribbon=isFeaturedActive(c)?'<span class="featured-ribbon">Featured</span>':"";
+ var ribbon=isPinnedCompetition(c)?'<span class="featured-ribbon">Pinned</span>':(isFeaturedActive(c)?'<span class="featured-ribbon">Featured</span>':"");
  var category=c.subType?c.category+" / "+c.subType:c.category;
  var titleClass=String(c.name||"").length>52?"poster-title long":"poster-title";
  return '<div class="poster '+posterTheme(c)+'" aria-hidden="true">'
@@ -3817,7 +4075,7 @@ if(window.MutationObserver){
 document.addEventListener("DOMContentLoaded",function(){ccbdScanWatermarks(document)});
 function posterHTML(c,eager){
  var posterUrl=posterSrc(c);
- var ribbon=isFeaturedActive(c)?'<span class="featured-ribbon">Featured</span>':"";
+ var ribbon=isPinnedCompetition(c)?'<span class="featured-ribbon">Pinned</span>':(isFeaturedActive(c)?'<span class="featured-ribbon">Featured</span>':"");
  if(posterUrl){
   return '<span class="poster-wrap"><img class="poster-img" src="'+esc(posterUrl)+'" alt="'+esc(c.posterAlt||("Poster for "+c.name))+'" loading="'+(eager?"eager":"lazy")+'" decoding="async" data-poster-id="'+esc(c.id)+'" onerror="posterImageFallback(this)">'+posterWatermarkHTML(c.id)+ribbon+'</span>';
  }
@@ -4214,6 +4472,12 @@ function filtered(){
  }
  var isDefaultList=!state.q&&state.cat==="All"&&state.sub==="All"&&!state.level&&!state.status&&!state.ambassador&&state.sort==="date";
  list.sort(function(a,b){
+  var pa=ccbdPinIndex(a),pb=ccbdPinIndex(b);
+  if(pa>=0||pb>=0){
+   if(pa<0)return 1;
+   if(pb<0)return -1;
+   if(pa!==pb)return pa-pb;
+  }
   var fa=isFeaturedActive(a)?0:1,fb=isFeaturedActive(b)?0:1;
   if(fa!==fb)return fa-fb;
   if(state.sort==="prize")return Number(b.prizeValue||0)-Number(a.prizeValue||0);
@@ -4231,9 +4495,9 @@ function card(c,index){
  var linkUrl=safeUrl(c.link);
  var link=linkUrl?'<a class="btn btn-amber" href="'+esc(withReferralParams(linkUrl,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="register" data-source-code="'+esc(promoCodeFor(c))+'" title="'+esc(c.linkLabel||"Register now")+'">'+esc(shortLinkLabel(c.linkLabel))+'</a>':'<button class="btn btn-amber" type="button" data-detail="'+esc(c.id)+'" data-check-official="1" title="'+esc(c.linkLabel||"Check official page")+'">'+esc(shortLinkLabel(c.linkLabel||"Check official page"))+'</button>';
  var organiser=c.universityClub?c.organiser+", "+c.universityClub:c.organiser;
- return '<article class="card'+(isFeaturedActive(c)?" is-featured":"")+'" style="--i:'+(index||0)+'">'
+ return '<article class="card'+((isPinnedCompetition(c)||isFeaturedActive(c))?" is-featured":"")+'" style="--i:'+(index||0)+'">'
  +'<button class="poster-button" type="button" data-detail="'+esc(c.id)+'" aria-label="View details for '+esc(c.name)+'">'+posterHTML(c)+'</button>'
- +'<div class="card-body"><div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"") +(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
+ +'<div class="card-body"><div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"") +(isPinnedCompetition(c)?'<span class="badge feat">Pinned</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
  +'<h3>'+esc(c.name)+'</h3><div class="org">'+esc(organiser)+'</div>'+matchedSegmentHeadlineHTML(c)+segmentChipsHTML(c)+prize
  +'<ul class="meta"><li><span>Date</span> <b class="grad-date">'+esc(c.dateLabel)+'</b></li><li><span>Venue</span> '+esc(c.venue)+'</li><li><span>Fee</span> <b>'+esc(c.fee||"Check official page")+'</b></li><li><span>Deadline</span> <b class="'+deadlineTextClass(c)+'">'+esc(c.deadline)+'</b></li></ul>'
  +'<div class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</div>'
@@ -4452,7 +4716,7 @@ function openDetail(id,focusOfficial,fromDeepLink){
  var officialNote=(!linkUrl&&!officialUrl&&!safeUrl(c.facebookPage))?'<div class="pending-notice official-note" id="officialNote" tabindex="-1" role="note"><strong>Check official page / <span lang="bn">official page-এ দেখুন</span></strong><p lang="bn">এই event-এর registration / official page-এর link এখনো যোগ হয়নি, তাই এখানে সরাসরি Register button নেই। Poster-এ দেওয়া তথ্য অনুযায়ী organiser-এর club / Facebook page-এ খোঁজ নিন — link পাওয়া গেলে এখানেই বসানো হবে।</p><p>The organiser\'s registration / official page link has not been added yet. Please check the organiser\'s club or Facebook page from the poster details.</p></div>':"";
  detailBody.innerHTML='<div class="detail-top"><div class="detail-top-actions"><button class="btn btn-line" type="button" id="backBtn">← Back to competitions</button><button class="btn btn-navy" type="button" id="homeBtn">⌂ Home</button></div><span class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</span></div>'
  +'<div class="detail-poster">'+poster+'</div>'+posterCredit
- +'<div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
+ +'<div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(isPinnedCompetition(c)?'<span class="badge feat">Pinned</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
  +'<h2 id="dTitle">'+esc(c.name)+'</h2><p>Organised by <strong>'+esc(c.organiser)+'</strong>'+(c.universityClub?', '+esc(c.universityClub):"")+'</p>'
  +segmentCardsHTML(c)
  +refCodeHTML(c,"detail")
@@ -4802,11 +5066,12 @@ async function loadBackend(){
  var problems=[];
  try{await loadMaintenanceSetting()}catch(e){problems.push("maintenance setting")}
  ccbdLoadRemoteLogoPositions();
+ ccbdLoadRemotePinnedIds();
  if(!window.__ccbdLogoPoll){window.__ccbdLogoPoll=setInterval(function(){
-   if(!document.hidden)ccbdLoadRemoteLogoPositions();
+   if(!document.hidden){ccbdLoadRemoteLogoPositions();ccbdLoadRemotePinnedIds()}
   },15000);
   document.addEventListener("visibilitychange",function(){
-   if(!document.hidden)ccbdLoadRemoteLogoPositions()});
+   if(!document.hidden){ccbdLoadRemoteLogoPositions();ccbdLoadRemotePinnedIds()}});
  }
  try{await loadApprovedCompetitions()}catch(e){problems.push("approved competitions")}
  await loadSponsors();
@@ -5512,7 +5777,7 @@ function adminIcon(name){
    (labels become tooltips); on phone it starts as the rail and the
    toggle opens it as an overlay. Profile on top, Logout at bottom. */
 function adminSidebarHTML(){
- var featuredCount=adminRows.approved.filter(function(r){return r.is_featured}).length;
+ var featuredCount=ccbdPinnedList().length||adminRows.approved.filter(function(r){return r.is_featured}).length;
  var items=[
   ["pending","Pending",String(adminRows.pending.length)],
   ["approved","Approved",String(adminRows.approved.length)],
@@ -5781,8 +6046,9 @@ function adminSectionHTML(){
   +(adminRows.rejected.length?adminRows.rejected.map(function(r){return inboxItemHTML(r,"rejected")}).join(""):'<div class="empty">কোনো rejected submission নেই।</div>');
  }
  if(adminSection==="featured"){
-  return '<h3>Featured post (সবার উপরে দেখানো)</h3><p class="note">Approved competition থেকে যেটাকে Featured ON করবেন, সেটা website-এর উপরের Featured section-এ, list-এর সবার আগে ও Featured badge-সহ দেখাবে। featured_until তারিখ পার হলে নিজে নিজে normal হয়ে যাবে।</p>'
-  +(adminRows.approved.length?adminRows.approved.map(featuredItemHTML).join(""):'<div class="empty">Featured করার মতো approved competition এখনো নেই। আগে Pending থেকে Approve করুন।</div>');
+  return ccbdPinAdminHTML()
+  +'<h3>Approved post-এর Featured ON/OFF <span lang="bn">(আগের system)</span></h3><p class="note">Manual approved competition থেকে যেটাকে Featured ON করবেন, সেটা Featured badge-সহ উপরে দেখাবে। Pin করা post থাকলে pin-এর order-ই সবার আগে থাকবে; pin না থাকলে এই Featured system আগের মতোই কাজ করবে। featured_until তারিখ পার হলে নিজে নিজে normal হয়ে যাবে।</p>'
+  +(adminRows.approved.length?adminRows.approved.map(featuredItemHTML).join(""):'<div class="empty">Manual approved competition এখনো নেই — তবু উপরে search করে built-in যেকোনো competition pin করতে পারবেন।</div>');
  }
  if(adminSection==="notifications"){
   return '<h3>Notifications <span lang="bn">/ click notification centre</span></h3>'+registerClicksHTML();
@@ -5891,6 +6157,9 @@ function renderAdmin(){
    ccbdLogoStageRender();
   },0);
  }
+ if(adminSection==="featured"){
+  window.setTimeout(function(){ccbdRenderPinAdmin()},0);
+ }
 }
 function adminInfoCardsHTML(){
  return '<div class="two"><div class="admin-card"><h3>Submission কোথায় আসে?</h3><p lang="bn">Backend connect থাকলে student Submit করলেই তথ্যটা <strong>pending</strong> হিসেবে এই Inbox-এ আসবে, poster-সহ pending থাকবে (visitor দেখতে পাবে না)। আপনি এখানে submitter-এর নাম, email/phone, পাঠানোর সময়, সব তথ্য ও poster দেখে <strong>Approve</strong> করলে তবেই website-এ প্রকাশ হবে; ভুল/ভুয়া হলে <strong>Reject</strong>। দরকার হলে Approve-এর আগে তথ্য edit-ও করা যাবে।</p></div>'
@@ -5982,6 +6251,8 @@ async function loadAdminInbox(){
  }catch(err){
   setAdminMessage("Portal load করা যায়নি: "+err.message,"error");
  }
+ ccbdLoadRemotePinnedIds();
+ if(ccbdPinnedPending)ccbdQueuePinSync();
  renderAdmin();
 }
 function ownerEmailConfigured(){return String(OWNER_EMAIL||"").trim().toLowerCase()}
@@ -6059,7 +6330,7 @@ function moveAdminRow(id,toStatus){
 }
 async function handleAdminAction(action,id,button){
  if(action==="close"){closeAdmin();return}
- if(action==="tab"){adminSection=id;adminMobileMenuOpen=false;if(id==="notifications")clicksSeenCount=clickLog.length;renderAdmin();window.scrollTo(0,0);return}
+ if(action==="tab"){adminSection=id;adminMobileMenuOpen=false;if(id==="notifications")clicksSeenCount=clickLog.length;renderAdmin();window.scrollTo(0,0);if(id==="featured"){ccbdLoadRemotePinnedIds();if(ccbdPinnedPending)ccbdQueuePinSync()}return}
  if(!adminSession)return;
  if(action==="sidebar-toggle"){
   var shell=adminBody.querySelector(".admin-shell");
