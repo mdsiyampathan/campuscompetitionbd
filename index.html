@@ -4100,46 +4100,61 @@ function posterImageFallback(img){
 function normalizeSearch(s){
  return String(s||"").toLowerCase().replace(/[^a-z0-9\u0980-\u09ff]+/g," ").replace(/\s+/g," ").trim();
 }
+/* Institution chips/search are identity-only: a university name or
+   abbreviation matches ONLY when it is in organiser, universityClub,
+   institution or venue. It must never match from keywords/about/rules,
+   where ambassador/referral text mentions the owner's Sonargaon
+   University (CONCEVIUM IIUC, CEvilization DUET, CENEX BUBT). */
+var INSTITUTION_SEARCH_RULES=[
+ ["instbubt",/\bbubt\b|bangladesh university of business and technology/,/\bbangladesh university of business and technology\b|\bbubt\b/g],
+ ["instiiuc",/\biiuc\b|international islamic university (chittagong|chattogram)/,/\binternational islamic university (chittagong|chattogram)\b|\biiuc\b/g],
+ ["instdiu",/\bdiu\b|(dhaka|daffodil) international university/,/\b(dhaka|daffodil) international university\b|\bdiu\b|ঢাকা ইন্টারন্যাশনাল বিশ্ববিদ্যালয়/g],
+ ["instuap",/\buap\b|university of asia pacific/,/\buniversity of asia pacific\b|\buap\b/g],
+ ["instduet",/\bduet\b|dhaka university of engineering/,/\bdhaka university of engineering( and technology)?\b|\bduet\b|ডুয়েট/g],
+ ["instbuet",/\bbuet\b|bangladesh university of engineering/,/\bbangladesh university of engineering( and technology)?\b|\bbuet\b|বুয়েট/g],
+ ["instruet",/\bruet\b|rajshahi university of engineering/,/\brajshahi university of engineering( and technology)?\b|\bruet\b|রুয়েট/g],
+ ["instcuet",/\bcuet\b|(chittagong|chattogram) university of engineering/,/\b(chittagong|chattogram) university of engineering( and technology)?\b|\bcuet\b|চুয়েট/g],
+ ["instkuet",/\bkuet\b|khulna university of engineering/,/\bkhulna university of engineering( and technology)?\b|\bkuet\b|কুয়েট/g],
+ ["instsust",/\bsust\b|shahjalal university of science/,/\bshahjalal university of science( and technology)?\b|\bsust\b|শাবিপ্রবি/g],
+ ["instsu",/\bsonargaon university\b|\bsu\b|সোনারগাঁও/,/\bsonargaon university\b|\bsonargaon\b|\bsu\b|সোনারগাঁও( বিশ্ববিদ্যালয়)?/g],
+ ["instiut",/\biut\b|islamic university of technology/,/\bislamic university of technology\b|\biut\b/g],
+ ["instnsu",/\bnsu\b|north south university/,/\bnorth south university\b|\bnsu\b|নর্থ সাউথ/g],
+ ["instbrac",/\bbrac\b/,/\bbrac university\b|\bbrac\b|ব্র্যাক/g],
+ ["instaust",/\baust\b|ahsanullah university/,/\bahsanullah university( of science and technology)?\b|\baust\b|অস্ট/g],
+ ["instuiu",/\buiu\b|united international university/,/\bunited international university\b|\buiu\b/g],
+ ["instiub",/\biub\b|independent university/,/\bindependent university( bangladesh)?\b|\biub\b/g],
+ ["instadust",/\badust\b|atish dipankar/,/\batish dipankar university( of science and technology)?\b|\badust\b/g],
+ ["instuttara",/uttara university/,/\buttara university\b|উত্তরা বিশ্ববিদ্যালয়/g],
+ ["instnotredame",/notre dame/,/\bnotre dame( university bangladesh)?\b|\bndub\b|নটর ডেম/g],
+ ["instpremier",/premier university/,/\bpremier university\b/g],
+ ["instmec",/\bmec\b|mymensingh engineering college/,/\bmymensingh engineering college\b|\bmec\b/g],
+ ["instdu",/university of dhaka|dhaka university/,/\buniversity of dhaka\b|\bdhaka university\b|ঢাকা বিশ্ববিদ্যালয়/g],
+ ["instrajshahi",/university of rajshahi|rajshahi university(?! of engineering)/,/\buniversity of rajshahi\b|\brajshahi university\b|রাজশাহী বিশ্ববিদ্যালয়/g],
+ ["instchittagong",/university of chittagong|chittagong university(?! of engineering)/,/\buniversity of chittagong\b|\bchittagong university\b|চট্টগ্রাম বিশ্ববিদ্যালয়/g]
+];
+function institutionSearchTags(c){
+ var identity=" "+normalizeSearch([c.organiser,c.universityClub,c.institution,c.venue].join(" "))+" ";
+ var tags=[];
+ INSTITUTION_SEARCH_RULES.forEach(function(rule){
+  if(rule[1].test(identity))tags.push(rule[0]);
+ });
+ return tags;
+}
 var SEARCH_ALIASES=[
- [/\bsu\b|sonargaon|সোনারগাঁও/,"su sonargaon sonargaon university সোনারগাঁও বিশ্ববিদ্যালয়"],
- [/\bduet\b|dhaka university of engineering/,"duet dhaka university of engineering and technology gazipur ডুয়েট"],
- [/\bbuet\b|bangladesh university of engineering/,"buet bangladesh university of engineering and technology বুয়েট"],
- [/\bruet\b|rajshahi university of engineering/,"ruet rajshahi university of engineering and technology রুয়েট"],
- [/\bcuet\b|chittagong university of engineering|chattogram university of engineering/,"cuet chittagong chattogram university of engineering and technology চুয়েট"],
- [/\bkuet\b|khulna university of engineering/,"kuet khulna university of engineering and technology কুয়েট"],
- [/\bsust\b|shahjalal university of science/,"sust shahjalal university of science and technology sylhet শাবিপ্রবি"],
- [/\biut\b|islamic university of technology/,"iut islamic university of technology gazipur"],
- [/\bnsu\b|north south university/,"nsu north south university নর্থ সাউথ"],
- [/\bbrac\b/,"brac brac university ব্র্যাক"],
- [/university of dhaka|dhaka university/,"du dhaka university university of dhaka ঢাকা বিশ্ববিদ্যালয়"],
- [/\bbubt\b|bangladesh university of business and technology/,"bubt bangladesh university of business and technology cenex"],
- [/\biiuc\b|international islamic university chittagong|international islamic university chattogram/,"iiuc international islamic university chittagong chattogram concevium"],
- [/\bdiu\b|dhaka international university/,"diu dhaka international university diurc robotics club ঢাকা ইন্টারন্যাশনাল বিশ্ববিদ্যালয়"],
- [/\buap\b|university of asia pacific/,"uap university of asia pacific"],
- [/uttara university/,"uttara university isc innovation for society eee turag উত্তরা"],
- [/notre dame/,"notre dame university bangladesh ndub mindverse নটর ডেম"],
  [/daffodil polytechnic/,"daffodil polytechnic institute dpi codecarnival"],
  [/bangladesh academy of sciences|\bbas\b/,"bas bangladesh academy of sciences science olympiad"],
  [/biruni|shibir/,"biruni science fest physics olympiad project display battle of bots rubik cube shibir"],
- [/etechnovation/,"etechnovation ruet national tech fest line follower soccerbot"],
- [/\brusc\b|rajshahi university science club/,"rusc rajshahi university science club national science fiesta"],
+ [/etechnovation/,"etechnovation national tech fest line follower soccerbot"],
+ [/\brusc\b|rajshahi university science club/,"rusc science club national science fiesta"],
  [/\bbscf\b|bangladesh socio-cultural forum/,"bscf bangladesh socio-cultural forum astronomy camp"],
  [/\bngdc\b|new govt\.? degree college/,"ngdc new govt degree college quantum quest science fest rajshahi"],
- [/\brumun\b|\brumuna\b|rajshahi university model united nations/,"rumun rumuna rajshahi university model united nations mun"],
- [/university of rajshahi|rajshahi university(?! of engineering)/,"ru rajshahi university university of rajshahi রাজশাহী বিশ্ববিদ্যালয়"],
+ [/\brumun\b|\brumuna\b|rajshahi university model united nations/,"rumun rumuna model united nations mun"],
  [/culture olympiad/,"culture olympiad bangladesh scriptysphere cob"],
  [/\bacps\b|adamjee/,"acps adamjee cantonment public school art festival art and craft club আদমজী"],
  [/cevilization/,"civilization civil engineering সিভিলাইজেশন"],
  [/truss/,"truss trekker bridge ট্রাস"],
  [/robot/,"robotics robot রোবটিক্স রোবট"],
  [/\bcivil\b/,"civil engineering সিভিল"],
- [/\baust\b|ahsanullah/,"aust ahsanullah university of science and technology innovatrix অস্ট"],
- [/\buiu\b|united international university/,"uiu united international university sports club"],
- [/premier university/,"premier university chittagong sports carnival"],
- [/\badust\b|atish dipankar/,"adust atish dipankar university eee innovation"],
- [/university of chittagong|chittagong university(?! of engineering)/,"cu university of chittagong cumun চট্টগ্রাম বিশ্ববিদ্যালয়"],
- [/\biub\b|independent university/,"iub independent university bangladesh hult"],
- [/mymensingh engineering/,"mec mymensingh engineering college hult ময়মনসিংহ"],
  [/\beee\b|electrical (&|and) electronic/,"eee electrical electronic engineering ইইই"],
  [/\bcse\b|computer science/,"cse computer science engineering প্রোগ্রামিং"],
  [/debating|debate/,"debate debating club বিতর্ক"],
@@ -4333,6 +4348,16 @@ var QUERY_SEGMENT_PHRASES=[
 ];
 function queryTokens(q){
  var text=" "+normalizeSearch(q)+" ";
+ /* Referral codes first: Pathan_SU must stay one code token, not
+    become the SU institution chip. */
+ text=text.replace(/\bpathan su\b/g," refpathansu ")
+  .replace(/\bca 220\b/g," refca220 ")
+  .replace(/\bca 63\b/g," refca63 ")
+  .replace(/\b94207\b/g," ref94207 ");
+ /* Institution names/abbreviations become identity-only tags. */
+ INSTITUTION_SEARCH_RULES.forEach(function(rule){
+  text=text.replace(rule[2]," "+rule[0]+" ");
+ });
  QUERY_SEGMENT_PHRASES.forEach(function(pair){text=text.replace(pair[0]," "+pair[1]+" ")});
  return text.split(" ").filter(Boolean);
 }
@@ -4345,6 +4370,9 @@ function searchText(c){
   competitionSegments(c).join(" "),rules,ambassadorText].join(" ");
  var lower=base.toLowerCase(),extra=[];
  SEARCH_ALIASES.forEach(function(pair){if(pair[0].test(lower))extra.push(pair[1])});
+ var ownerCode=ownerCodeFor(c);
+ if(ownerCode)extra.push("ref"+normalizeSearch(ownerCode.code).replace(/ /g,""));
+ extra=extra.concat(institutionSearchTags(c));
  return normalizeSearch(base+" "+extra.join(" "));
 }
 function matchesSearch(c,q){
@@ -4363,11 +4391,9 @@ function matchesSearch(c,q){
  var tags=segmentTags(c);
  return tokens.every(function(token){
   if(token.indexOf("segtag")===0)return tags.indexOf(token.slice(6))!==-1;
-  /* "SU" = Sonargaon University: whole word only, so it never
-     matches unrelated words that merely start/contain "su"
-     (support, success, summer…). The alias above adds the exact
-     word "su" to any Sonargaon University competition. */
-  if(token==="su")return words.indexOf("su")!==-1;
+  /* Institution and referral-code tokens are exact tags added in
+     searchText only from identity fields / the owner's code. */
+  if(token.indexOf("inst")===0||token.indexOf("ref")===0)return words.indexOf(token)!==-1;
   if(token.length<3)return words.some(function(w){return w.indexOf(token)===0});
   return hay.indexOf(token)!==-1||compact.indexOf(token)!==-1;
  });
