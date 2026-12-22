@@ -2283,6 +2283,19 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 .poster-wrap>.featured-ribbon{right:8px;bottom:8px;padding:4px 9px;font-size:.58rem}
 @media(max-width:640px){.poster-watermark{left:6px;bottom:6px;padding:2px}.poster-watermark img{width:16px;height:16px}.detail-poster .poster-watermark img{width:24px;height:24px}}
 .poster-logo-frame{position:relative;display:block;overflow:hidden;border-radius:12px;line-height:0}.poster-logo-frame>img{display:block;width:100%}.live-preview-media .poster-logo-frame{width:100%;height:100%}.live-preview-media .poster-logo-frame>img{height:100%;object-fit:contain}
+/* Below-poster logo style (Admin choice, like the Facebook share
+   preview): poster uncropped, centred dark pill directly below it
+   with the exact CCBD logo + name. No white fade. */
+.ccbd-below-logo{display:flex;align-items:center;justify-content:center;gap:8px;width:fit-content;max-width:calc(100% - 16px);margin:8px auto 10px;padding:5px 15px 5px 6px;background:#0a0a0a;border:1.5px solid rgba(163,230,53,.75);border-radius:999px;color:#fff;font-weight:700;font-size:.82rem;line-height:1.2;white-space:nowrap}
+.ccbd-below-logo[hidden]{display:none}
+.ccbd-below-logo img{width:24px;height:24px;border-radius:6px;object-fit:contain;display:block;flex:none}
+.detail-poster .ccbd-below-logo{font-size:.95rem;margin:10px auto 14px;padding:6px 18px 6px 7px}
+.detail-poster .ccbd-below-logo img{width:30px;height:30px}
+.featured-media .ccbd-below-logo{justify-self:center}
+.ccbd-logo-modes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.ccbd-logo-modes button{flex:1 1 150px;padding:11px 12px;border-radius:12px;border:1.5px solid rgba(163,230,53,.45);background:#0b0b0b;color:#fff;font:inherit;font-weight:700;cursor:pointer}
+.ccbd-logo-modes button[aria-pressed="true"]{background:linear-gradient(90deg,#a3e635,#22c55e);color:#0d2a1c;border-color:transparent}
+.ccbd-stage-below{background:#050505;padding:2px 0 6px;line-height:1.2}
 
 
 /* Restored original animations (corrected snowfall version):
@@ -2366,6 +2379,63 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 .ccbd-pin-thumb{width:52px;height:52px;object-fit:cover;border-radius:8px;background:#161616;flex:0 0 auto}
 .ccbd-pin-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
 .ccbd-pin-search{margin:12px 0}
+
+/* Hybrid Details (2026-12-23 preview): structured detail page,
+   card list unchanged. Black/lime identity preserved. */
+dialog{max-width:min(1120px,96vw)}
+.detail-breadcrumb{display:flex;align-items:center;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.86rem;margin:4px 0 10px}
+.detail-breadcrumb b{color:var(--ink)}
+.detail-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.detail-stat{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:rgba(255,255,255,.03)}
+.detail-stat span{display:block;color:var(--muted);font-size:.78rem;text-transform:uppercase;letter-spacing:.04em}
+.detail-stat b{display:block;margin-top:4px;color:#c8f31d;font-size:1rem;line-height:1.35}
+.detail-layout{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:22px;align-items:start}
+.detail-main{min-width:0}
+.detail-main>section,.detail-main>h3{margin-top:22px}
+.detail-side{position:sticky;top:64px;display:grid;gap:14px}
+.side-card{border:1px solid var(--line);border-radius:16px;padding:16px;background:rgba(255,255,255,.03)}
+.side-card h3{margin:0 0 10px;font-size:1rem}
+.side-card ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.side-card li{display:grid;gap:2px}
+.side-card li span{color:var(--muted);font-size:.8rem}
+.side-card .btn{width:100%;justify-content:center;margin-top:8px}
+.reg-steps{margin:10px 0;padding-left:22px;display:grid;gap:6px}
+.prize-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+.prize-list li{display:flex;justify-content:space-between;gap:12px;border:1px solid var(--line);border-radius:12px;padding:10px 14px}
+.prize-list b{color:#c8f31d}
+.related-events{margin-top:26px}
+.related-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.related-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:rgba(255,255,255,.03);display:grid;gap:6px;align-content:start}
+.related-card h4{margin:0;font-size:.98rem;line-height:1.35}
+.related-card p{margin:0;color:var(--muted);font-size:.86rem}
+.related-card b{color:#c8f31d}
+@media(max-width:860px){
+ .detail-layout{grid-template-columns:1fr}
+ .detail-side{position:static}
+ .detail-stats{grid-template-columns:repeat(2,1fr)}
+ .related-grid{grid-template-columns:1fr}
+}
+
+/* FINAL 2026-12-23: compact header search in empty middle space,
+   transparent sticky header, dark blur on scroll. Big search bar removed. */
+body>header{position:sticky;top:0;z-index:40;background:transparent;border-bottom:1px solid transparent;transition:background .25s ease,border-color .25s ease}
+body>header.scrolled{background:rgba(5,5,5,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom-color:rgba(163,230,53,.22)}
+header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:nowrap}
+.header-search{flex:1 1 auto;min-width:0;max-width:430px;margin:0 auto}
+.header-search .topsearch-label{display:none}
+.header-search .topsearch-row{display:flex;gap:8px;min-width:0}
+.header-search .searchbox{flex:1 1 auto;min-width:0;height:40px}
+.header-search .search-submit{flex:none;height:40px;padding:0 16px;white-space:nowrap}
+.quicksearch{padding-top:14px}
+@media(max-width:860px){
+ header .nav{flex-wrap:wrap}
+ .header-search{order:3;flex:1 1 100%;max-width:340px;margin:2px auto 6px}
+ .header-search .searchbox{height:36px}
+ .header-search .search-submit{height:36px;padding:0 12px}
+}
+/* No photo/poster crop anywhere */
+.hero img,.hero-visual .hero-main{object-fit:contain!important;height:auto!important;max-height:420px;background:#050505}
+.poster-img,.detail-poster img,.ccbd-logo-results img,.ccbd-pin-thumb{object-fit:contain!important}
 </style>
 </head>
 <body>
@@ -2373,6 +2443,17 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 <a class="skip-link" href="#competitions">Skip to competitions</a>
 <header><div class="wrap nav">
 <a class="brand" id="brandLink" href="#top" aria-label="Campus Competition Bangladesh home"><img class="brand-icon" src="logo.png" width="305" height="308" alt="" decoding="async"><span class="wordmark"><span class="wm-main"><span>Campus</span> <span class="wm-comp">Competition</span></span><span class="wm-sub">BANGLADESH</span><span class="wm-uni">UNIVERSITY • COLLEGE • SCHOOL</span></span></a>
+<form class="header-search" id="searchForm" role="search">
+<label class="topsearch-label" for="q">Find a competition <span lang="bn">/ প্রতিযোগিতা খুঁজুন</span></label>
+<div class="topsearch-row">
+<div class="searchbox">
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+<input type="search" id="q" placeholder="Search / খুঁজুন: SU, Truss..." aria-label="Search competitions by name, university or topic / নাম, বিশ্ববিদ্যালয় বা বিষয় দিয়ে প্রতিযোগিতা খুঁজুন" aria-controls="grid" autocomplete="off" enterkeyhint="search">
+<button class="clear-search" id="clearSearch" type="button" aria-label="Clear search / সার্চ মুছুন" hidden>×</button>
+</div>
+<button class="btn btn-amber search-submit" type="submit">Search <span lang="bn">খুঁজুন</span></button>
+</div>
+</form>
 <nav class="navlinks" aria-label="Main">
 <a href="#competitions">Competitions</a><a href="#robotics">Robotics</a><a href="#results">Results</a><a href="#submit">Submit</a><a class="nav-contact" href="https://www.facebook.com/siyamcreation05" target="_blank" rel="noopener noreferrer" title="Collaboration / Sponsorship contact" aria-label="Collaboration / Sponsorship contact">Collaboration</a><a href="#app">App</a>
 </nav></div></header>
@@ -2382,21 +2463,7 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 </div>
 
 <main id="top">
-<div class="topsearch" id="topSearch">
-<div class="wrap">
-<form class="topsearch-form" id="searchForm" role="search">
-<label class="topsearch-label" for="q">Find a competition <span lang="bn">/ প্রতিযোগিতা খুঁজুন</span></label>
-<div class="topsearch-row">
-<div class="searchbox">
-<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-<input type="search" id="q" placeholder="Search / খুঁজুন: SU, DUET, KUET, Truss, Quiz, Debate, Hackathon, Robotics..." aria-label="Search competitions by name, university or topic / নাম, বিশ্ববিদ্যালয় বা বিষয় দিয়ে প্রতিযোগিতা খুঁজুন" aria-controls="grid" autocomplete="off" enterkeyhint="search">
-<button class="clear-search" id="clearSearch" type="button" aria-label="Clear search / সার্চ মুছুন" hidden>×</button>
-</div>
-<button class="btn btn-amber search-submit" type="submit">Search <span lang="bn">খুঁজুন</span></button>
-</div>
-</form>
-</div>
-</div>
+
 <div class="quicksearch"><div class="wrap quicksearch-inner" role="group" aria-label="Quick search">
 <span class="quick-label">Quick search:</span>
 <button class="quick-chip" type="button" data-quick-search="SU" aria-pressed="false">SU</button>
@@ -2634,11 +2701,11 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 <section id="faq" class="flush" aria-labelledby="faq-title"><div class="wrap">
 <div class="sec-head"><div><span class="sec-index">07 &mdash; FAQ</span><h2 id="faq-title">Questions <span lang="bn">/ সাধারণ প্রশ্ন</span></h2><p class="sub">Student ও organiser-দের সবচেয়ে বেশি করা প্রশ্নের উত্তর।</p></div></div>
 <div class="faq-list">
-<details class="faq-item"><summary><span>How do I register? <span lang="bn">/ registration কীভাবে করবো?</span></span></summary><div class="faq-body"><p lang="bn">পছন্দের competition-এর card থেকে <strong>Register now</strong> button-এ click করুন — সরাসরি organiser-এর নিজের registration form বা official page খুলবে। Registration ও payment সবসময় organiser-এর কাছেই হয়।</p><p>Entry fee and deadline are set by the organiser, so always confirm them on the official page before paying or travelling.</p></div></details>
-<details class="faq-item"><summary><span>আমার event কীভাবে website-এ আসবে?</span></summary><div class="faq-body"><p lang="bn">উপরের <strong>Submit a competition</strong> form-এ poster, date, fee, prize, rules আর official registration link দিয়ে পাঠান। Post-টি প্রথমে <strong>pending</strong> থাকবে; Admin যাচাই করে Approve করলেই poster-সহ প্রকাশ হবে। ভুল বা ভুয়া তথ্য প্রকাশ করা হয় না।</p></div></details>
-<details class="faq-item"><summary><span>Campus Ambassador কোথায় পাবো?</span></summary><div class="faq-body"><p lang="bn">যেসব event-এর organiser Campus Ambassador নিচ্ছে, সেগুলোর card-এ badge থাকবে আর details-এ apply linkসহ আলাদা অংশ থাকবে। উপরের <strong>Campus Ambassador</strong> button বা search-এ “ambassador” লিখলেই শুধু ওই event-গুলো দেখাবে।</p></div></details>
-<details class="faq-item"><summary><span>তথ্য ভুল থাকলে কী হবে? / What if a detail is wrong?</span></summary><div class="faq-body"><p lang="bn">Competition-এর তথ্য organiser-দের official page থেকে নেওয়া হয়, তবু date, fee বা deadline বদলে যেতে পারে। যেখানে তথ্য যাচাই করা যায়নি, সেখানে অনুমান না করে “Check official page” লেখা থাকে।</p><p>Spotted a mistake? Send the correct details through the submit form and it will be checked and updated.</p></div></details>
-<details class="faq-item"><summary><span>Featured বা Sponsor হতে চাইলে?</span></summary><div class="faq-body"><p lang="bn">Basic listing সবার জন্য উন্মুক্ত। Featured, Sponsor banner বা Ambassador promotion-এর জন্য যোগাযোগ করুন — package event-এর আকার ও প্রচারের পরিধি অনুযায়ী ঠিক করা হয়।</p></div></details>
+<details class="faq-item" name="faq"><summary><span>How do I register? <span lang="bn">/ registration কীভাবে করবো?</span></span></summary><div class="faq-body"><p lang="bn">পছন্দের competition-এর card থেকে <strong>Register now</strong> button-এ click করুন — সরাসরি organiser-এর নিজের registration form বা official page খুলবে। Registration ও payment সবসময় organiser-এর কাছেই হয়।</p><p>Entry fee and deadline are set by the organiser, so always confirm them on the official page before paying or travelling.</p></div></details>
+<details class="faq-item" name="faq"><summary><span>আমার event কীভাবে website-এ আসবে?</span></summary><div class="faq-body"><p lang="bn">উপরের <strong>Submit a competition</strong> form-এ poster, date, fee, prize, rules আর official registration link দিয়ে পাঠান। Post-টি প্রথমে <strong>pending</strong> থাকবে; Admin যাচাই করে Approve করলেই poster-সহ প্রকাশ হবে। ভুল বা ভুয়া তথ্য প্রকাশ করা হয় না।</p></div></details>
+<details class="faq-item" name="faq"><summary><span>Campus Ambassador কোথায় পাবো?</span></summary><div class="faq-body"><p lang="bn">যেসব event-এর organiser Campus Ambassador নিচ্ছে, সেগুলোর card-এ badge থাকবে আর details-এ apply linkসহ আলাদা অংশ থাকবে। উপরের <strong>Campus Ambassador</strong> button বা search-এ “ambassador” লিখলেই শুধু ওই event-গুলো দেখাবে।</p></div></details>
+<details class="faq-item" name="faq"><summary><span>তথ্য ভুল থাকলে কী হবে? / What if a detail is wrong?</span></summary><div class="faq-body"><p lang="bn">Competition-এর তথ্য organiser-দের official page থেকে নেওয়া হয়, তবু date, fee বা deadline বদলে যেতে পারে। যেখানে তথ্য যাচাই করা যায়নি, সেখানে অনুমান না করে “Check official page” লেখা থাকে।</p><p>Spotted a mistake? Send the correct details through the submit form and it will be checked and updated.</p></div></details>
+<details class="faq-item" name="faq"><summary><span>Featured বা Sponsor হতে চাইলে?</span></summary><div class="faq-body"><p lang="bn">Basic listing সবার জন্য উন্মুক্ত। Featured, Sponsor banner বা Ambassador promotion-এর জন্য যোগাযোগ করুন — package event-এর আকার ও প্রচারের পরিধি অনুযায়ী ঠিক করা হয়।</p></div></details>
 </div></div></section>
 
 <section id="app" class="flush" aria-labelledby="app-title"><div class="wrap">
@@ -2847,6 +2914,8 @@ function safeImageUrl(value){
    replaced posters and deleted duplicate events. Export from Admin
    to bake them into the index for every visitor. */
 var ccbdOverridesCache=null,ccbdDeletedCache=null;
+var ccbdRemotePosterOverrides=null; /* null = not loaded; {} = loaded, none saved */
+var ccbdPosterGen=0; /* bumped on owner poster save: stale polls must not revert it */
 function ccbdPosterOverrides(){
  if(ccbdOverridesCache)return ccbdOverridesCache;
  try{ccbdOverridesCache=JSON.parse(localStorage.getItem("ccbdPosterOverridesV1")||"{}")}catch(e){ccbdOverridesCache={}}
@@ -2863,8 +2932,12 @@ function isCcbdDeleted(c){
 }
 function posterSrc(c){
  if(!c)return "";
+ /* Owner's unsynced local choice wins in this browser; otherwise the
+    synced poster_overrides choice wins for every visitor. */
  var over=ccbdPosterOverrides()[String(c.id)];
  if(over)return safeImageUrl(over);
+ var remote=ccbdRemotePosterOverrides&&ccbdRemotePosterOverrides[String(c.id)];
+ if(remote)return safeImageUrl(remote);
  return safeImageUrl(c.posterUrl||c.poster_url||c.poster||"");
 }
 /* ---- Campus Ambassador opportunities ----
@@ -3595,7 +3668,7 @@ function shortLinkLabel(label){
 function hasSeparateFacebookButton(c){
  var fb=safeUrl(c&&c.facebookPage);
  if(!fb)return false;
- var norm=function(u){return String(u||"").replace(/\/+$/,"")};
+ var norm=function(u){return String(u||"").toLowerCase().replace(/^https?:\/\//,"").replace(/^www\./,"").replace(/[?#].*$/,"").replace(/\/+$/,"")};
  var link=safeUrl(c.link);
  if(link&&(shortLinkLabel(c.linkLabel)==="Facebook page"||norm(link)===norm(fb)))return false;
  var off=safeUrl(c.officialUrl);
@@ -3729,6 +3802,15 @@ function deadlineClosed(c){
  return date.getTime()<today;
 }
 function deadlineTextClass(c){return deadlineClosed(c)?"grad-date grad-date-closed":"grad-date"}
+/* Registration-open auto-closes once the exact deadline passes,
+   even if stored status still says open. */
+function effectiveStatus(c){
+ if(c&&(c.status==="open"||c.status==="soon")&&deadlineClosed(c))return "closed";
+ return c?c.status:"";
+}
+function effectiveStatusLabel(c){
+ return effectiveStatus(c)==="closed"&&c.status!=="closed"&&c.status!=="done"?"Deadline closed":(c?c.statusLabel:"");
+}
 function renderFeatured(){
  var section=document.getElementById("featuredSection"),body=document.getElementById("featuredBody");
  var c=featuredCompetition();
@@ -3742,7 +3824,7 @@ function renderFeatured(){
  +'<h2>'+esc(c.name)+'</h2><p>'+esc(organiser)+'</p>'
  +(c.prize?'<div class="prize">'+esc(c.prize)+'</div>':"")
  +'<ul class="meta"><li><span>Date</span> <b class="grad-date">'+esc(c.dateLabel)+'</b></li><li><span>Venue</span> '+esc(c.venue)+'</li><li><span>Fee</span> <b>'+esc(c.fee||"Check official page")+'</b></li><li><span>Deadline</span> <b class="'+deadlineTextClass(c)+'">'+esc(c.deadline)+'</b></li></ul>'
- +'<div class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</div>'
+ +'<div class="status '+esc(effectiveStatus(c))+'">'+esc(effectiveStatusLabel(c))+'</div>'
  +refCodeHTML(c)
  +'<div class="featured-actions"><button class="btn btn-navy" type="button" data-detail="'+esc(c.id)+'">Details</button>'
   +(linkUrl?'<a class="btn btn-amber" href="'+esc(withReferralParams(linkUrl,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="register" data-source-code="'+esc(promoCodeFor(c))+'" title="'+esc(c.linkLabel||"Register now")+'">'+esc(shortLinkLabel(c.linkLabel))+'</a>':'<button class="btn btn-amber" type="button" data-detail="'+esc(c.id)+'" data-check-official="1" title="'+esc(c.linkLabel||"Check official page")+'">'+esc(shortLinkLabel(c.linkLabel||"Check official page"))+'</button>')
@@ -3764,12 +3846,21 @@ function generatedPosterHTML(c){
   +'<div class="poster-bottom"><p class="'+titleClass+'">'+esc(c.name)+'</p>'
   +'<span class="poster-date">'+esc(c.dateLabel||"Date: check official page")+'</span>'
   +(c.venue?'<span class="poster-venue">'+esc(c.venue)+'</span>':"")+'<span class="poster-note">Official poster: check official page</span>'
-  +'</div>'+posterWatermarkHTML(c.id)+ribbon+'</div>';
+  +'</div>'+posterWatermarkHTML(c.id)+ribbon+'</div>'+ccbdBelowLogoHTML(c.id);
 }
 function posterWatermarkHTML(id){
  var icon=document.querySelector(".brand-icon");
  var src=icon?icon.getAttribute("src"):"";
- return src?'<span class="poster-watermark" aria-hidden="true"'+(id?' data-ccbd-event="'+esc(id)+'"':"")+'><img src="'+esc(src)+'" alt=""></span>':"";
+ var hide=(id&&ccbdLogoMode(id)!=="on")?' style="display:none"':"";
+ return src?'<span class="poster-watermark" aria-hidden="true"'+hide+(id?' data-ccbd-event="'+esc(id)+'"':"")+'><img src="'+esc(src)+'" alt=""></span>':"";
+}
+function ccbdBelowLogoHTML(id){
+ if(!id)return "";
+ var icon=document.querySelector(".brand-icon");
+ var src=icon?icon.getAttribute("src"):"logo.png";
+ return '<span class="ccbd-below-logo" data-ccbd-below="'+esc(id)+'"'
+  +(ccbdLogoMode(id)==="below"?"":" hidden")
+  +' aria-hidden="true"><img src="'+esc(src)+'" alt=""><span>Campus Competition BD</span></span>';
 }
 /* Manual CCBD logo positions set by owner in Admin > Logo position.
    Stored per event id as {x:0..1,y:0..1}. Admin drag saves to
@@ -3801,8 +3892,18 @@ function ccbdPersistLogoPending(){
 }
 function ccbdCleanLogoPos(v){
  if(v===null)return null;
- if(v&&isFinite(v.x)&&isFinite(v.y))return {x:Math.min(1,Math.max(0,Number(v.x))),y:Math.min(1,Math.max(0,Number(v.y)))};
- return undefined;
+ if(!v||typeof v!=="object")return undefined;
+ var mode=(v.mode==="below"||v.mode==="none")?v.mode:"on";
+ var hasXY=isFinite(v.x)&&isFinite(v.y);
+ if(!hasXY&&mode==="on")return undefined; /* old {x,y} entries keep working */
+ var out={x:hasXY?Math.min(1,Math.max(0,Number(v.x))):1,
+          y:hasXY?Math.min(1,Math.max(0,Number(v.y))):1};
+ if(mode!=="on")out.mode=mode;
+ return out;
+}
+function ccbdLogoMode(id){
+ var pos=id?ccbdLogoPositions()[String(id)]:null;
+ return (pos&&(pos.mode==="below"||pos.mode==="none"))?pos.mode:"on";
 }
 function ccbdLogoPositions(){
  if(ccbdLogoPosCache)return ccbdLogoPosCache;
@@ -3820,8 +3921,15 @@ function ccbdLogoPositions(){
 }
 function ccbdApplyLogoPositionsToPage(){
  var all=ccbdLogoPositions();
+ document.querySelectorAll(".ccbd-below-logo[data-ccbd-below]").forEach(function(pill){
+  pill.hidden=ccbdLogoMode(pill.getAttribute("data-ccbd-below"))!=="below";
+ });
  document.querySelectorAll(".poster-watermark[data-ccbd-event]").forEach(function(mark){
   var id=mark.getAttribute("data-ccbd-event"),pos=all[id];
+  if(ccbdLogoMode(id)!=="on"){mark.style.display="none";return}
+  if(mark.style.display==="none"){mark.style.display="";
+   if(!pos){mark.removeAttribute("data-ccbd-scan");mark.classList.remove("ccbd-placed");
+    if(typeof ccbdPlaceWatermark==="function")ccbdPlaceWatermark(mark);return}}
   if(pos){
    mark.setAttribute("data-ccbd-manual",pos.x+","+pos.y);
    mark.setAttribute("data-ccbd-scan","1");
@@ -3898,7 +4006,7 @@ async function ccbdSyncLogoPositionsToSupabase(){
   ccbdPersistLogoPending();
   try{localStorage.setItem("ccbdLogoPositionsV1",JSON.stringify(ccbdLogoPositions()))}catch(e){}
   ccbdLogoPosCache=null;ccbdApplyLogoPositionsToPage();
-  if(msg)msg.textContent="Save হয়েছে — main website-এ সবার জন্য এখনই এই জায়গায় logo থাকবে, নড়বে না।";
+  if(msg)msg.textContent="Save হয়েছে — main website-এ সবার জন্য এখনই এই logo style/জায়গাই থাকবে, নড়বে না।";
   return true;
  }catch(err){
   if(msg)msg.textContent="এই browser-এ save হয়েছে, কিন্তু সবার জন্য live হয়নি ("+err.message+")। আবার drag করলে বা Admin-এ ফিরলে retry হবে — ততক্ষণ নতুন জায়গাটাই থাকবে।";
@@ -3912,6 +4020,18 @@ function ccbdQueueLogoSync(){
  if(ccbdLogoSyncTimer)clearTimeout(ccbdLogoSyncTimer);
  ccbdLogoSyncTimer=setTimeout(function(){ccbdSyncLogoPositionsToSupabase()},250);
 }
+function ccbdSaveLogoMode(id,mode){
+ var cur=ccbdLogoPositions()[String(id)]||{x:1,y:1};
+ var value={x:cur.x,y:cur.y};
+ if(mode==="below"||mode==="none")value.mode=mode;
+ ccbdLogoPending[String(id)]=value;
+ ccbdPersistLogoPending();
+ ccbdLogoRemoteGen++;
+ ccbdLogoPosCache=null;
+ ccbdApplyLogoPositionsToPage();
+ ccbdQueueLogoSync();
+ return value;
+}
 function ccbdSaveLogoPosition(id,x,y){
  if(x!==null&&(!isFinite(x)||!isFinite(y)))return ccbdLogoPending; /* broken poster geometry must not save NaN as a reset */
  var value=x===null?null:{x:Math.round(Math.min(1,Math.max(0,x))*1000)/1000,y:Math.round(Math.min(1,Math.max(0,y))*1000)/1000};
@@ -3922,6 +4042,59 @@ function ccbdSaveLogoPosition(id,x,y){
  ccbdApplyLogoPositionsToPage();
  ccbdQueueLogoSync();
  return ccbdLogoPending;
+}
+
+/* ---- Manual poster choice sync: owner uploads a poster in Admin,
+   it goes to the public Supabase Storage bucket ccbd-posters and its
+   URL is stored in site_settings.poster_overrides, so every visitor
+   sees the chosen poster. Needs the one-time SQL (bucket + column);
+   until then the choice saves in this browser only and the Admin
+   message says so plainly. Owner auth only, never service_role. ---- */
+async function ccbdLoadRemotePosterOverrides(){
+ if(typeof supabaseConfigured!=="function"||!supabaseConfigured())return false;
+ var gen=ccbdPosterGen;
+ try{
+  var rows=await supabaseFetch("/rest/v1/site_settings?select=poster_overrides&id=eq.1&limit=1");
+  if(gen!==ccbdPosterGen)return false; /* owner save in flight: stale copy must not revert */
+  var remote=(rows&&rows.length&&rows[0].poster_overrides&&typeof rows[0].poster_overrides==="object")?rows[0].poster_overrides:{};
+  var changed=JSON.stringify(remote)!==JSON.stringify(ccbdRemotePosterOverrides||{});
+  ccbdRemotePosterOverrides=remote;
+  if(changed&&typeof render==="function"&&document.getElementById("grid"))render();
+  return true;
+ }catch(e){return false} /* SQL not run yet: local/default posters still work */
+}
+async function ccbdSyncPosterOverride(id,url){
+ /* url = public poster URL to publish, or null to remove the choice. */
+ if(typeof supabaseConfigured!=="function"||!supabaseConfigured()||!adminSession||!adminSession.accessToken)
+  throw new Error("Admin login লাগবে");
+ ccbdPosterGen++;
+ try{
+  if(ccbdRemotePosterOverrides===null)await ccbdLoadRemotePosterOverrides();
+  var payload={},k;
+  for(k in (ccbdRemotePosterOverrides||{}))payload[k]=ccbdRemotePosterOverrides[k];
+  if(url)payload[String(id)]=url;else delete payload[String(id)];
+  var updated=await supabaseFetch("/rest/v1/site_settings?id=eq.1",{
+   method:"PATCH",token:adminSession.accessToken,
+   body:{poster_overrides:payload},headers:{"Prefer":"return=representation"}});
+  if(!updated||!updated.length){
+   await supabaseFetch("/rest/v1/site_settings",{
+    method:"POST",token:adminSession.accessToken,
+    body:{id:1,maintenance_mode:!!maintenanceOn,poster_overrides:payload},
+    headers:{"Prefer":"return=minimal"}});
+   updated=[{poster_overrides:payload}];
+  }
+  var stored=(updated[0]&&updated[0].poster_overrides&&typeof updated[0].poster_overrides==="object")?updated[0].poster_overrides:payload;
+  if(url&&stored[String(id)]!==url)throw new Error("database-এ save confirm হয়নি");
+  ccbdRemotePosterOverrides=stored;ccbdPosterGen++;
+  return stored;
+ }catch(err){ccbdPosterGen++;throw err}
+}
+async function ccbdUploadPosterToStorage(id,blob){
+ var path=String(id).replace(/[^a-zA-Z0-9._-]/g,"-")+"-"+Date.now()+".jpg";
+ await supabaseFetch("/storage/v1/object/ccbd-posters/"+path,{
+  method:"POST",token:adminSession.accessToken,rawBody:true,body:blob,
+  headers:{"Content-Type":"image/jpeg","x-upsert":"true"}});
+ return supabaseBase()+"/storage/v1/object/public/ccbd-posters/"+path;
 }
 
 /* ---- CCBD logo placement: emptiest corner of the poster itself ----
@@ -4020,6 +4193,8 @@ function ccbdPositionWatermark(mark){
  mark.classList.add("ccbd-placed");
 }
 function ccbdPlaceWatermark(mark){
+ var modeId=mark.getAttribute("data-ccbd-event");
+ if(modeId&&ccbdLogoMode(modeId)!=="on"){mark.style.display="none";return}
  if(mark.getAttribute("data-ccbd-scan"))return;
  mark.setAttribute("data-ccbd-scan","1");
  var evId=mark.getAttribute("data-ccbd-event");
@@ -4077,7 +4252,7 @@ function posterHTML(c,eager){
  var posterUrl=posterSrc(c);
  var ribbon=isPinnedCompetition(c)?'<span class="featured-ribbon">Pinned</span>':(isFeaturedActive(c)?'<span class="featured-ribbon">Featured</span>':"");
  if(posterUrl){
-  return '<span class="poster-wrap"><img class="poster-img" src="'+esc(posterUrl)+'" alt="'+esc(c.posterAlt||("Poster for "+c.name))+'" loading="'+(eager?"eager":"lazy")+'" decoding="async" data-poster-id="'+esc(c.id)+'" onerror="posterImageFallback(this)">'+posterWatermarkHTML(c.id)+ribbon+'</span>';
+  return '<span class="poster-wrap"><img class="poster-img" src="'+esc(posterUrl)+'" alt="'+esc(c.posterAlt||("Poster for "+c.name))+'" loading="'+(eager?"eager":"lazy")+'" decoding="async" data-poster-id="'+esc(c.id)+'" onerror="posterImageFallback(this)">'+posterWatermarkHTML(c.id)+ribbon+'</span>'+ccbdBelowLogoHTML(c.id);
  }
  return generatedPosterHTML(c);
 }
@@ -4086,6 +4261,8 @@ function posterImageFallback(img){
  COMPETITIONS.forEach(function(x){if(String(x.id)===String(id))c=x});
  var wrap=img.closest(".poster-wrap");
  if(!c||!wrap)return;
+ var oldPill=wrap.nextElementSibling;
+ if(oldPill&&oldPill.classList&&oldPill.classList.contains("ccbd-below-logo"))oldPill.remove();
  var fallback=generatedPosterHTML(c);
  var link=wrap.parentElement;
  if(link&&link.tagName==="A"&&link.closest(".detail-poster"))link.outerHTML=fallback;
@@ -4452,7 +4629,7 @@ function segmentCardsHTML(c){
   return '<article class="segment-card'+(matched.indexOf(name)!==-1?" matched":"")+'"><h4>'+esc(name)+'</h4>'
    +(meta?'<ul class="segment-meta">'+meta+'</ul>':"")+btn+'</article>';
  }).join("");
- return '<section class="segment-cards" aria-label="Segments"><h3>Segments <span lang="bn">/ প্রতিটা segment আলাদা করে</span></h3>'
+ return '<section class="segment-cards" aria-label="Segments"><h3>What\'s inside <span lang="bn">/ segment গুলা</span></h3>'
   +'<p class="note" lang="bn">একই event-এর সব segment একটাই official poster-এ আছে। যেই segment-এ খেলতে চাও, সেটার Register button-এ যাও — আলাদা link না থাকলে event-এর official link-ই খুলবে।</p>'
   +'<div class="segment-grid">'+cards+'</div></section>';
 }
@@ -4468,8 +4645,8 @@ function eligibilityLabel(c){
 function levelMatches(c,want){
  if(!want)return true;
  var lv=String((c&&c.level)||"").trim();
- if(want==="School/College/University")return lv==="School/College/University"||lv==="National"||lv==="International"||!lv;
- var parts=(lv==="National"||lv==="International"||!lv)?["School","College","University"]:lv.split("/");
+ if(want==="School/College/University")return lv==="School/College/University"||lv==="All"||lv==="National"||lv==="International"||!lv;
+ var parts=(lv==="All"||lv==="National"||lv==="International"||!lv)?["School","College","University"]:lv.split("/");
  return parts.indexOf(want)!==-1;
 }
 function filtered(){
@@ -4480,7 +4657,7 @@ function filtered(){
   if(state.level==="__bd"){if(competitionScope(c)!=="bangladesh")return false}
   else if(state.level==="International"){if(competitionScope(c)!=="international")return false}
   else if(state.level&&!levelMatches(c,state.level))return false;
-  if(state.status&&c.status!==state.status)return false;
+  if(state.status&&effectiveStatus(c)!==state.status)return false;
   if(state.ambassador&&!isAmbassadorOpen(c))return false;
   if(!matchesSearch(c,state.q))return false;
   return true});
@@ -4526,7 +4703,7 @@ function card(c,index){
  +'<div class="card-body"><div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"") +(isPinnedCompetition(c)?'<span class="badge feat">Pinned</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
  +'<h3>'+esc(c.name)+'</h3><div class="org">'+esc(organiser)+'</div>'+matchedSegmentHeadlineHTML(c)+segmentChipsHTML(c)+prize
  +'<ul class="meta"><li><span>Date</span> <b class="grad-date">'+esc(c.dateLabel)+'</b></li><li><span>Venue</span> '+esc(c.venue)+'</li><li><span>Fee</span> <b>'+esc(c.fee||"Check official page")+'</b></li><li><span>Deadline</span> <b class="'+deadlineTextClass(c)+'">'+esc(c.deadline)+'</b></li></ul>'
- +'<div class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</div>'
+ +'<div class="status '+esc(effectiveStatus(c))+'">'+esc(effectiveStatusLabel(c))+'</div>'
  +refCodeHTML(c)
  +'<div class="card-actions"><button class="btn btn-line" type="button" data-detail="'+esc(c.id)+'">Details</button>'+link+shareButtonHTML(c,!hasSeparateFacebookButton(c))+facebookButtonHTML(c)+'</div></div></article>';
 }
@@ -4558,7 +4735,7 @@ var STAT_FILTER_LABELS={all:"competitions listed",bangladesh:"in Bangladesh",int
 function updateStats(){
  var live=COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)});var nat=live.filter(function(c){return competitionScope(c)==="bangladesh"}).length;
  var intl=live.filter(function(c){return competitionScope(c)==="international"}).length;
- var open=live.filter(function(c){return c.status==="open"}).length;
+ var open=live.filter(function(c){return effectiveStatus(c)==="open"}).length;
  var active=activeStatFilter();
  function tile(kind,count,label,aria){
   return '<button class="stat" type="button" data-stat-filter="'+kind+'" aria-pressed="'+(active===kind)+'" aria-label="'+aria+'"><b>'+count+'</b><span>'+label+'</span></button>';
@@ -4719,6 +4896,58 @@ function ambassadorDetailHTML(c){
    :'<p class="note" lang="bn">Apply link organiser এখনো দেয়নি — official page-এ খোঁজ নিন।</p>')
  +'</section>';
 }
+
+function detailStatsHTML(c){
+ var segs=competitionSegments(c);
+ var items=[["Prize",c.prize],["Segments",segs.length?segs.length+" segment"+(segs.length>1?"s":""):""],["Entry fee",c.fee],["Deadline",c.deadline]];
+ var cells=items.filter(function(x){return x[1]}).map(function(x){
+  return '<div class="detail-stat"><span>'+esc(x[0])+'</span><b>'+esc(x[1])+'</b></div>'}).join("");
+ return cells?'<div class="detail-stats">'+cells+'</div>':"";
+}
+function prizesHTML(c){
+ var prizes=(c.segmentPrizes&&typeof c.segmentPrizes==="object")?c.segmentPrizes:{};
+ var rows=Object.keys(prizes).map(function(k){
+  return '<li><span>'+esc(k)+'</span><b>'+esc(prizes[k])+'</b></li>'}).join("");
+ if(!c.prize&&!rows)return "";
+ return '<section aria-label="Prizes"><h3>Prizes <span lang="bn">/ পুরস্কার</span></h3>'
+  +(c.prize?'<p><b class="grad-date">'+esc(c.prize)+'</b></p>':"")
+  +(rows?'<ul class="prize-list">'+rows+'</ul>':"")+'</section>';
+}
+function relatedEventsHTML(c){
+ var myTags=segmentTags(c);
+ var scored=COMPETITIONS.filter(function(x){
+  return String(x.id)!==String(c.id)&&!isCcbdDeleted(x);
+ }).map(function(x){
+  var score=0;
+  if(x.category&&x.category===c.category)score+=2;
+  segmentTags(x).forEach(function(t){if(myTags.indexOf(t)!==-1)score+=1});
+  return {x:x,score:score};
+ }).filter(function(r){return r.score>0})
+  .sort(function(a,b){return b.score-a.score}).slice(0,3);
+ if(!scored.length)return "";
+ var cards=scored.map(function(r){var x=r.x;
+  return '<article class="related-card"><span class="badge cat">'+esc(x.category||"Competition")+'</span>'
+  +'<h4>'+esc(x.name)+'</h4>'
+  +'<p>'+esc(x.dateLabel||"Check official page")+'</p>'
+  +(x.prize?'<b>'+esc(x.prize)+'</b>':"")
+  +'<button class="btn btn-line" type="button" data-detail="'+esc(x.id)+'">Details</button></article>';
+ }).join("");
+ return '<section class="related-events" aria-label="Related events"><h3>Related events <span lang="bn">/ আরও competition</span></h3><div class="related-grid">'+cards+'</div></section>';
+}
+function detailSidebarHTML(c){
+ function li(label,value){return '<li><span>'+esc(label)+'</span><b>'+esc(value||"Check official page")+'</b></li>'}
+ return '<aside class="detail-side">'
+ +'<section class="side-card" aria-label="Event details"><h3>Event details</h3><ul>'
+ +li("Event date",c.dateLabel)+li("Registration deadline",c.deadline)+li("Venue",c.venue)
+ +li("Category",c.category)+li("Level",eligibilityLabel(c))+(c.teamSize?li("Team size",c.teamSize):"")
+ +'</ul></section>'
+ +'<section class="side-card" aria-label="Who can join"><h3>Who can join</h3><p>'+esc(c.eligibility||eligibilityLabel(c))+'</p></section>'
+ +'<section class="side-card" aria-label="Organised by"><h3>Organised by</h3><p><strong>'+esc(c.organiser||"Check official page")+'</strong>'
+ +(c.universityClub?'<br>'+esc(c.universityClub):"")+'</p>'+facebookButtonHTML(c)+'</section>'
+ +'<section class="side-card" aria-label="Share this event"><h3>Share this event</h3>'
+ +shareButtonHTML(c,false,"Share on Facebook")+copyLinkButtonHTML(c)+'</section>'
+ +'</aside>';
+}
 function eventIdFromHash(){
  var m=String(location.hash||"").match(/^#event=(.+)$/);
  if(!m)return "";
@@ -4741,18 +4970,29 @@ function openDetail(id,focusOfficial,fromDeepLink){
  var rules=Array.isArray(c.rules)?c.rules:String(c.rules||"").split(/\n+/).filter(Boolean);
  var officialNote=(!linkUrl&&!officialUrl&&!safeUrl(c.facebookPage))?'<div class="pending-notice official-note" id="officialNote" tabindex="-1" role="note"><strong>Check official page / <span lang="bn">official page-এ দেখুন</span></strong><p lang="bn">এই event-এর registration / official page-এর link এখনো যোগ হয়নি, তাই এখানে সরাসরি Register button নেই। Poster-এ দেওয়া তথ্য অনুযায়ী organiser-এর club / Facebook page-এ খোঁজ নিন — link পাওয়া গেলে এখানেই বসানো হবে।</p><p>The organiser\'s registration / official page link has not been added yet. Please check the organiser\'s club or Facebook page from the poster details.</p></div>':"";
  detailBody.innerHTML='<div class="detail-top"><div class="detail-top-actions"><button class="btn btn-line" type="button" id="backBtn">← Back to competitions</button><button class="btn btn-navy" type="button" id="homeBtn">⌂ Home</button></div><span class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</span></div>'
- +'<div class="detail-poster">'+poster+'</div>'+posterCredit
+ +'<nav class="detail-breadcrumb" aria-label="Breadcrumb"><span>Competitions</span><span>›</span><span>'+esc(c.category||"Competition")+'</span><span>›</span><b>'+esc(c.name)+'</b></nav>'
  +'<div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(isPinnedCompetition(c)?'<span class="badge feat">Pinned</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
  +'<h2 id="dTitle">'+esc(c.name)+'</h2><p>Organised by <strong>'+esc(c.organiser)+'</strong>'+(c.universityClub?', '+esc(c.universityClub):"")+'</p>'
+ +'<div class="detail-poster">'+poster+'</div>'+posterCredit
+ +detailStatsHTML(c)
+ +'<div class="detail-layout"><div class="detail-main">'
+ +'<section aria-label="About this event"><h3>About this event</h3><p>'+esc(c.about||"Check the official page for full details.")+'</p></section>'
  +segmentCardsHTML(c)
+ +prizesHTML(c)
+ +'<section aria-label="Registration"><h3>Registration <span lang="bn">/ রেজিস্ট্রেশন</span></h3>'
+ +'<div class="facts">'+fact("Entry fee",c.fee)+fact("Registration deadline",c.deadline,deadlineTextClass(c))+fact("Event date",c.dateLabel,"grad-date")+'</div>'
  +refCodeHTML(c,"detail")
- +sponsorHTML("detail","sponsor-in-detail")
- +'<div class="facts">'+fact("Event date",c.dateLabel,"grad-date")+fact("Registration deadline",c.deadline,deadlineTextClass(c))+fact("Venue",c.venue)+fact("Entry fee",c.fee)+fact("Prize",c.prize)+fact("Team size",c.teamSize)+fact("Who can join",c.eligibility)+'</div>'
+ +'<ol class="reg-steps"><li>Official page / Register button থেকে organiser-এর form খুলো।</li><li>Form-এ নিজের তথ্য ঠিকভাবে দাও'+(ownerCodeFor(c)?', ref code চাইলে উপরের code-টা বসাও':'')+'।</li><li>Fee থাকলে organiser-এর নির্দেশ অনুযায়ী payment করে confirmation রাখো।</li></ol>'
  +officialNote
  +ambassadorDetailHTML(c)
  +organiserTrackingHTML(c)
- +'<h3>About this competition</h3><p>'+esc(c.about||"Check the official page for full details.")+'</p>'
- +(rules.length?'<h3>Rules &amp; key points</h3><ul>'+rules.map(function(r){return "<li>"+esc(r)+"</li>"}).join("")+'</ul>':"")
+ +'</section>'
+ +sponsorHTML("detail","sponsor-in-detail")
+ +(rules.length?'<section aria-label="Rules"><h3>Rules &amp; key points</h3><ul>'+rules.map(function(r){return "<li>"+esc(r)+"</li>"}).join("")+'</ul></section>':"")
+ +'</div>'
+ +detailSidebarHTML(c)
+ +'</div>'
+ +relatedEventsHTML(c)
  +'<div class="detail-actions"><button class="btn btn-line" type="button" id="backBtn2">← Back</button>'+link+officialLink+shareButtonHTML(c,false,"Share on Facebook")+copyLinkButtonHTML(c)+facebookButtonHTML(c)+'</div>';
  if(!dialog.open)dialog.showModal();
  detailBody.scrollTop=0;
@@ -5093,11 +5333,12 @@ async function loadBackend(){
  try{await loadMaintenanceSetting()}catch(e){problems.push("maintenance setting")}
  ccbdLoadRemoteLogoPositions();
  ccbdLoadRemotePinnedIds();
+ ccbdLoadRemotePosterOverrides();
  if(!window.__ccbdLogoPoll){window.__ccbdLogoPoll=setInterval(function(){
-   if(!document.hidden){ccbdLoadRemoteLogoPositions();ccbdLoadRemotePinnedIds()}
+   if(!document.hidden){ccbdLoadRemoteLogoPositions();ccbdLoadRemotePinnedIds();ccbdLoadRemotePosterOverrides()}
   },15000);
   document.addEventListener("visibilitychange",function(){
-   if(!document.hidden){ccbdLoadRemoteLogoPositions();ccbdLoadRemotePinnedIds()}});
+   if(!document.hidden){ccbdLoadRemoteLogoPositions();ccbdLoadRemotePinnedIds();ccbdLoadRemotePosterOverrides()}});
  }
  try{await loadApprovedCompetitions()}catch(e){problems.push("approved competitions")}
  await loadSponsors();
@@ -7011,8 +7252,13 @@ function adminLogoHTML(){
  +'<div class="ccbd-logo-results" id="ccbdLogoResults" role="listbox" aria-label="Event search results"></div>'
  +'<div class="ccbd-picker-foot"><span class="ccbd-logo-current" id="ccbdLogoCurrent"></span><span id="ccbdLogoSearchCount"></span></div></div>'
  +'<select id="ccbdLogoSelect" hidden aria-hidden="true" tabindex="-1">'+opts+'</select>'
+ +'<div class="ccbd-logo-modes" role="group" aria-label="Logo style">'
+ +'<button type="button" data-ccbd-logo-mode="on" aria-pressed="true">On poster<br><small>poster-এর উপর, drag করা যাবে</small></button>'
+ +'<button type="button" data-ccbd-logo-mode="below" aria-pressed="false">Below poster<br><small>poster-এর নিচে মাঝখানে logo pill</small></button>'
+ +'<button type="button" data-ccbd-logo-mode="none" aria-pressed="false">No logo<br><small>logo দেখাবে না</small></button></div>'
+ +'<p class="note" id="ccbdLogoModeNote"></p>'
  +'<div id="ccbdLogoStageWrap"></div>'
- +'<label>নতুন poster upload করুন (খালি জায়গায় / replace)<input type="file" id="ccbdPosterFile" accept="image/*"></label>'
+ +'<label>নতুন poster upload করুন — যেই poster চান সেটাই সবার জন্য live হবে (একবার SQL run করা থাকলে)<input type="file" id="ccbdPosterFile" accept="image/*"></label>'
  +'<label>অথবা poster image URL<input type="url" id="ccbdPosterUrl" placeholder="https://…/poster.jpg"></label>'
  +'<div class="admin-actions"><button class="btn btn-success" type="button" id="ccbdPosterUrlSave">URL poster save করুন</button>'
  +'<button class="btn btn-line" type="button" id="ccbdPosterReset">আগের poster ফেরত</button></div>'
@@ -7031,7 +7277,20 @@ function ccbdLogoStageRender(){
  if(!c){wrap.innerHTML='<div class="empty">Poster-সহ কোনো event নেই।</div>';return}
  var icon=document.querySelector(".brand-icon");
  var pos=ccbdLogoPositions()[c.id]||{x:1,y:1};
- if(!posterSrc(c)){wrap.innerHTML='<div class="empty">এই event-এর poster নেই — নিচে upload করলেই এখানে preview আসবে, তারপর logo drag করতে পারবেন।</div>';ccbdDeletedListRender();return}
+ var mode=ccbdLogoMode(c.id);
+ document.querySelectorAll("[data-ccbd-logo-mode]").forEach(function(b){
+  b.setAttribute("aria-pressed",b.getAttribute("data-ccbd-logo-mode")===mode?"true":"false")});
+ var modeNote=document.getElementById("ccbdLogoModeNote");
+ if(modeNote)modeNote.textContent=mode==="below"
+  ?"Below poster: card, Details আর Featured-এ poster-এর ঠিক নিচে মাঝখানে Campus Competition BD logo pill থাকবে — Facebook share preview-এর মতো।"
+  :(mode==="none"?"No logo: এই event-এ কোনো CCBD logo দেখাবে না।"
+  :"On poster: logo poster-এর উপর থাকবে, drag করে জায়গা বদলাতে পারবেন।");
+ if(!posterSrc(c)){wrap.innerHTML='<div class="empty">এই event-এর poster নেই — নিচে upload করলেই এখানে preview আসবে।</div>';ccbdDeletedListRender();return}
+ if(mode!=="on"){
+  wrap.innerHTML='<div class="ccbd-logo-stage"><img src="'+esc(posterSrc(c))+'" alt="Poster preview"></div>'
+   +(mode==="below"?'<div class="ccbd-stage-below"><span class="ccbd-below-logo"><img src="'+esc(icon?icon.getAttribute("src"):"logo.png")+'" alt=""><span>Campus Competition BD</span></span></div>':"");
+  ccbdDeletedListRender();return;
+ }
  wrap.innerHTML='<div class="ccbd-logo-stage" id="ccbdLogoStage"><img src="'+esc(posterSrc(c))+'" alt="Poster preview">'
   +'<span class="ccbd-logo-drag" id="ccbdLogoDrag" title="Drag করুন"><img src="'+esc(icon?icon.getAttribute("src"):"")+'" alt=""></span></div>';
  var stage=document.getElementById("ccbdLogoStage"),drag=document.getElementById("ccbdLogoDrag");
@@ -7142,6 +7401,14 @@ document.addEventListener("error",function(e){
 document.addEventListener("click",function(e){
  var b=e.target&&e.target.closest?e.target.closest("[data-ccbd-pick]"):null;
  if(b)ccbdLogoPick(b.getAttribute("data-ccbd-pick"),true);
+ var mb=e.target&&e.target.closest?e.target.closest("[data-ccbd-logo-mode]"):null;
+ if(mb&&ccbdLogoEventId){
+  var mode=mb.getAttribute("data-ccbd-logo-mode");
+  ccbdSaveLogoMode(ccbdLogoEventId,mode);
+  ccbdAdminMsg("Logo style save হচ্ছে — main website-এ সবার জন্য live করা হচ্ছে…");
+  ccbdLogoStageRender();
+  if(typeof render==="function")render();
+ }
 });
 document.addEventListener("click",function(e){
  var t=e.target;if(!t||!t.id)return;
@@ -7165,8 +7432,7 @@ document.addEventListener("click",function(e){
    var data=JSON.parse(box2.value),clean={};
    Object.keys(data).forEach(function(k){
     if(data[k]===null)clean[k]=null;
-    else if(data[k]&&isFinite(data[k].x)&&isFinite(data[k].y))
-     clean[k]={x:Math.min(1,Math.max(0,data[k].x)),y:Math.min(1,Math.max(0,data[k].y))};
+    else{var v=ccbdCleanLogoPos(data[k]);if(v)clean[k]=v}
    });
    Object.keys(clean).forEach(function(k){ccbdLogoPending[k]=clean[k]});
    ccbdPersistLogoPending();ccbdLogoRemoteGen++;
@@ -7208,16 +7474,34 @@ document.addEventListener("change",function(e){
  var file=e.target.files[0],id=ccbdLogoEventId;
  var img=new Image(),url=URL.createObjectURL(file);
  img.onload=function(){
-  var scale=Math.min(1,900/Math.max(img.naturalWidth,img.naturalHeight));
+  var scale=Math.min(1,1200/Math.max(img.naturalWidth,img.naturalHeight));
   var cv=document.createElement("canvas");
   cv.width=Math.max(1,Math.round(img.naturalWidth*scale));
   cv.height=Math.max(1,Math.round(img.naturalHeight*scale));
   cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
   URL.revokeObjectURL(url);
-  if(ccbdApplyPosterOverride(id,cv.toDataURL("image/jpeg",.85))){
-   ccbdAdminMsg("Poster save হয়েছে — website-এ এখন এই poster-ই দেখাবে।");
-   ccbdRefreshAfterAdminChange();
-  }
+  var localPreview=cv.toDataURL("image/jpeg",.85);
+  ccbdAdminMsg("Poster upload হচ্ছে — সবার জন্য live করা হচ্ছে…");
+  var publish=function(blob){
+   ccbdUploadPosterToStorage(id,blob)
+    .then(function(publicUrl){return ccbdSyncPosterOverride(id,publicUrl).then(function(){return publicUrl})})
+    .then(function(publicUrl){
+     ccbdApplyPosterOverride(id,publicUrl);
+     ccbdAdminMsg("Poster live হয়েছে — এখন সব visitor এই poster-ই দেখবে।");
+     ccbdRefreshAfterAdminChange();
+    })
+    .catch(function(err){
+     if(ccbdApplyPosterOverride(id,localPreview)){
+      ccbdAdminMsg("এই browser-এ poster save হয়েছে, কিন্তু সবার জন্য live হয়নি ("+err.message+")। একবার poster-sync SQL run করে আবার upload করুন।");
+      ccbdRefreshAfterAdminChange();
+     }
+    });
+  };
+  if(cv.toBlob)cv.toBlob(function(blob){
+   if(blob)publish(blob);
+   else if(ccbdApplyPosterOverride(id,localPreview)){ccbdAdminMsg("এই browser-এ poster save হয়েছে, সবার জন্য live হয়নি।");ccbdRefreshAfterAdminChange()}
+  },"image/jpeg",.85);
+  else if(ccbdApplyPosterOverride(id,localPreview)){ccbdAdminMsg("এই browser-এ poster save হয়েছে, সবার জন্য live হয়নি।");ccbdRefreshAfterAdminChange()}
  };
  img.onerror=function(){URL.revokeObjectURL(url);ccbdAdminMsg("ছবিটা পড়া যায়নি, অন্য ছবি দিন।")};
  img.src=url;
@@ -7227,14 +7511,30 @@ document.addEventListener("click",function(e){
  if(t.id==="ccbdPosterUrlSave"){
   var v=(document.getElementById("ccbdPosterUrl")||{}).value||"";
   if(!/^https?:\/\//i.test(v.trim())){ccbdAdminMsg("ঠিক https:// poster link দিন।");return}
-  if(ccbdApplyPosterOverride(ccbdLogoEventId,v.trim())){
-   ccbdAdminMsg("Poster save হয়েছে — website-এ এখন এই poster-ই দেখাবে।");
+  var posterUrlChoice=v.trim(),choiceId=ccbdLogoEventId;
+  ccbdAdminMsg("Poster save হচ্ছে — সবার জন্য live করা হচ্ছে…");
+  ccbdSyncPosterOverride(choiceId,posterUrlChoice).then(function(){
+   ccbdApplyPosterOverride(choiceId,posterUrlChoice);
+   ccbdAdminMsg("Poster live হয়েছে — এখন সব visitor এই poster-ই দেখবে।");
    ccbdRefreshAfterAdminChange();
-  }
+  }).catch(function(err){
+   if(ccbdApplyPosterOverride(choiceId,posterUrlChoice)){
+    ccbdAdminMsg("এই browser-এ poster save হয়েছে, কিন্তু সবার জন্য live হয়নি ("+err.message+")। একবার poster-sync SQL run করে আবার save করুন।");
+    ccbdRefreshAfterAdminChange();
+   }
+  });
  }
  if(t.id==="ccbdPosterReset"){
-  ccbdApplyPosterOverride(ccbdLogoEventId,null);
-  ccbdAdminMsg("আগের poster ফেরত এসেছে।");ccbdRefreshAfterAdminChange();
+  var resetId=ccbdLogoEventId;
+  ccbdAdminMsg("আগের poster ফেরত আনা হচ্ছে…");
+  ccbdSyncPosterOverride(resetId,null).then(function(){
+   ccbdApplyPosterOverride(resetId,null);
+   ccbdAdminMsg("আগের poster ফেরত এসেছে — সবার জন্যই।");ccbdRefreshAfterAdminChange();
+  }).catch(function(err){
+   ccbdApplyPosterOverride(resetId,null);
+   ccbdAdminMsg("এই browser-এ আগের poster ফেরত এসেছে, সবার জন্য live হয়নি ("+err.message+")।");
+   ccbdRefreshAfterAdminChange();
+  });
  }
  if(t.id==="ccbdEventDelete"){
   var c=null;COMPETITIONS.forEach(function(x){if(String(x.id)===String(ccbdLogoEventId))c=x});
@@ -7255,6 +7555,21 @@ document.addEventListener("click",function(e){
  }
 });
 
+</script>
+
+<script>
+(function(){
+ var h=document.querySelector('body>header');
+ function onScroll(){if(h)h.classList.toggle('scrolled',window.scrollY>8)}
+ window.addEventListener('scroll',onScroll,{passive:true});onScroll();
+ /* FAQ single-open accordion */
+ var faqs=document.querySelectorAll('.faq-item');
+ faqs.forEach(function(item){
+  item.addEventListener('toggle',function(){
+   if(item.open)faqs.forEach(function(o){if(o!==item)o.open=false});
+  });
+ });
+})();
 </script>
 </body>
 </html>
