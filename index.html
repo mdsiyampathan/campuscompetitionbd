@@ -2442,7 +2442,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 .ccbd-lang-toggle button{border:0;background:transparent;color:#fff;font:inherit;font-size:.82rem;padding:4px 8px;border-radius:999px;cursor:pointer}
 .ccbd-lang-toggle button.active{background:#a3e635;color:#050505}
 @media(min-width:901px){
- .wrap{max-width:1640px;padding-inline:clamp(28px,2.6vw,44px)}
+ .wrap{max-width:1840px;padding-inline:clamp(24px,1.8vw,32px)}
  .card h3{font-size:1.28rem}.prize{font-size:1.5rem}.meta{font-size:1rem}
  .faq-list,.how-grid{max-width:none}
  dialog{max-width:min(1100px,94vw)}
@@ -2454,8 +2454,11 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
  #grid.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 @media(min-width:1100px){
- #grid.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px}
- .card-body{padding:15px;gap:8px}
+ #grid.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px}
+ .card .poster-wrap{aspect-ratio:4/3!important}
+ .card .poster-img{aspect-ratio:4/3;min-height:300px;object-fit:contain}
+ .card .poster{aspect-ratio:4/3;min-height:300px}
+ .card-body{padding:16px;gap:8px}
  .card h3{font-size:1.05rem}
  .org{font-size:.84rem}
  .prize{font-size:1.22rem}
@@ -2631,24 +2634,23 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 </div>
 <div class="promo-note">
 <p lang="bn"><strong>Packages depend on event size and promotion reach.</strong> Submit your event details in the form below, or contact us for promotion — you will be told the package for your event.</p>
-<a class="btn btn-amber" href="#submit">Submit your event / <span lang="bn">submit your event</span></a><a class="btn btn-ghost contact-btn" href="https://www.facebook.com/siyamcreation05" target="_blank" rel="noopener noreferrer">Collaboration / Sponsorship contact</a>
+<a class="btn btn-amber" href="#submit">Submit your event</a><a class="btn btn-ghost contact-btn" href="https://www.facebook.com/siyamcreation05" target="_blank" rel="noopener noreferrer">Collaboration / Sponsorship contact</a>
 </div>
 </div></section>
 
 <section id="submit" class="flush" aria-labelledby="submit-title"><div class="wrap">
-<div class="sec-head"><div><span class="sec-index">06 &mdash; Submit</span><h2 id="submit-title">Submit a competition <span lang="bn"></span></h2><p class="sub">Poster, date, fee, prize, rules and the organiser's registration link — send everything in one place. <span lang="bn">Send all information with the poster at once, so students can understand the competition from the poster.</span></p></div></div>
+<div class="sec-head"><div><span class="sec-index">06 &mdash; Submit</span><h2 id="submit-title">Submit a competition <span lang="bn"></span></h2><p class="sub">Poster, date, fee, prize, rules and the organiser's registration link — send everything in one place.</p></div></div>
 <div class="submit-layout">
 <form class="panel" id="submitForm" novalidate>
 <div class="pending-notice" role="note">
 <strong lang="bn">Not published directly — Admin approval first</strong>
-<p lang="bn">Your post will not appear on the website immediately. It first stays <b>pending</b> . It is published for everyone only after Admin verifies the information and poster and approves.</p>
 <p>Your post will <b>not</b> appear publicly immediately. It stays <b>pending</b> and is published only after admin approval.</p>
 </div>
 <ol class="submit-steps" id="submitSteps" aria-label="Submission progress">
-<li data-progress-step="1" class="is-current"><span class="step-num">1</span><span>Event info<br><span lang="bn">Event info</span></span></li>
-<li data-progress-step="2"><span class="step-num">2</span><span>Segments &amp; links<br><span lang="bn">Segments & links</span></span></li>
-<li data-progress-step="3"><span class="step-num">3</span><span>Poster<br><span lang="bn">Poster</span></span></li>
-<li data-progress-step="4"><span class="step-num">4</span><span>Contact &amp; submit<br><span lang="bn">Contact & submit</span></span></li>
+<li data-progress-step="1" class="is-current"><span class="step-num">1</span><span>Event info</span></li>
+<li data-progress-step="2"><span class="step-num">2</span><span>Segments &amp; links</span></li>
+<li data-progress-step="3"><span class="step-num">3</span><span>Poster</span></li>
+<li data-progress-step="4"><span class="step-num">4</span><span>Contact &amp; submit</span></li>
 </ol>
 
 <div class="form-section" data-form-step="1">
@@ -2677,7 +2679,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <p class="section-help" lang="bn">If one event has many segments (e.g. Truss Trekker, Mix Master, Quiz), add each segment separately. One official poster covers all segments, but each segment gets its own card on the website — with its own fee, prize and Register button. Leave this empty if there are no segments.</p>
 <div id="segmentList"></div>
 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-<button class="btn btn-line add-segment" type="button" id="addSegmentBtn">+ Add another segment / <span lang="bn">Add another segment</span></button>
+<button class="btn btn-line add-segment" type="button" id="addSegmentBtn">+ Add another segment</button>
 <span class="segment-count" id="segmentCount" aria-live="polite"></span>
 </div>
 <div class="form-grid">
@@ -2742,7 +2744,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <h3 class="panel-subhead">How approval works</h3>
 <ol class="steps">
 <li>You send the details and poster.</li>
-<li>The post <strong>pending</strong> ; general visitors cannot see it.</li>
+<li>The post stays <strong>pending</strong>; general visitors cannot see it.</li>
 <li>Admin will verify the organiser, segments, Facebook page, links, fee, deadline and poster.</li>
 <li>Once approved, the card with poster goes live on the website. If anything is wrong, Admin can contact you.</li>
 </ol>
@@ -2753,7 +2755,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <div class="sec-head"><div><span class="sec-index">07 &mdash; FAQ</span><h2 id="faq-title">Questions <span lang="bn"></span></h2><p class="sub">Answers to the questions students and organisers ask most.</p></div></div>
 <div class="faq-list">
 <details class="faq-item" name="faq"><summary><span>How do I register? <span lang="bn"></span></span></summary><div class="faq-body"><p lang="bn">From your chosen competition card, click the <strong>Register now</strong> button — it opens the organiser's own registration form or official page directly. Registration and payment always happen with the organiser.</p><p>Entry fee and deadline are set by the organiser, so always confirm them on the official page before paying or travelling.</p></div></details>
-<details class="faq-item" name="faq"><summary><span>How will my event appear on the website?</span></summary><div class="faq-body"><p lang="bn">Use the <strong>Submit a competition</strong> form with poster, date, fee, prize, rules and the official registration link. The post first stays <strong>pending</strong> ; once Admin verifies and approves, it is published with the poster. Wrong or fake information is not published.</p></div></details>
+<details class="faq-item" name="faq"><summary><span>How will my event appear on the website?</span></summary><div class="faq-body"><p lang="bn">Use the <strong>Submit a competition</strong> form with poster, date, fee, prize, rules and the official registration link. The post first stays <strong>pending</strong>; once Admin verifies and approves, it is published with the poster. Wrong or fake information is not published.</p></div></details>
 <details class="faq-item" name="faq"><summary><span>Where can I find Campus Ambassador opportunities?</span></summary><div class="faq-body"><p lang="bn">Events whose organiser is hiring Campus Ambassadors have a badge on the card and a separate apply section in details. Use the <strong>Campus Ambassador</strong> button or type “ambassador” in search to see only those events.</p></div></details>
 <details class="faq-item" name="faq"><summary><span>What if a detail is wrong?</span></summary><div class="faq-body"><p lang="bn">Competition details come from organisers' official pages, but dates, fees or deadlines can change. Where a detail could not be verified, it says “Check official page” instead of guessing.</p><p>Spotted a mistake? Send the correct details through the submit form and it will be checked and updated.</p></div></details>
 <details class="faq-item" name="faq"><summary><span>Want to be Featured or a Sponsor?</span></summary><div class="faq-body"><p lang="bn">Basic listing is open to everyone. Contact us for Featured, Sponsor banner or Ambassador promotion — packages depend on event size and promotion reach.</p></div></details>
@@ -7636,6 +7638,7 @@ var lang="en";
 try{lang=localStorage.getItem(KEY)==="bn"?"bn":"en"}catch(e){}
 var BN_DIGITS={"0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯"};
 var PHRASES=[
+["Submit for admin approval","অ্যাডমিন অনুমোদনের জন্য পাঠান"],["Not published directly — Admin approval first","সরাসরি প্রকাশ হবে না — আগে অ্যাডমিন অনুমোদন"],["Event info","ইভেন্টের তথ্য"],["Segments & links","সেগমেন্ট ও লিংক"],["Contact & submit","যোগাযোগ ও পাঠান"],["Add another segment","আরেকটি সেগমেন্ট যোগ করুন"],["Live preview","লাইভ প্রিভিউ"],["Submission summary","জমার সারসংক্ষেপ"],["How approval works","অনুমোদন কীভাবে হয়"],["Copy summary","সারসংক্ষেপ কপি করুন"],
 ["How it works","কীভাবে কাজ করে"],["How do I register","কীভাবে রেজিস্ট্রেশন করবো"],["For organisers","আয়োজকদের জন্য"],["Submit a competition","প্রতিযোগিতা পাঠান"],["Frequently asked questions","সাধারণ প্রশ্ন"],["Questions","সাধারণ প্রশ্ন"],
 ["Huawei ICT Competition","হুয়াওয়ে আইসিটি প্রতিযোগিতা"],["Huawei ICT Academy","হুয়াওয়ে আইসিটি অ্যাকাডেমি"],["Huawei","হুয়াওয়ে"],
 ["National Geographic Slingshot Challenge","ন্যাশনাল জিওগ্রাফিক স্লিংশট চ্যালেঞ্জ"],["National Geographic Society","ন্যাশনাল জিওগ্রাফিক সোসাইটি"],["National Geographic","ন্যাশনাল জিওগ্রাফিক"],["Slingshot","স্লিংশট"],
