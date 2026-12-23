@@ -2448,6 +2448,45 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
  dialog{max-width:min(1100px,94vw)}
 }
 @media(max-width:640px){.ccbd-lang-toggle{margin-left:2px;padding:2px 4px}.ccbd-lang-toggle button{font-size:.68rem;padding:3px 5px}}
+
+/* 4-column laptop grid (2026-12-23) — phone unchanged */
+@media(min-width:901px) and (max-width:1099px){
+ .grid{grid-template-columns:repeat(3,1fr)}
+}
+@media(min-width:1100px){
+ .grid{grid-template-columns:repeat(4,1fr);gap:16px}
+ .card-body{padding:15px;gap:8px}
+ .card h3{font-size:1.05rem}
+ .org{font-size:.84rem}
+ .prize{font-size:1.22rem}
+ .meta{font-size:.88rem}
+ .meta li{grid-template-columns:64px minmax(0,1fr);gap:8px}
+ .badge{font-size:.68rem;padding:4px 8px}
+ .seg-chip{font-size:.72rem;padding:4px 8px}
+ .seg-label{font-size:.72rem}
+ .card-actions{gap:8px}
+ .card-actions .btn{padding:11px 8px;font-size:.88rem;min-height:44px}
+}
+@media(min-width:1501px){
+ .grid{gap:18px}
+ .card-body{padding:17px;gap:9px}
+ .card h3{font-size:1.13rem}
+ .org{font-size:.88rem}
+ .prize{font-size:1.34rem}
+ .meta{font-size:.93rem}
+ .badge{font-size:.72rem}
+ .seg-chip{font-size:.76rem}
+}
+
+/* Transparent logo guarantee: no white fade/halo/frame anywhere */
+.brand-icon,.poster-watermark,.poster-watermark img,.detail-poster .poster-watermark,
+.ccbd-logo-below,.ccbd-logo-below img,.ccbd-below-logo,.ccbd-below-logo img,.logo-below,.logo-below img,
+.ccbd-logo-drag,.ccbd-logo-drag img,.ccbd-logo-stage img,
+.admin-logo-drag,.admin-logo-drag img,.lockup-icon,.admin-login-lockup img{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ filter:none!important;backdrop-filter:none!important;outline:0!important}
+.poster-watermark{padding:0!important;border-radius:0!important}
+.poster-watermark img,.brand-icon,.lockup-icon{border-radius:0!important;opacity:1!important;object-fit:contain!important}
 </style>
 </head>
 <body>
@@ -7597,6 +7636,13 @@ var lang="en";
 try{lang=localStorage.getItem(KEY)==="bn"?"bn":"en"}catch(e){}
 var BN_DIGITS={"0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯"};
 var PHRASES=[
+["Huawei ICT Competition","হুয়াওয়ে আইসিটি প্রতিযোগিতা"],["Huawei ICT Academy","হুয়াওয়ে আইসিটি অ্যাকাডেমি"],["Huawei","হুয়াওয়ে"],
+["National Geographic Slingshot Challenge","ন্যাশনাল জিওগ্রাফিক স্লিংশট চ্যালেঞ্জ"],["National Geographic Society","ন্যাশনাল জিওগ্রাফিক সোসাইটি"],["National Geographic","ন্যাশনাল জিওগ্রাফিক"],["Slingshot","স্লিংশট"],
+["Blue Ocean Student Entrepreneur Competition","ব্লু ওশান স্টুডেন্ট এন্টারপ্রেনার প্রতিযোগিতা"],["Blue Ocean Student Entrepreneurs Corporation","ব্লু ওশান স্টুডেন্ট এন্টারপ্রেনার্স কর্পোরেশন"],["Blue Ocean","ব্লু ওশান"],
+["Microsoft Imagine Cup","মাইক্রোসফট ইমাজিন কাপ"],["Microsoft for Startups","মাইক্রোসফট ফর স্টার্টআপস"],["Microsoft","মাইক্রোসফট"],["Imagine Cup","ইমাজিন কাপ"],
+["Jessup Moot Court","জেসাপ মুট কোর্ট"],["Jessup Bangladesh","জেসাপ বাংলাদেশ"],["Jessup","জেসাপ"],
+["International Law Students Association","আন্তর্জাতিক আইন শিক্ষার্থী সমিতি"],["ILSA","আইএলএসএ"],["Toronto","টরন্টো"],
+["RobotChallenge World Final","রোবটচ্যালেঞ্জ বিশ্ব ফাইনাল"],["RobotChallenge","রোবটচ্যালেঞ্জ"],["Beijing","বেইজিং"],["Shenzhen","শেনজেন"],
 ["Check official page","অফিসিয়াল পেজে দেখুন"],["check official page","অফিসিয়াল পেজে দেখুন"],
 ["Registration open","রেজিস্ট্রেশন চলছে"],["Registration closed","রেজিস্ট্রেশন বন্ধ"],
 ["Deadline closed","শেষ তারিখ পার হয়েছে"],["Closing soon","শেষ হতে চলেছে"],
@@ -7754,7 +7800,7 @@ function toEn(s){
  s=s.replace(/\s*\/\s*(?=$|[\s.,;:!?])/g,"").replace(/\s{2,}/g," ").replace(/\s+([.,;:!?])/g,"$1").trim();
  return s;
 }
-var origText=new WeakMap(),origAttr=new WeakMap();
+var origText=new WeakMap(),origAttr=new WeakMap(),appliedText=new WeakMap(),appliedAttr=new WeakMap();
 function skipNode(n){
  var p=n.parentElement;
  while(p){
@@ -7767,9 +7813,16 @@ function skipNode(n){
 }
 function applyText(n){
  if(skipNode(n))return;
- if(!origText.has(n))origText.set(n,n.nodeValue);
+ /* Store original exactly once. If the app later re-renders this same
+    node with fresh content (current value differs from what we last
+    applied), that fresh value becomes the new stored original. */
+ if(!origText.has(n)||(appliedText.has(n)&&n.nodeValue!==appliedText.get(n)))origText.set(n,n.nodeValue);
  var o=origText.get(n);
- var v=lang==="bn"?toBn(o):toEn(o);
+ /* English mode restores the stored original byte-for-byte; Bangla mode
+    always translates from the stored original, never from already
+    translated text, so repeated toggling cannot double-translate. */
+ var v=lang==="bn"?toBn(o):o;
+ appliedText.set(n,v);
  if(n.nodeValue!==v)n.nodeValue=v;
 }
 function applyAttrs(el){
@@ -7777,8 +7830,10 @@ function applyAttrs(el){
  ["placeholder","title","aria-label"].forEach(function(a){
    if(!el.hasAttribute||!el.hasAttribute(a))return;
    var m=origAttr.get(el);if(!m){m={};origAttr.set(el,m)}
-   if(!(a in m))m[a]=el.getAttribute(a);
-   var v=lang==="bn"?toBn(m[a]):toEn(m[a]);
+   var am=appliedAttr.get(el);if(!am){am={};appliedAttr.set(el,am)}
+   if(!(a in m)||(a in am&&el.getAttribute(a)!==am[a]))m[a]=el.getAttribute(a);
+   var v=lang==="bn"?toBn(m[a]):m[a];
+   am[a]=v;
    if(el.getAttribute(a)!==v)el.setAttribute(a,v);
  });
 }
@@ -7807,10 +7862,10 @@ function init(){
  var obs=new MutationObserver(function(muts){
    if(applying)return;
    var need=false;
-   muts.forEach(function(m){if(m.addedNodes.length)need=true});
+   muts.forEach(function(m){if(m.addedNodes.length||m.type==="characterData")need=true});
    if(need)setTimeout(refresh,30);
  });
- obs.observe(document.body,{childList:true,subtree:true});
+ obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 window.CCBD_SET_LANG=setLang;
