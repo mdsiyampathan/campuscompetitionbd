@@ -4559,8 +4559,8 @@ var INSTITUTION_SEARCH_RULES=[
  ["instnotredame",/notre dame/,/\bnotre dame( university bangladesh)?\b|\bndub\b|নটর ডেম/g],
  ["instpremier",/premier university/,/\bpremier university\b/g],
  ["instmec",/\bmec\b|mymensingh engineering college/,/\bmymensingh engineering college\b|\bmec\b/g],
- ["instdu",/university of dhaka|dhaka university/,/\buniversity of dhaka\b|\bdhaka university\b|ঢাকা বিশ্ববিদ্যালয়/g],
- ["instrajshahi",/university of rajshahi|rajshahi university(?! of engineering)/,/\buniversity of rajshahi\b|\brajshahi university\b|রাজশাহী বিশ্ববিদ্যালয়/g],
+ ["instdu",/university of dhaka|dhaka university/,/\buniversity of dhaka\b|\bdhaka university\b|\bdu\b|ঢাকা বিশ্ববিদ্যালয়/g],
+ ["instrajshahi",/university of rajshahi|rajshahi university(?! of engineering)/,/\buniversity of rajshahi\b|\brajshahi university\b|\bru\b|রাজশাহী বিশ্ববিদ্যালয়/g],
  ["instchittagong",/university of chittagong|chittagong university(?! of engineering)/,/\buniversity of chittagong\b|\bchittagong university\b|চট্টগ্রাম বিশ্ববিদ্যালয়/g]
 ];
 function institutionSearchTags(c){
@@ -4806,28 +4806,103 @@ function searchText(c){
  extra=extra.concat(institutionSearchTags(c));
  return normalizeSearch(base+" "+extra.join(" "));
 }
+function searchQueryForMatch(c,q){
+ if(isAmbassadorQuery(q)){
+  if(!isAmbassadorOpen(c))return null;
+  q=normalizeSearch(q).replace(/campus ambassador/g," ").replace(/ambassador/g," ")
+   .replace(/অ্যাম্বাসেডর/g," ").replace(/এম্বাসেডর/g," ").replace(/campus/g," ");
+ }
+ return q;
+}
+function searchWords(text){return normalizeSearch(text).split(" ").filter(Boolean)}
+/* Whole-word or word-prefix only. Never a random substring inside
+   another word: "ru" must not match run/rubik/truth, "art" must
+   not match smart. Short (<3) tokens are exact-word only, so a
+   2-letter query can only hit an acronym/title word itself. */
+function tokenMatchesWords(token,words){
+ if(token.length<3)return words.indexOf(token)!==-1;
+ return words.some(function(w){return w===token||w.indexOf(token)===0});
+}
+function tokenWordScore(token,words,exactScore,prefixScore){
+ if(words.indexOf(token)!==-1)return exactScore;
+ if(token.length>=3&&words.some(function(w){return w.indexOf(token)===0}))return prefixScore;
+ return 0;
+}
 function matchesSearch(c,q){
  /* "ambassador", "campus ambassador" and "অ্যাম্বাসেডর" are a
     filter, not just words: they match ONLY events whose organiser
     is hiring Campus Ambassadors. Any other words in the query
     ("ambassador DUET") still have to match as usual. */
- if(isAmbassadorQuery(q)){
-  if(!isAmbassadorOpen(c))return false;
-  q=normalizeSearch(q).replace(/campus ambassador/g," ").replace(/ambassador/g," ")
-   .replace(/অ্যাম্বাসেডর/g," ").replace(/এম্বাসেডর/g," ").replace(/campus/g," ");
- }
+ q=searchQueryForMatch(c,q);
+ if(q===null)return false;
  var tokens=queryTokens(q);
  if(!tokens.length)return true;
- var hay=searchText(c),compact=hay.replace(/ /g,""),words=hay.split(" ");
+ var words=searchText(c).split(" ");
  var tags=segmentTags(c);
+ /* Multi-word = AND: every token must match somewhere. */
  return tokens.every(function(token){
   if(token.indexOf("segtag")===0)return tags.indexOf(token.slice(6))!==-1;
   /* Institution and referral-code tokens are exact tags added in
-     searchText only from identity fields / the owner's code. */
+     searchText only from identity fields / the owner's code.
+     RU = Rajshahi University identity only, RUET is its own tag,
+     SU identity only (0 until a Sonargaon event exists). */
   if(token.indexOf("inst")===0||token.indexOf("ref")===0)return words.indexOf(token)!==-1;
-  if(token.length<3)return words.some(function(w){return w.indexOf(token)===0});
-  return hay.indexOf(token)!==-1||compact.indexOf(token)!==-1;
+  return tokenMatchesWords(token,words);
  });
+}
+/* Relevance ranking for search results: exact title / segment /
+   organiser first, then word-prefix, then weaker fields. A pinned
+   or featured event never jumps ahead of a more exact match. */
+function searchScore(c,q){
+ q=searchQueryForMatch(c,q);
+ if(q===null)return -1;
+ var tokens=queryTokens(q);
+ if(!tokens.length)return 0;
+ var titleWords=searchWords(c.name);
+ var segmentWords=searchWords(competitionSegments(c).join(" ")+" "+(c.subType||""));
+ var organiserWords=searchWords([c.organiser,c.universityClub,c.institution].join(" "));
+ var categoryWords=searchWords([c.category,c.subType,c.level].join(" "));
+ var venueWords=searchWords(c.venue);
+ var allWords=searchText(c).split(" ");
+ var tags=segmentTags(c);
+ var score=0;
+ tokens.forEach(function(token){
+  if(token.indexOf("segtag")===0){
+   var tag=token.slice(6);
+   var inSegment=competitionSegments(c).some(function(name){
+    return tagsForSegmentName(name).indexOf(tag)!==-1});
+   score+=inSegment?90:(tags.indexOf(tag)!==-1?45:0);
+   if(titleWords.indexOf(tag)!==-1)score+=40;
+   return;
+  }
+  if(token.indexOf("inst")===0){
+   if(allWords.indexOf(token)===-1)return;
+   /* Title naming the institution outranks organiser-only, which
+      outranks a venue-only identity match. */
+   var rule=null;
+   INSTITUTION_SEARCH_RULES.forEach(function(r){if(r[0]===token)rule=r});
+   if(rule&&rule[1].test(" "+normalizeSearch(c.name)+" "))score+=140;
+   else if(rule&&rule[1].test(" "+normalizeSearch([c.organiser,c.universityClub,c.institution].join(" "))+" "))score+=110;
+   else score+=90;
+   return;
+  }
+  if(token.indexOf("ref")===0){score+=allWords.indexOf(token)!==-1?130:0;return}
+  score+=Math.max(
+   tokenWordScore(token,titleWords,100,70),
+   tokenWordScore(token,segmentWords,90,60),
+   tokenWordScore(token,organiserWords,85,55),
+   tokenWordScore(token,categoryWords,60,40),
+   tokenWordScore(token,venueWords,40,25),
+   tokenWordScore(token,allWords,25,15));
+ });
+ var phrase=normalizeSearch(q);
+ if(phrase&&phrase.indexOf(" ")!==-1){
+  if(normalizeSearch(c.name).replace(/ /g,"").indexOf(phrase.replace(/ /g,""))!==-1)score+=170;
+  else if(normalizeSearch(c.name).indexOf(phrase)!==-1)score+=150;
+  else if(normalizeSearch(competitionSegments(c).join(" ")).indexOf(phrase)!==-1)score+=120;
+  else if(normalizeSearch([c.organiser,c.universityClub].join(" ")).indexOf(phrase)!==-1)score+=100;
+ }
+ return score;
 }
 /* Segment chips for cards/detail; segments that match the current
    search are highlighted so it is obvious why the card appeared. */
@@ -4835,10 +4910,10 @@ function matchedSegmentNames(c){
  if(!state.q.trim())return [];
  var tokens=queryTokens(state.q);
  var wantedTags=tokens.filter(function(t){return t.indexOf("segtag")===0}).map(function(t){return t.slice(6)});
- var plainTokens=tokens.filter(function(t){return t.indexOf("segtag")!==0&&t.length>=3});
+ var plainTokens=tokens.filter(function(t){return t.indexOf("segtag")!==0&&t.indexOf("inst")!==0&&t.indexOf("ref")!==0});
  return competitionSegments(c).filter(function(name){
   return tagsForSegmentName(name).some(function(t){return wantedTags.indexOf(t)!==-1})
-   ||plainTokens.some(function(t){return normalizeSearch(name).indexOf(t)!==-1});
+   ||plainTokens.some(function(t){return tokenMatchesWords(t,searchWords(name))});
  });
 }
 function segmentChipsHTML(c){
@@ -4929,6 +5004,10 @@ function filtered(){
  }
  var isDefaultList=!state.q&&state.cat==="All"&&state.sub==="All"&&!state.level&&!state.status&&!state.ambassador&&state.sort==="date";
  list.sort(function(a,b){
+  if(state.q&&state.q.trim()){
+   var sa=searchScore(a,state.q),sb=searchScore(b,state.q);
+   if(sa!==sb)return sb-sa;
+  }
   var pa=ccbdPinIndex(a),pb=ccbdPinIndex(b);
   if(pa>=0||pb>=0){
    if(pa<0)return 1;
