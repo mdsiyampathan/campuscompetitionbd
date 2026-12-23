@@ -2490,6 +2490,43 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
  filter:none!important;backdrop-filter:none!important;outline:0!important}
 .poster-watermark{padding:0!important;border-radius:0!important}
 .poster-watermark img,.brand-icon,.lockup-icon{border-radius:0!important;opacity:1!important;object-fit:contain!important}
+
+/* FIX3 2026-12-24: laptop near-full-width. Earlier .wrap max-width +
+   padding left ~175px side margins live. Force every main container to
+   viewport minus 48px (24px each side at 1920 => 1872px span), no
+   inner side padding, so toolbar/grid/hero/filter align edge to edge.
+   Phone/tablet below 1100px untouched. Admin portal excluded. */
+@media(min-width:1100px){
+ body>header .wrap,main .wrap,footer .wrap,.quicksearch .wrap,.trust-strip .wrap{
+  width:min(1872px,calc(100% - 48px))!important;max-width:1872px!important;
+  margin-left:auto!important;margin-right:auto!important;
+  padding-left:0!important;padding-right:0!important}
+ main section,main .hero,main .quicksearch{width:100%!important;max-width:none!important}
+ #competitions .toolbar,#grid.grid,.hero-grid,.stats,.submit-layout,.faq-list,.how-grid{
+  width:100%!important;max-width:none!important}
+ #grid.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:18px}
+}
+
+/* FIX4 2026-12-24: poster brightness guarantee. No dark overlay,
+   opacity, filter, tint or gradient over any real poster image in
+   Admin preview/stage, card, Details, Featured, submit preview or
+   pending list. Original colours/brightness, uncropped. Only the
+   small transparent CCBD logo sits on top; no white fade. Snowfall
+   canvas drops behind page content so no layer sits over posters. */
+.poster-wrap,.featured-media,.detail-poster,.ccbd-logo-stage,.poster-logo-frame,.poster-preview,.live-preview-media{background:#050505!important;background-image:none!important}
+.poster-wrap::before,.poster-wrap::after,.featured-media::before,.featured-media::after,
+.detail-poster::before,.detail-poster::after,.ccbd-logo-stage::before,.ccbd-logo-stage::after,
+.poster-logo-frame::before,.poster-logo-frame::after,.poster-preview::before,.poster-preview::after{content:none!important;display:none!important;background:none!important}
+.poster-img,.detail-poster img,.featured-media img,.ccbd-logo-stage>img,.poster-logo-frame>img,
+.poster-preview img,.pending-poster,.live-preview-media img{
+ opacity:1!important;filter:none!important;-webkit-filter:none!important;
+ mix-blend-mode:normal!important;object-fit:contain!important;background:#050505!important}
+.poster-watermark,.poster-watermark img,.ccbd-logo-drag,.ccbd-logo-drag img{
+ background:transparent!important;border:0!important;box-shadow:none!important;
+ filter:none!important;backdrop-filter:none!important;opacity:1!important}
+#limeParticles{z-index:0!important}
+body>main,body>footer{position:relative;z-index:1}
+#adminPortal{position:relative;z-index:1}
 </style>
 </head>
 <body>
@@ -2570,7 +2607,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <div class="stats" id="stats" role="group" aria-label="Filter competitions: all listed, in Bangladesh, international, or registration open now"></div>
 </div></div>
 <div class="trust-strip"><div class="wrap trust-inner">
-<div class="trust-label">Competitions listed from campuses like<span lang="bn">Competitions listed from campuses like</span></div>
+<div class="trust-label">Competitions listed from campuses like</div>
 <button class="trust-chip" type="button" data-quick-search="SU" aria-pressed="false">SU · Sonargaon University</button>
 <button class="trust-chip" type="button" data-quick-search="DUET" aria-pressed="false">DUET</button>
 <button class="trust-chip" type="button" data-quick-search="BUBT" aria-pressed="false">BUBT</button>
@@ -2599,7 +2636,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <p class="count" id="count" aria-live="polite"></p>
 <div id="ambassadorCodes" hidden></div>
 <div class="grid" id="grid"></div>
-<div class="empty" id="empty" hidden><strong id="emptyTitle">No competition found / <span lang="bn">No competition found</span></strong><p id="emptyText">Try a different word — for example SU, DUET, Truss, Quiz, Paper Tower or Robotics — or clear the search to see every competition. <span lang="bn">Try another word, or clear the search to see all competitions.</span></p><button class="btn btn-navy" id="clearBtn" type="button">Clear search / <span lang="bn">Clear search</span></button></div>
+<div class="empty" id="empty" hidden><strong id="emptyTitle">No competition found</strong><p id="emptyText">Try a different word — for example SU, DUET, Truss, Quiz, Paper Tower or Robotics — or clear the search to see every competition.</p><button class="btn btn-navy" id="clearBtn" type="button">Clear search</button></div>
 </div></section>
 
 <section id="robotics" class="flush" aria-labelledby="robotics-title"><div class="wrap">
@@ -5373,11 +5410,12 @@ function updateSubmitMode(){
  var btn=document.getElementById("submitBtn"),note=document.getElementById("submitModeNote");
  if(supabaseConfigured()){
   btn.textContent="Submit for admin approval";
-  note.textContent="Submit করলে post-টি pending হিসেবে Admin-এর কাছে যাবে। Approve না হওয়া পর্যন্ত visitor-রা এটি দেখতে পাবে না।";
+  note.textContent="On submit, the post goes to Admin as pending. Visitors cannot see it until it is approved.";
  }else{
   btn.textContent="Prepare pending submission summary";
-  note.textContent="Backend এখনো connect করা হয়নি, তাই এই form এখন একটি copyable summary তৈরি করবে। Summary-টি Campus Competition team-কে পাঠালে যাচাইয়ের পর প্রকাশ করা হবে।";
+  note.textContent="The backend is not connected yet, so this form will prepare a copyable summary. Send the summary to the Campus Competition team and it will be published after verification.";
  }
+ if(window.CCBD_REFRESH_LANG)window.CCBD_REFRESH_LANG();
 }
 async function loadBackend(){
  updateSubmitMode();
@@ -5397,6 +5435,7 @@ async function loadBackend(){
  await loadSponsors();
  if(problems.length){
   document.getElementById("submitModeNote").textContent="Backend is connected, but "+problems.join(" and ")+" could not load. Showing the manual list; please try again later.";
+  if(window.CCBD_REFRESH_LANG)window.CCBD_REFRESH_LANG();
  }
 }
 
@@ -5414,8 +5453,8 @@ function validatePosterFile(file){
  if(!file)return "";
  var allowed=["image/jpeg","image/png","image/webp"];
  var name=String(file.name||"").toLowerCase();
- if(allowed.indexOf(file.type)===-1&&!/\.(jpg|jpeg|png|webp)$/.test(name))return "Poster শুধু JPG, PNG বা WEBP হতে হবে।";
- if(file.size>5*1024*1024)return "Poster 5 MB-এর বেশি হতে পারবে না। ছবিটা ছোট করে আবার দিন।";
+ if(allowed.indexOf(file.type)===-1&&!/\.(jpg|jpeg|png|webp)$/.test(name))return "The poster must be JPG, PNG or WEBP.";
+ if(file.size>5*1024*1024)return "The poster cannot be larger than 5 MB. Please make the image smaller and try again.";
  return "";
 }
 function setSubmitStatus(message,type){
@@ -5426,22 +5465,22 @@ function setSubmitStatus(message,type){
 function resetPosterPreview(message){
  if(submitPreviewObjectUrl){URL.revokeObjectURL(submitPreviewObjectUrl);submitPreviewObjectUrl=""}
  posterPreview.classList.remove("has-image");
- posterPreview.innerHTML="<span>"+esc(message||"Poster preview এখানে দেখাবে")+"<br><small>Upload a poster or paste a poster image URL below.</small></span>";
+ posterPreview.innerHTML="<span>"+esc(message||"Poster preview will appear here")+"<br><small>Upload a poster or paste a poster image URL below.</small></span>";
  var media=document.getElementById("livePreviewMedia");
- if(media)media.innerHTML='<span lang="bn">Poster দিলে এখানে দেখাবে</span>';
+ if(media)media.innerHTML='<span>It will appear here once you add a poster</span>';
 }
 function showPosterPreview(src,caption){
  src=safeImageUrl(src);
- if(!src){resetPosterPreview("Poster URL-টি http:// বা https:// দিয়ে শুরু হতে হবে।");return}
+ if(!src){resetPosterPreview("The poster URL must start with http:// or https://.");return}
  posterPreview.classList.add("has-image");
  posterPreview.innerHTML='<div class="poster-preview-inner"><span class="poster-logo-frame"><img id="posterPreviewImg" src="'+esc(src)+'" alt="Selected competition poster preview" decoding="async">'+posterWatermarkHTML()+'</span><p class="note poster-preview-caption">'+esc(caption||"Poster preview")+' · CCBD logo poster-এর corner-এ auto বসবে</p></div>';
  var img=document.getElementById("posterPreviewImg");
- img.onerror=function(){resetPosterPreview("এই poster image-টি load করা যায়নি। সরাসরি ছবির link দিন অথবা ছবি upload করুন।")};
+ img.onerror=function(){resetPosterPreview("This poster image could not be loaded. Give a direct image link or upload the image.")};
  var media=document.getElementById("livePreviewMedia");
  if(media){
   media.innerHTML='<span class="poster-logo-frame"><img src="'+esc(src)+'" alt="Poster preview" decoding="async">'+posterWatermarkHTML()+'</span>';
   var liveImg=media.querySelector("img");
-  if(liveImg)liveImg.onerror=function(){media.innerHTML='<span lang="bn">Poster load করা যায়নি</span>'};
+  if(liveImg)liveImg.onerror=function(){media.innerHTML='<span>The poster could not be loaded</span>'};
  }
 }
 posterFileInput.addEventListener("change",function(){
@@ -5452,14 +5491,14 @@ posterFileInput.addEventListener("change",function(){
  if(error){posterFileInput.value="";resetPosterPreview();setSubmitStatus(error,"error");return}
  if(submitPreviewObjectUrl)URL.revokeObjectURL(submitPreviewObjectUrl);
  submitPreviewObjectUrl=URL.createObjectURL(file);
- showPosterPreview(submitPreviewObjectUrl,file.name+" · "+formatBytes(file.size)+" · pending approval-এর আগে public হবে না");
+ showPosterPreview(submitPreviewObjectUrl,file.name+" · "+formatBytes(file.size)+" · not public before pending approval");
 });
 posterUrlInput.addEventListener("input",function(){
  if(posterFileInput.files&&posterFileInput.files.length)return;
  var url=safeUrl(posterUrlInput.value);
  if(!posterUrlInput.value.trim()){resetPosterPreview();return}
  if(!url){resetPosterPreview("Poster URL-টি http:// বা https:// দিয়ে শুরু হতে হবে।");return}
- showPosterPreview(url,"Poster URL preview · pending approval-এর আগে public হবে না");
+ showPosterPreview(url,"Poster URL preview · not public before pending approval");
 });
 function syncAmbassadorSubmitFields(){
  var select=document.getElementById("f-ambassador-open");
@@ -5493,7 +5532,7 @@ function renumberSegmentRows(){
  });
  var filled=collectSegmentRows().filter(function(seg){return seg.name}).length;
  document.getElementById("segmentCount").textContent=filled
-  ?filled+"টা segment যোগ হয়েছে":"Add segments above if any (optional)";
+  ?filled+" segment(s) added":"Add segments above if any (optional)";
  document.getElementById("addSegmentBtn").disabled=rows.length>=12;
 }
 function addSegmentRow(){
@@ -5607,33 +5646,33 @@ function collectSubmission(form){
    Runs before anything is summarised or sent to the backend. */
 function validateSubmission(v){
  var errors=[];
- if(!v.name)errors.push({field:"name",message:"Competition-এর নাম লিখুন।"});
- if(!v.organiser)errors.push({field:"organiser",message:"Organiser / আয়োজকের নাম লিখুন।"});
- if(!v.submitterName)errors.push({field:"submitterName",message:"আপনার নাম লিখুন, যাতে Admin যাচাই করতে পারে।"});
+ if(!v.name)errors.push({field:"name",message:"Please write the competition name."});
+ if(!v.organiser)errors.push({field:"organiser",message:"Please write the organiser name."});
+ if(!v.submitterName)errors.push({field:"submitterName",message:"Please write your name so Admin can verify."});
  if(!v.submitterContact){
-  errors.push({field:"submitterContact",message:"আপনার email বা phone number লিখুন।"});
+  errors.push({field:"submitterContact",message:"Please write your email or phone number."});
  }else if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.submitterContact)&&v.submitterContact.replace(/\D/g,"").length<7){
-  errors.push({field:"submitterContact",message:"সঠিক email অথবা অন্তত 7 digit-এর phone number লিখুন।"});
+  errors.push({field:"submitterContact",message:"Please write a correct email or a phone number of at least 7 digits."});
  }
- if(v.link&&!safeUrl(v.link))errors.push({field:"link",message:"Official link-টি http:// বা https:// দিয়ে শুরু হতে হবে।"});
- if(v.facebookPage&&!isFacebookUrl(v.facebookPage))errors.push({field:"facebookPage",message:"Facebook page-এর link-টি https://www.facebook.com/ দিয়ে শুরু হতে হবে। Personal profile-এর link দেবেন না।"});
+ if(v.link&&!safeUrl(v.link))errors.push({field:"link",message:"The official link must start with http:// or https://."});
+ if(v.facebookPage&&!isFacebookUrl(v.facebookPage))errors.push({field:"facebookPage",message:"The Facebook page link must start with https://www.facebook.com/. Do not give a personal profile link."});
  var seenSegments={};
  (v.segmentRows||[]).forEach(function(seg){
   if(!seg.name&&(seg.fee||seg.prize||seg.link)){
-   errors.push({field:seg.nameInput.id,input:seg.nameInput,message:"এই segment-এর নাম লিখুন, অথবা fee/prize/link মুছে ফেলুন।"});
+   errors.push({field:seg.nameInput.id,input:seg.nameInput,message:"Please write this segment name, or remove its fee/prize/link."});
   }
   if(seg.name&&seenSegments[seg.name.toLowerCase()]){
-   errors.push({field:seg.nameInput.id,input:seg.nameInput,message:"“"+seg.name+"” segment-টি আগেই যোগ করা হয়েছে — প্রতিটা segment একবারই দিন।"});
+   errors.push({field:seg.nameInput.id,input:seg.nameInput,message:"The \u201C"+seg.name+"\u201D segment is already added — give each segment only once."});
   }
   if(seg.name)seenSegments[seg.name.toLowerCase()]=true;
   if(seg.link&&!safeHttpUrl(seg.link)){
-   errors.push({field:seg.linkInput.id,input:seg.linkInput,message:"Segment register link-টি http:// বা https:// দিয়ে শুরু হতে হবে।"});
+   errors.push({field:seg.linkInput.id,input:seg.linkInput,message:"The segment register link must start with http:// or https://."});
   }
  });
- if(v.posterUrl&&!safeUrl(v.posterUrl))errors.push({field:"posterUrl",message:"Poster URL-টি http:// বা https:// দিয়ে শুরু হতে হবে।"});
- if(v.ambassadorOpen&&v.ambassadorApplyLink&&!safeHttpUrl(v.ambassadorApplyLink))errors.push({field:"ambassadorApplyLink",message:"Ambassador apply link-টি http:// বা https:// দিয়ে শুরু হতে হবে।"});
- if(v.ambassadorOpen&&!v.ambassadorApplyLink&&!v.facebookPage)errors.push({field:"ambassadorApplyLink",message:"Ambassador নিলে apply link দিন, অথবা উপরে Facebook page-এর link দিন — নাহলে আগ্রহীরা আবেদন করতে পারবে না।"});
- if(v.promoCode&&!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(v.promoCode))errors.push({field:"promoCode",message:"Promo code-এ শুধু English letter, number, hyphen (-) ও underscore (_) ব্যবহার করুন।"});
+ if(v.posterUrl&&!safeUrl(v.posterUrl))errors.push({field:"posterUrl",message:"The poster URL must start with http:// or https://."});
+ if(v.ambassadorOpen&&v.ambassadorApplyLink&&!safeHttpUrl(v.ambassadorApplyLink))errors.push({field:"ambassadorApplyLink",message:"The ambassador apply link must start with http:// or https://."});
+ if(v.ambassadorOpen&&!v.ambassadorApplyLink&&!v.facebookPage)errors.push({field:"ambassadorApplyLink",message:"If hiring ambassadors, give the apply link, or give the Facebook page link above — otherwise interested students cannot apply."});
+ if(v.promoCode&&!/^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(v.promoCode))errors.push({field:"promoCode",message:"Use only English letters, numbers, hyphen (-) and underscore (_) in the promo code."});
  var fileError=validatePosterFile(v.posterFile);
  if(fileError)errors.push({field:"posterFile",message:fileError});
  return errors;
@@ -5707,7 +5746,7 @@ function refreshFieldErrors(form){
  });
  markSubmitErrorSections(form);
  if(!form.querySelector('[aria-invalid="true"]')){
-  setSubmitStatus("সব ঠিক আছে — লাল warning চলে গেছে। এখন Submit for admin approval চাপতে পারবেন।","success");
+  setSubmitStatus("All good — the red warning is gone. You can now press Submit for admin approval.","success");
  }
 }
 function buildSummary(v,modeLine){
@@ -5755,7 +5794,7 @@ function readFileAsDataUrl(file){
  return new Promise(function(resolve,reject){
   var reader=new FileReader();
   reader.onload=function(){resolve(String(reader.result||""))};
-  reader.onerror=function(){reject(new Error("Poster file-টি পড়া যায়নি। অন্য ছবি দিয়ে চেষ্টা করুন।"))};
+  reader.onerror=function(){reject(new Error("The poster file could not be read. Please try another image."))};
   reader.readAsDataURL(file);
  });
 }
@@ -5765,7 +5804,7 @@ async function posterFileToStoredValue(file){
  var img=new Image();
  await new Promise(function(resolve,reject){
   img.onload=resolve;
-  img.onerror=function(){reject(new Error("Poster ছবিটি খোলা যায়নি। JPG, PNG বা WEBP ছবি দিন।"))};
+  img.onerror=function(){reject(new Error("The poster image could not be opened. Please give a JPG, PNG or WEBP image."))};
   img.src=original;
  });
  function encode(maxSide,quality){
@@ -5780,7 +5819,7 @@ async function posterFileToStoredValue(file){
  }
  var stored=encode(1400,0.85);
  if(stored.length>1800000)stored=encode(1000,0.75);
- if(stored.length>1800000)throw new Error("Poster ছবিটি অনেক বড়। ছোট size-এর ছবি দিন অথবা Poster image URL ব্যবহার করুন।");
+ if(stored.length>1800000)throw new Error("The poster image is too large. Please give a smaller image or use the Poster image URL.");
  return stored;
 }
 async function submitToSupabase(v){
@@ -5820,7 +5859,7 @@ document.getElementById("submitForm").addEventListener("submit",async function(e
  var form=e.target,v=collectSubmission(form),btn=document.getElementById("submitBtn");
  var errors=validateSubmission(v);
  if(errors.length){
-  setSubmitStatus("কয়েকটি তথ্য ঠিক করতে হবে: "+errors.map(function(x){return x.message}).join(" "),"error");
+  setSubmitStatus("A few details need fixing: "+errors.map(function(x){return x.message}).join(" "),"error");
   showFieldErrors(form,errors);
   return;
  }
@@ -5829,16 +5868,16 @@ document.getElementById("submitForm").addEventListener("submit",async function(e
  btn.textContent=supabaseConfigured()?"Sending for approval…":"Preparing summary…";
  try{
   if(supabaseConfigured()){
-   setSubmitStatus("Pending submission পাঠানো হচ্ছে… poster থাকলে সেটি pending post-এর সাথেই Admin-এর কাছে যাবে, public হবে না।","");
+   setSubmitStatus("Sending the pending submission… if there is a poster it will go to Admin with the pending post and will not be public.","");
    await submitToSupabase(v);
    notifyTelegram("submission",v.name,"",v.promoCode||("CC-"+(slugify(v.name)||"event").toUpperCase()));
    summaryText=buildSummary(v,"Received by backend as pending. It is not public yet.");
-   setSubmitStatus("ধন্যবাদ! আপনার competition-টি pending হিসেবে পৌঁছেছে — এখনই public হয়নি। পরের ধাপ: Admin poster, segment, fee, deadline ও link যাচাই করবে; Approve করলেই card website-এ প্রকাশ হবে। তথ্যে ভুল থাকলে Admin আপনার দেওয়া contact-এ জানাবে।","success");
+   setSubmitStatus("Thank you! Your competition has arrived as pending — it is not public yet. Next step: Admin will verify the poster, segments, fee, deadline and links; once approved, the card will be published on the website. If anything is wrong, Admin will contact you on the contact you gave.","success");
    form.reset();resetPosterPreview();syncAmbassadorSubmitFields();
    resetSegmentRows();updateSubmitProgress();updateLivePreview();
   }else{
    summaryText=buildSummary(v,"Manual mode summary — send this summary and the poster file to the Campus Competition team for approval.");
-   setSubmitStatus("Pending summary তৈরি হয়েছে। এটি copy করে poster file-সহ Campus Competition team-কে পাঠান। যাচাই ও Approve হওয়ার আগে website-এ প্রকাশ হবে না।","success");
+   setSubmitStatus("The pending summary is ready. Copy it and send it with the poster file to the Campus Competition team. It will not be published on the website before verification and approval.","success");
   }
   document.getElementById("summaryOut").textContent=summaryText;
   document.getElementById("copyBtn").disabled=false;
@@ -5847,7 +5886,7 @@ document.getElementById("submitForm").addEventListener("submit",async function(e
   summaryText=buildSummary(v,"Backend submit failed; keep this summary and try again.");
   document.getElementById("summaryOut").textContent=summaryText;
   document.getElementById("copyBtn").disabled=false;
-  setSubmitStatus("Submit করা যায়নি: "+err.message+"। Summary-টি copy করে রাখুন এবং পরে আবার চেষ্টা করুন।","error");
+  setSubmitStatus("Could not submit: "+err.message+". Please copy the summary and try again later.","error");
  }finally{
   btn.disabled=false;form.removeAttribute("aria-busy");updateSubmitMode();
  }
@@ -5866,7 +5905,7 @@ document.getElementById("copyBtn").onclick=function(){
  function manual(){
   var range=document.createRange();range.selectNodeContents(document.getElementById("summaryOut"));
   var selection=window.getSelection();selection.removeAllRanges();selection.addRange(range);
-  btn.textContent="Summary selected — copy করুন";
+  btn.textContent="Summary selected — please copy";
  }
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(summaryText).then(done,manual)}
  else manual();
@@ -7638,7 +7677,15 @@ var lang="en";
 try{lang=localStorage.getItem(KEY)==="bn"?"bn":"en"}catch(e){}
 var BN_DIGITS={"0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯"};
 var PHRASES=[
-["Submit for admin approval","অ্যাডমিন অনুমোদনের জন্য পাঠান"],["Not published directly — Admin approval first","সরাসরি প্রকাশ হবে না — আগে অ্যাডমিন অনুমোদন"],["Event info","ইভেন্টের তথ্য"],["Segments & links","সেগমেন্ট ও লিংক"],["Contact & submit","যোগাযোগ ও পাঠান"],["Add another segment","আরেকটি সেগমেন্ট যোগ করুন"],["Live preview","লাইভ প্রিভিউ"],["Submission summary","জমার সারসংক্ষেপ"],["How approval works","অনুমোদন কীভাবে হয়"],["Copy summary","সারসংক্ষেপ কপি করুন"],
+["Submit for admin approval","অ্যাডমিন অনুমোদনের জন্য পাঠান"],
+["On submit, the post goes to Admin as pending. Visitors cannot see it until it is approved.","পাঠালে পোস্টটি পেন্ডিং হিসেবে অ্যাডমিনের কাছে যাবে। অনুমোদনের আগে দর্শকরা এটি দেখতে পাবে না।"],
+["The backend is not connected yet, so this form will prepare a copyable summary. Send the summary to the Campus Competition team and it will be published after verification.","ব্যাকএন্ড এখনো সংযুক্ত হয়নি, তাই এই ফর্ম একটি কপি করার মতো সারসংক্ষেপ তৈরি করবে। সারসংক্ষেপটি ক্যাম্পাস প্রতিযোগিতা টিমকে পাঠালে যাচাইয়ের পর প্রকাশ করা হবে।"],
+["Prepare pending submission summary","পেন্ডিং জমার সারসংক্ষেপ তৈরি করুন"],
+["Backend is connected, but","ব্যাকএন্ড সংযুক্ত আছে, কিন্তু"],["could not load. Showing the manual list; please try again later.","লোড করা যায়নি। ম্যানুয়াল তালিকা দেখানো হচ্ছে; পরে আবার চেষ্টা করুন।"],["maintenance setting","রক্ষণাবেক্ষণ সেটিং"],["sponsors","স্পনসর"],
+["Your post will","আপনার পোস্ট"],["not","না"],["appear publicly immediately. It stays","সঙ্গে সঙ্গে সবার সামনে আসবে না। এটি থাকে"],
+["pending","পেন্ডিং"],["and is published only after admin approval.","এবং শুধু অ্যাডমিন অনুমোদনের পরই প্রকাশ হয়।"],
+["Competitions listed from campuses like","যেসব ক্যাম্পাসের প্রতিযোগিতা এখানে পাবেন"],
+["segment(s) added","টি সেগমেন্ট যোগ হয়েছে"],["Not published directly — Admin approval first","সরাসরি প্রকাশ হবে না — আগে অ্যাডমিন অনুমোদন"],["Event info","ইভেন্টের তথ্য"],["Segments & links","সেগমেন্ট ও লিংক"],["Contact & submit","যোগাযোগ ও পাঠান"],["Add another segment","আরেকটি সেগমেন্ট যোগ করুন"],["Live preview","লাইভ প্রিভিউ"],["Submission summary","জমার সারসংক্ষেপ"],["How approval works","অনুমোদন কীভাবে হয়"],["Copy summary","সারসংক্ষেপ কপি করুন"],
 ["How it works","কীভাবে কাজ করে"],["How do I register","কীভাবে রেজিস্ট্রেশন করবো"],["For organisers","আয়োজকদের জন্য"],["Submit a competition","প্রতিযোগিতা পাঠান"],["Frequently asked questions","সাধারণ প্রশ্ন"],["Questions","সাধারণ প্রশ্ন"],
 ["Huawei ICT Competition","হুয়াওয়ে আইসিটি প্রতিযোগিতা"],["Huawei ICT Academy","হুয়াওয়ে আইসিটি অ্যাকাডেমি"],["Huawei","হুয়াওয়ে"],
 ["National Geographic Slingshot Challenge","ন্যাশনাল জিওগ্রাফিক স্লিংশট চ্যালেঞ্জ"],["National Geographic Society","ন্যাশনাল জিওগ্রাফিক সোসাইটি"],["National Geographic","ন্যাশনাল জিওগ্রাফিক"],["Slingshot","স্লিংশট"],
@@ -7900,7 +7947,7 @@ function init(){
  obs.observe(document.body,{childList:true,subtree:true,characterData:true});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
-window.CCBD_SET_LANG=setLang;
+window.CCBD_SET_LANG=setLang;window.CCBD_REFRESH_LANG=refresh;
 })();
 
 </script>
