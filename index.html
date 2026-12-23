@@ -2527,6 +2527,16 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 #limeParticles{z-index:0!important}
 body>main,body>footer{position:relative;z-index:1}
 #adminPortal{position:relative;z-index:1}
+
+/* FIX5 2026-12-24: logo x/y are poster-relative, never container-relative.
+   A mark stays invisible until it has been measured against the actual
+   rendered poster rectangle, so a position saved while the main grid is
+   hidden behind Admin can never flash/stick at the letterbox corner. */
+.poster-watermark:not(.ccbd-placed){opacity:0!important}
+.poster-watermark.ccbd-placed{opacity:1!important}
+.ccbd-logo-drag:not(.ccbd-placed){opacity:0!important}
+.ccbd-logo-drag.ccbd-placed{opacity:1!important}
+.ccbd-logo-stage>img{height:auto!important}
 </style>
 </head>
 <body>
@@ -3986,8 +3996,11 @@ function ccbdCleanLogoPos(v){
  var mode=(v.mode==="below"||v.mode==="none")?v.mode:"on";
  var hasXY=isFinite(v.x)&&isFinite(v.y);
  if(!hasXY&&mode==="on")return undefined; /* old {x,y} entries keep working */
+ /* FIX5 migration: every stored {x,y} (baked defaults, old Supabase
+    rows, pending local edits) is interpreted the same way — a fraction
+    across the actual rendered poster image, not its letterbox box. */
  var out={x:hasXY?Math.min(1,Math.max(0,Number(v.x))):1,
-          y:hasXY?Math.min(1,Math.max(0,Number(v.y))):1};
+          y:hasXY?Math.min(1,Math.max(0,Number(v.y))):1,rel:"poster"};
  if(mode!=="on")out.mode=mode;
  return out;
 }
@@ -4029,7 +4042,14 @@ function ccbdApplyLogoPositionsToPage(){
        so the logo landed in the wrong spot until the next refresh. */
     if(!mark._ccbdLoadWait){mark._ccbdLoadWait=true;
      pimg.addEventListener("load",function(){mark._ccbdLoadWait=false;ccbdPositionWatermark(mark)},{once:true});}
-   }else if(typeof ccbdPositionWatermark==="function")ccbdPositionWatermark(mark);
+   }else if(typeof ccbdPositionWatermark==="function"){
+    /* While Admin dashboard is open the main grid is hidden and every
+       rect measures 0. ccbdPositionWatermark then defers (needs-position)
+       instead of pinning the logo to the letterbox corner; it is
+       re-measured when Admin closes / the card becomes visible. */
+    ccbdPositionWatermark(mark);
+    if(typeof ccbdObserveWatermark==="function")ccbdObserveWatermark(mark);
+   }
   }else if(mark.hasAttribute("data-ccbd-manual")){
    /* Reset to auto: drop manual spot and let the emptiest-corner scan re-place it. */
    mark.removeAttribute("data-ccbd-manual");
@@ -4112,7 +4132,7 @@ function ccbdQueueLogoSync(){
 }
 function ccbdSaveLogoMode(id,mode){
  var cur=ccbdLogoPositions()[String(id)]||{x:1,y:1};
- var value={x:cur.x,y:cur.y};
+ var value={x:cur.x,y:cur.y,rel:"poster"};
  if(mode==="below"||mode==="none")value.mode=mode;
  ccbdLogoPending[String(id)]=value;
  ccbdPersistLogoPending();
@@ -4124,7 +4144,7 @@ function ccbdSaveLogoMode(id,mode){
 }
 function ccbdSaveLogoPosition(id,x,y){
  if(x!==null&&(!isFinite(x)||!isFinite(y)))return ccbdLogoPending; /* broken poster geometry must not save NaN as a reset */
- var value=x===null?null:{x:Math.round(Math.min(1,Math.max(0,x))*1000)/1000,y:Math.round(Math.min(1,Math.max(0,y))*1000)/1000};
+ var value=x===null?null:{x:Math.round(Math.min(1,Math.max(0,x))*1000)/1000,y:Math.round(Math.min(1,Math.max(0,y))*1000)/1000,rel:"poster"};
  ccbdLogoPending[String(id)]=value;
  ccbdPersistLogoPending();
  ccbdLogoRemoteGen++;
@@ -4255,32 +4275,162 @@ function ccbdAnalysePoster(src,avoidBottomRight){
  });
  return ccbdSpotCache[src];
 }
+/* ---- FIX5 shared poster-relative logo geometry ----
+   One coordinate system everywhere (Admin stage, card, Details,
+   Featured): x/y are fractions of the logo's travel range inside the
+   ACTUAL rendered poster image rectangle — the object-fit:contain
+   content box — never the stage/card letterbox container. x=0 is the
+   poster's left edge (plus a small proportional inset), x=1 its right
+   edge; same for y top/bottom. A portrait Jessup poster centred in a
+   wide card and the same poster full-width in Admin therefore map
+   bottom-right to bottom-right exactly. */
+function ccbdClamp01(v){v=Number(v);return isFinite(v)?Math.min(1,Math.max(0,v)):0}
+function ccbdLogoInset(rect){
+ return Math.max(4,Math.min(10,(rect&&rect.width||0)*0.016));
+}
+function ccbdObjectPositionFraction(img){
+ var fx=.5,fy=.5;
+ try{
+  var raw=(window.getComputedStyle?getComputedStyle(img).objectPosition:"")||"50% 50%";
+  var toks=String(raw).trim().split(/\s+/);
+  var val=function(t,axis){
+   if(t==="left"||t==="top")return 0;
+   if(t==="right"||t==="bottom")return 1;
+   if(t==="center")return .5;
+   if(/%$/.test(t))return ccbdClamp01(parseFloat(t)/100);
+   return .5;
+  };
+  if(toks.length===1){fx=val(toks[0],"x");fy=.5}
+  else if(toks.length>=2){
+   /* Keyword pairs may arrive as "top left" etc. */
+   if(toks[0]==="top"||toks[0]==="bottom"){fy=val(toks[0],"y");fx=val(toks[1],"x")}
+   else{fx=val(toks[0],"x");fy=val(toks[1],"y")}
+  }
+ }catch(e){}
+ return {x:fx,y:fy};
+}
+function ccbdPosterContentRect(img,originRect){
+ if(!img||!img.naturalWidth||!img.naturalHeight)return null;
+ var ir=img.getBoundingClientRect();
+ if(!ir||ir.width<2||ir.height<2)return null; /* hidden behind Admin / dialog closed */
+ var fit="contain";
+ try{fit=(getComputedStyle(img).objectFit||"contain")}catch(e){}
+ var rw,rh;
+ if(fit==="fill"){rw=ir.width;rh=ir.height}
+ else{
+  var scale=(fit==="cover")
+   ?Math.max(ir.width/img.naturalWidth,ir.height/img.naturalHeight)
+   :Math.min(ir.width/img.naturalWidth,ir.height/img.naturalHeight);
+  rw=img.naturalWidth*scale;rh=img.naturalHeight*scale;
+ }
+ var pos=ccbdObjectPositionFraction(img);
+ var rx=(ir.left-(originRect?originRect.left:0))+(ir.width-rw)*pos.x;
+ var ry=(ir.top-(originRect?originRect.top:0))+(ir.height-rh)*pos.y;
+ return {x:rx,y:ry,left:rx,top:ry,width:rw,height:rh,right:rx+rw,bottom:ry+rh};
+}
+function ccbdLogoPointFromXY(pos,rect,markW,markH,inset){
+ inset=(inset==null?ccbdLogoInset(rect):inset);
+ var travelX=Math.max(0,rect.width-markW-inset*2);
+ var travelY=Math.max(0,rect.height-markH-inset*2);
+ return {
+  left:rect.x+inset+ccbdClamp01(pos&&pos.x)*travelX,
+  top:rect.y+inset+ccbdClamp01(pos&&pos.y)*travelY,
+  inset:inset,travelX:travelX,travelY:travelY
+ };
+}
+function ccbdLogoXYFromPoint(clientX,clientY,viewportRect,markW,markH,inset){
+ /* viewportRect: poster content rect in client coordinates. */
+ inset=(inset==null?ccbdLogoInset(viewportRect):inset);
+ var travelX=Math.max(1,viewportRect.width-markW-inset*2);
+ var travelY=Math.max(1,viewportRect.height-markH-inset*2);
+ return {
+  x:ccbdClamp01((clientX-viewportRect.x-inset-markW/2)/travelX),
+  y:ccbdClamp01((clientY-viewportRect.y-inset-markH/2)/travelY),
+  rel:"poster"
+ };
+}
+if(typeof window!=="undefined"){
+ window.__ccbdLogoGeometry={
+  posterContentRect:ccbdPosterContentRect,
+  pointFromXY:ccbdLogoPointFromXY,
+  xyFromPoint:ccbdLogoXYFromPoint,
+  inset:ccbdLogoInset
+ };
+}
 function ccbdPositionWatermark(mark){
- var parent=mark.parentElement;if(!parent)return;
+ var parent=mark.parentElement;if(!parent)return false;
  var spotId=mark.getAttribute("data-ccbd-spot")||"br";
  var spot=CCBD_SPOTS.filter(function(x){return x.id===spotId})[0]||{x:1,y:1};
  var img=parent.querySelector(":scope > img");
  var parentRect=parent.getBoundingClientRect();
- var rx=0,ry=0,rw=parentRect.width,rh=parentRect.height;
- if(img&&img.naturalWidth&&img.naturalHeight){
-  var ir=img.getBoundingClientRect();
-  var scale=Math.min(ir.width/img.naturalWidth,ir.height/img.naturalHeight);
-  rw=img.naturalWidth*scale;rh=img.naturalHeight*scale;
-  rx=(ir.left-parentRect.left)+(ir.width-rw)/2;
-  ry=(ir.top-parentRect.top)+(ir.height-rh)/2;
+ var mw=mark.offsetWidth||0,mh=mark.offsetHeight||0;
+ if(!parentRect||parentRect.width<2||parentRect.height<2||!mw||!mh){
+  /* Hidden (Admin dashboard over the grid, closed dialog, filtered
+     out): do NOT guess from a 0-size letterbox. Stay invisible and
+     re-measure as soon as the card is visible again. */
+  mark.setAttribute("data-ccbd-needs-position","1");
+  mark.classList.remove("ccbd-placed");
+  if(typeof ccbdObserveWatermark==="function")ccbdObserveWatermark(mark);
+  return false;
  }
- var inset=parent.closest(".detail-poster")?10:6;
- var mw=mark.offsetWidth||26,mh=mark.offsetHeight||26;
+ var rect;
+ if(img){
+  if(!(img.complete&&img.naturalWidth&&img.naturalHeight)){
+   mark.setAttribute("data-ccbd-needs-position","1");
+   mark.classList.remove("ccbd-placed");
+   if(!mark._ccbdLoadWait){mark._ccbdLoadWait=true;
+    img.addEventListener("load",function(){mark._ccbdLoadWait=false;ccbdPositionWatermark(mark)},{once:true});}
+   return false;
+  }
+  rect=ccbdPosterContentRect(img,parentRect);
+  if(!rect){
+   mark.setAttribute("data-ccbd-needs-position","1");
+   mark.classList.remove("ccbd-placed");
+   if(typeof ccbdObserveWatermark==="function")ccbdObserveWatermark(mark);
+   return false;
+  }
+ }else{
+  /* Generated poster (no image): the generated poster box is the poster. */
+  rect={x:0,y:0,left:0,top:0,width:parentRect.width,height:parentRect.height,
+        right:parentRect.width,bottom:parentRect.height};
+ }
  var manual=mark.getAttribute("data-ccbd-manual");
  var fx=spot.x,fy=spot.y;
  if(manual){var mp=manual.split(",");fx=parseFloat(mp[0]);fy=parseFloat(mp[1]);
   if(!isFinite(fx))fx=spot.x;if(!isFinite(fy))fy=spot.y;}
- var left=rx+inset+fx*Math.max(0,rw-mw-inset*2);
- var top=ry+inset+fy*Math.max(0,rh-mh-inset*2);
- mark.style.left=Math.round(left)+"px";
- mark.style.top=Math.round(top)+"px";
+ var point=ccbdLogoPointFromXY({x:fx,y:fy},rect,mw,mh);
+ mark.style.left=Math.round(point.left)+"px";
+ mark.style.top=Math.round(point.top)+"px";
  mark.style.right="auto";mark.style.bottom="auto";
+ mark.removeAttribute("data-ccbd-needs-position");
  mark.classList.add("ccbd-placed");
+ return true;
+}
+var ccbdWatermarkObserver=null;
+function ccbdObserveWatermark(mark){
+ if(!mark||mark._ccbdObserved)return;
+ if(typeof IntersectionObserver==="undefined")return;
+ if(!ccbdWatermarkObserver){
+  ccbdWatermarkObserver=new IntersectionObserver(function(entries){
+   entries.forEach(function(en){
+    if(!en.isIntersecting)return;
+    var m=en.target;
+    if(m.hasAttribute("data-ccbd-needs-position")||m.hasAttribute("data-ccbd-manual")||m.hasAttribute("data-ccbd-spot"))
+     ccbdPositionWatermark(m);
+    else if(typeof ccbdPlaceWatermark==="function")ccbdPlaceWatermark(m);
+   });
+  },{rootMargin:"120px"});
+ }
+ mark._ccbdObserved=true;
+ ccbdWatermarkObserver.observe(mark);
+}
+function ccbdRepositionAllWatermarks(){
+ document.querySelectorAll(".poster-watermark").forEach(function(mark){
+  if(mark.hasAttribute("data-ccbd-manual")||mark.hasAttribute("data-ccbd-spot")||
+     mark.hasAttribute("data-ccbd-needs-position")||mark.classList.contains("ccbd-placed"))
+   ccbdPositionWatermark(mark);
+  ccbdObserveWatermark(mark);
+ });
 }
 function ccbdPlaceWatermark(mark){
  var modeId=mark.getAttribute("data-ccbd-event");
@@ -4321,14 +4471,28 @@ function ccbdPlaceWatermark(mark){
  }
 }
 function ccbdScanWatermarks(root){
- (root||document).querySelectorAll(".poster-watermark:not([data-ccbd-scan])").forEach(ccbdPlaceWatermark);
+ (root||document).querySelectorAll(".poster-watermark").forEach(function(mark){
+  ccbdObserveWatermark(mark);
+  if(!mark.hasAttribute("data-ccbd-scan"))ccbdPlaceWatermark(mark);
+  else if(mark.hasAttribute("data-ccbd-needs-position"))ccbdPositionWatermark(mark);
+ });
 }
 var ccbdResizeTimer=null;
 window.addEventListener("resize",function(){
  clearTimeout(ccbdResizeTimer);
- ccbdResizeTimer=setTimeout(function(){
-  document.querySelectorAll(".poster-watermark.ccbd-placed").forEach(ccbdPositionWatermark);
- },120);
+ ccbdResizeTimer=setTimeout(ccbdRepositionAllWatermarks,120);
+});
+window.addEventListener("orientationchange",function(){
+ setTimeout(ccbdRepositionAllWatermarks,250);
+});
+document.addEventListener("visibilitychange",function(){
+ if(!document.hidden)requestAnimationFrame(ccbdRepositionAllWatermarks);
+});
+window.addEventListener("focus",function(){
+ requestAnimationFrame(ccbdRepositionAllWatermarks);
+});
+window.addEventListener("pageshow",function(){
+ requestAnimationFrame(ccbdRepositionAllWatermarks);
 });
 if(window.MutationObserver){
  var ccbdScanQueued=false;
@@ -4937,6 +5101,8 @@ function render(){
  if(listSponsor&&cards.length)cards.splice(Math.min(3,cards.length),0,listSponsor);
  grid.innerHTML=cards.join("");
  emptyEl.hidden=list.length!==0;grid.hidden=list.length===0;
+ if(typeof ccbdScanWatermarks==="function")
+  requestAnimationFrame(function(){ccbdScanWatermarks(document)});
 }
 
 var dialog=document.getElementById("detailDialog"),detailBody=document.getElementById("detailBody"),lastScroll=0,lastOpener=null,suppressDetailRestore=false,detailFromDeepLink=false;
@@ -5085,6 +5251,8 @@ function openDetail(id,focusOfficial,fromDeepLink){
  +relatedEventsHTML(c)
  +'<div class="detail-actions"><button class="btn btn-line" type="button" id="backBtn2">← Back</button>'+link+officialLink+shareButtonHTML(c,false,"Share on Facebook")+copyLinkButtonHTML(c)+facebookButtonHTML(c)+'</div>';
  if(!dialog.open)dialog.showModal();
+ if(typeof ccbdScanWatermarks==="function")
+  requestAnimationFrame(function(){ccbdScanWatermarks(detailBody);ccbdRepositionAllWatermarks()});
  detailBody.scrollTop=0;
  document.getElementById("backBtn").focus();
  document.getElementById("backBtn").onclick=closeDetail;
@@ -6563,6 +6731,10 @@ function hideAdminPortal(){
  adminPortal.hidden=true;
  document.title=publicTitle;
  syncAdminView();
+ /* Positions saved while the grid was hidden behind Admin were
+    deferred, not guessed: measure them now against the real poster. */
+ if(typeof ccbdRepositionAllWatermarks==="function")
+  requestAnimationFrame(function(){ccbdRepositionAllWatermarks()});
  /* From the login card the website behind never moved, so its
     scroll stays as it was; from the dashboard, restore it. */
  if(wasDashboard){
@@ -7387,26 +7559,46 @@ function ccbdLogoStageRender(){
   +'<span class="ccbd-logo-drag" id="ccbdLogoDrag" title="Drag"><img src="'+esc(icon?icon.getAttribute("src"):"")+'" alt=""></span></div>';
  var stage=document.getElementById("ccbdLogoStage"),drag=document.getElementById("ccbdLogoDrag");
  var place=function(){
+  /* Same shared geometry as card/Details/Featured: measure the actual
+     rendered poster image rect inside the stage (stage border and any
+     letterbox excluded), never the stage container itself. */
   var r=stage.getBoundingClientRect(),img=stage.querySelector("img");
-  if(!img.naturalWidth||!img.naturalHeight)return;
-  var scale=Math.min(r.width/img.naturalWidth,r.height/img.naturalHeight);
-  var rw=img.naturalWidth*scale,rh=img.naturalHeight*scale;
-  var rx=(r.width-rw)/2,ry=(r.height-rh)/2,inset=6;
-  drag.style.left=Math.round(rx+inset+pos.x*Math.max(0,rw-drag.offsetWidth-inset*2))+"px";
-  drag.style.top=Math.round(ry+inset+pos.y*Math.max(0,rh-drag.offsetHeight-inset*2))+"px";
-  stage._ccbd={rx:rx,ry:ry,rw:rw,rh:rh,inset:inset};
+  if(!img||!img.naturalWidth||!img.naturalHeight)return false;
+  var rect=ccbdPosterContentRect(img,r);
+  if(!rect)return false;
+  var mw=drag.offsetWidth||40,mh=drag.offsetHeight||40;
+  var point=ccbdLogoPointFromXY(pos,rect,mw,mh);
+  drag.style.left=Math.round(point.left)+"px";
+  drag.style.top=Math.round(point.top)+"px";
+  drag.classList.add("ccbd-placed");
+  stage._ccbd={rect:rect,inset:point.inset};
+  return true;
  };
  var img=stage.querySelector("img");
- if(img.complete&&img.naturalWidth)place();else img.addEventListener("load",place,{once:true});
+ if(img.complete&&img.naturalWidth){place();requestAnimationFrame(place)}
+ else img.addEventListener("load",function(){place();requestAnimationFrame(place)},{once:true});
+ if(typeof ResizeObserver!=="undefined"){
+  var stageRO=new ResizeObserver(function(){
+   if(!stage.isConnected){stageRO.disconnect();return}
+   place();
+  });
+  stageRO.observe(stage);
+ }
  var dragging=false,dragMoved=false,dragStartPos=null;
  drag.addEventListener("pointerdown",function(e){dragging=true;dragMoved=false;dragStartPos={x:pos.x,y:pos.y};place();try{drag.setPointerCapture(e.pointerId)}catch(err){}e.preventDefault()});
  drag.addEventListener("pointermove",function(e){
-  if(!dragging||!stage._ccbd)return;
+  if(!dragging)return;
+  /* Re-measure on every move (scroll/resize safe) and convert the
+     pointer through the poster content rect in client coordinates —
+     the exact inverse of ccbdLogoPointFromXY used on the main site. */
+  var r=stage.getBoundingClientRect(),imgEl=stage.querySelector("img");
+  var rect=imgEl?ccbdPosterContentRect(imgEl,r):null;
+  if(!rect)return;
   dragMoved=true;
-  var r=stage.getBoundingClientRect(),g=stage._ccbd;
-  var x=(e.clientX-r.left-g.rx-g.inset-drag.offsetWidth/2)/Math.max(1,g.rw-drag.offsetWidth-g.inset*2);
-  var y=(e.clientY-r.top-g.ry-g.inset-drag.offsetHeight/2)/Math.max(1,g.rh-drag.offsetHeight-g.inset*2);
-  pos={x:Math.min(1,Math.max(0,x)),y:Math.min(1,Math.max(0,y))};place();
+  var viewportRect={x:r.left+rect.x,y:r.top+rect.y,width:rect.width,height:rect.height};
+  pos=ccbdLogoXYFromPoint(e.clientX,e.clientY,viewportRect,
+   drag.offsetWidth||40,drag.offsetHeight||40);
+  place();
  });
  var end=function(e){
   if(!dragging)return;dragging=false;
@@ -7417,7 +7609,11 @@ function ccbdLogoStageRender(){
   if(msg)msg.textContent="Save হচ্ছে: "+c.name+" — main website-এ সবার জন্য live করা হচ্ছে…";
   document.querySelectorAll('.poster-watermark[data-ccbd-event="'+CSS.escape(String(c.id))+'"]').forEach(function(mark){
    mark.setAttribute("data-ccbd-manual",pos.x+","+pos.y);
-   mark.setAttribute("data-ccbd-scan","1");ccbdPositionWatermark(mark);
+   mark.setAttribute("data-ccbd-scan","1");
+   /* Main grid is hidden behind Admin right now, so this defers and
+      re-measures on Admin close instead of sticking to a 0-size box. */
+   ccbdPositionWatermark(mark);
+   ccbdObserveWatermark(mark);
   });
  };
  drag.addEventListener("pointerup",end);
