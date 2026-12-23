@@ -2451,10 +2451,10 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 
 /* 4-column laptop grid (2026-12-23) — phone unchanged */
 @media(min-width:901px) and (max-width:1099px){
- .grid{grid-template-columns:repeat(3,1fr)}
+ #grid.grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
 }
 @media(min-width:1100px){
- .grid{grid-template-columns:repeat(4,1fr);gap:16px}
+ #grid.grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:16px}
  .card-body{padding:15px;gap:8px}
  .card h3{font-size:1.05rem}
  .org{font-size:.84rem}
@@ -2495,14 +2495,14 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <header><div class="wrap nav">
 <a class="brand" id="brandLink" href="#top" aria-label="Campus Competition Bangladesh home"><img class="brand-icon" src="logo.png" width="305" height="308" alt="" decoding="async"><span class="wordmark"><span class="wm-main"><span>Campus</span> <span class="wm-comp">Competition</span></span><span class="wm-sub">BANGLADESH</span><span class="wm-uni">UNIVERSITY • COLLEGE • SCHOOL</span></span></a>
 <form class="header-search" id="searchForm" role="search">
-<label class="topsearch-label" for="q">Find a competition <span lang="bn">/ প্রতিযোগিতা খুঁজুন</span></label>
+<label class="topsearch-label" for="q">Find a competition <span lang="bn"></span></label>
 <div class="topsearch-row">
 <div class="searchbox">
 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-<input type="search" id="q" placeholder="Search / খুঁজুন: SU, Truss..." aria-label="Search competitions by name, university or topic / নাম, বিশ্ববিদ্যালয় বা বিষয় দিয়ে প্রতিযোগিতা খুঁজুন" aria-controls="grid" autocomplete="off" enterkeyhint="search">
-<button class="clear-search" id="clearSearch" type="button" aria-label="Clear search / সার্চ মুছুন" hidden>×</button>
+<input type="search" id="q" placeholder="Search: SU, Truss..." aria-label="Search competitions by name, university or topic" aria-controls="grid" autocomplete="off" enterkeyhint="search">
+<button class="clear-search" id="clearSearch" type="button" aria-label="Clear search" hidden>×</button>
 </div>
-<button class="btn btn-amber search-submit" type="submit">Search <span lang="bn">খুঁজুন</span></button>
+<button class="btn btn-amber search-submit" type="submit">Search <span lang="bn"></span></button>
 </div>
 </form>
 <nav class="navlinks" aria-label="Main">
@@ -2510,7 +2510,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 </nav></div></header>
 
 <div class="maintenance" id="maintenanceScreen" hidden>
-<div><h1>Maintenance চলছে</h1><p>একটু পরে আবার আসুন।<br>We are updating Campus Competition and will be back soon.</p></div>
+<div><h1>Maintenance in progress</h1><p>Please come back shortly.<br>We are updating Campus Competition and will be back soon.</p></div>
 </div>
 
 <main id="top">
@@ -2567,7 +2567,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <div class="stats" id="stats" role="group" aria-label="Filter competitions: all listed, in Bangladesh, international, or registration open now"></div>
 </div></div>
 <div class="trust-strip"><div class="wrap trust-inner">
-<div class="trust-label">Competitions listed from campuses like<span lang="bn">যেসব ক্যাম্পাসের প্রতিযোগিতা এখানে পাবেন</span></div>
+<div class="trust-label">Competitions listed from campuses like<span lang="bn">Competitions listed from campuses like</span></div>
 <button class="trust-chip" type="button" data-quick-search="SU" aria-pressed="false">SU · Sonargaon University</button>
 <button class="trust-chip" type="button" data-quick-search="DUET" aria-pressed="false">DUET</button>
 <button class="trust-chip" type="button" data-quick-search="BUBT" aria-pressed="false">BUBT</button>
@@ -2586,7 +2586,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <div class="sec-head"><div><span class="sec-index">01 &mdash; Browse</span><h2 id="competitions-title">Competitions</h2><p class="sub">Use the search bar at the top to find an event by name, university or segment — Truss, Quiz, Paper Tower, Poster, CAD — then narrow it down with the filters below. The <strong>Campus Ambassador</strong> button shows only events whose organiser is hiring campus ambassadors. Open any card for the full details, or go straight to the organiser's registration page.</p></div></div>
 <div class="toolbar">
 <div class="searchrow">
-<select id="level" aria-label="Who can join"><option value="">All levels — সবার জন্য</option><option value="__bd">In Bangladesh</option><option value="International">International</option><option value="University">For University students</option><option value="College">For College students</option><option value="School">For School students</option><option value="School/College/University">All — School + College + University</option></select>
+<select id="level" aria-label="Who can join"><option value="">All levels — for everyone</option><option value="__bd">In Bangladesh</option><option value="International">International</option><option value="University">For University students</option><option value="College">For College students</option><option value="School">For School students</option><option value="School/College/University">All — School + College + University</option></select>
 <select id="statusSel" aria-label="Status"><option value="">All statuses</option><option value="open">Registration open</option><option value="closed">Registration closed</option><option value="soon">Upcoming</option><option value="done">Completed</option></select>
 <select id="sort" aria-label="Sort"><option value="date">Sort: event date</option><option value="prize">Sort: prize pool</option><option value="name">Sort: name</option></select>
 </div>
@@ -2596,7 +2596,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <p class="count" id="count" aria-live="polite"></p>
 <div id="ambassadorCodes" hidden></div>
 <div class="grid" id="grid"></div>
-<div class="empty" id="empty" hidden><strong id="emptyTitle">No competition found / <span lang="bn">কোনো প্রতিযোগিতা পাওয়া যায়নি</span></strong><p id="emptyText">Try a different word — for example SU, DUET, Truss, Quiz, Paper Tower or Robotics — or clear the search to see every competition. <span lang="bn">অন্য শব্দ দিয়ে চেষ্টা করুন, অথবা সার্চ মুছে সব প্রতিযোগিতা দেখুন।</span></p><button class="btn btn-navy" id="clearBtn" type="button">Clear search / <span lang="bn">সার্চ মুছুন</span></button></div>
+<div class="empty" id="empty" hidden><strong id="emptyTitle">No competition found / <span lang="bn">No competition found</span></strong><p id="emptyText">Try a different word — for example SU, DUET, Truss, Quiz, Paper Tower or Robotics — or clear the search to see every competition. <span lang="bn">Try another word, or clear the search to see all competitions.</span></p><button class="btn btn-navy" id="clearBtn" type="button">Clear search / <span lang="bn">Clear search</span></button></div>
 </div></section>
 
 <section id="robotics" class="flush" aria-labelledby="robotics-title"><div class="wrap">
@@ -2615,119 +2615,119 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 </div></div></section>
 
 <section id="how" class="flush" aria-labelledby="how-title"><div class="wrap">
-<div class="sec-head"><div><span class="sec-index">04 &mdash; Process</span><h2 id="how-title">How it works <span lang="bn">/ কীভাবে কাজ করে</span></h2><p class="sub">Student হোন বা organiser — তিন ধাপেই কাজ শেষ। No hunting through dozens of Facebook pages, no guessing the deadline.</p></div></div>
+<div class="sec-head"><div><span class="sec-index">04 &mdash; Process</span><h2 id="how-title">How it works <span lang="bn"></span></h2><p class="sub">Student or organiser — done in three steps. No hunting through dozens of Facebook pages, no guessing the deadline.</p></div></div>
 <div class="how-grid">
-<div class="how-card"><div class="how-num" aria-hidden="true">01</div><h3>Search by segment</h3><p lang="bn">উপরের search bar-এ segment-এর নাম লিখুন — Truss, Quiz, Paper Tower, Poster, CAD, Line Follower। আলাদা আলাদা নামে থাকলেও সব matching event একসাথে আসবে।</p><p>Or tap a university — SU, DUET, BUBT, SUST — to see only that campus.</p></div>
-<div class="how-card"><div class="how-num" aria-hidden="true">02</div><h3>Check the full details</h3><p lang="bn">Poster-সহ date, venue, entry fee, prize breakdown, team size, eligibility আর registration deadline — সব এক card-এ।</p><p>Where a fee is not verified, it says “Check official page” instead of guessing.</p></div>
-<div class="how-card"><div class="how-num" aria-hidden="true">03</div><h3>Register with the organiser</h3><p lang="bn">Register button সরাসরি organiser-এর নিজের form বা official page-এ নিয়ে যায়। Campus Ambassador নিলে সেই apply link-ও details-এ থাকবে।</p><p>Organisers: submit your event below — it goes live after admin approval.</p></div>
+<div class="how-card"><div class="how-num" aria-hidden="true">01</div><h3>Search by segment</h3><p lang="bn">Type a segment name in the search bar above — Truss, Quiz, Paper Tower, Poster, CAD, Line Follower. Even under different names, all matching events appear together.</p><p>Or tap a university — SU, DUET, BUBT, SUST — to see only that campus.</p></div>
+<div class="how-card"><div class="how-num" aria-hidden="true">02</div><h3>Check the full details</h3><p lang="bn">Poster, date, venue, entry fee, prize breakdown, team size, eligibility and registration deadline — all on one card.</p><p>Where a fee is not verified, it says “Check official page” instead of guessing.</p></div>
+<div class="how-card"><div class="how-num" aria-hidden="true">03</div><h3>Register with the organiser</h3><p lang="bn">The Register button goes straight to the organiser's own form or official page. If Campus Ambassadors are hiring, that apply link is also in the details.</p><p>Organisers: submit your event below — it goes live after admin approval.</p></div>
 </div></div></section>
 
 <section id="promote" class="flush" aria-labelledby="promote-title"><div class="wrap">
-<div class="sec-head"><div><span class="sec-index">05 &mdash; Organisers</span><h2 id="promote-title">For organisers <span lang="bn">/ আয়োজকদের জন্য</span></h2><p class="sub" lang="bn">Basic listing সবার জন্য উন্মুক্ত। আপনার event আরও বেশি student-এর কাছে পৌঁছাতে চাইলে Featured, Sponsor বা Ambassador promotion-এর জন্য যোগাযোগ করুন।</p></div></div>
+<div class="sec-head"><div><span class="sec-index">05 &mdash; Organisers</span><h2 id="promote-title">For organisers <span lang="bn"></span></h2><p class="sub" lang="bn">Basic listing is open to everyone. To reach more students with your event, contact us about Featured, Sponsor or Ambassador promotion.</p></div></div>
 <div class="promo-grid">
-<div class="promo-card"><span class="promo-tag">Featured</span><h3>সবার উপরে আপনার event</h3><p lang="bn">Featured event list-এর একদম উপরে বড় poster-সহ দেখায়, যাতে student-রা প্রথমেই আপনার প্রতিযোগিতাটা দেখে।</p></div>
-<div class="promo-card"><span class="promo-tag">Sponsor banner</span><h3>Banner placement</h3><p lang="bn">Homepage, competition list আর event details-এ sponsor banner বসানোর ব্যবস্থা আছে — আপনার brand সরাসরি student-দের সামনে।</p></div>
-<div class="promo-card"><span class="promo-tag">Ambassador promotion</span><h3>Campus Ambassador প্রচার</h3><p lang="bn">Campus Ambassador নিলে আপনার event-এ badge, details-এ apply অংশ আর আলাদা filter দিয়ে প্রচার করা যায়।</p></div>
+<div class="promo-card"><span class="promo-tag">Featured</span><h3>Your event at the very top</h3><p lang="bn">Featured events appear at the very top of the list with a large poster, so students see your competition first.</p></div>
+<div class="promo-card"><span class="promo-tag">Sponsor banner</span><h3>Banner placement</h3><p lang="bn">Sponsor banners can be placed on the homepage, competition list and event details — your brand right in front of students.</p></div>
+<div class="promo-card"><span class="promo-tag">Ambassador promotion</span><h3>Campus Ambassador promotion</h3><p lang="bn">If you hire Campus Ambassadors, your event gets a badge, an apply section in details and a separate filter.</p></div>
 </div>
 <div class="promo-note">
-<p lang="bn"><strong>Package event-এর আকার ও প্রচারের পরিধি অনুযায়ী ঠিক করা হয়।</strong> আপনার event-এর তথ্য দিয়ে নিচের form-এ submit করুন, অথবা promotion-এর জন্য যোগাযোগ করুন — আপনার event অনুযায়ী package জানিয়ে দেওয়া হবে।</p>
-<a class="btn btn-amber" href="#submit">Submit your event / <span lang="bn">event পাঠান</span></a><a class="btn btn-ghost contact-btn" href="https://www.facebook.com/siyamcreation05" target="_blank" rel="noopener noreferrer">Collaboration / Sponsorship contact</a>
+<p lang="bn"><strong>Packages depend on event size and promotion reach.</strong> Submit your event details in the form below, or contact us for promotion — you will be told the package for your event.</p>
+<a class="btn btn-amber" href="#submit">Submit your event / <span lang="bn">submit your event</span></a><a class="btn btn-ghost contact-btn" href="https://www.facebook.com/siyamcreation05" target="_blank" rel="noopener noreferrer">Collaboration / Sponsorship contact</a>
 </div>
 </div></section>
 
 <section id="submit" class="flush" aria-labelledby="submit-title"><div class="wrap">
-<div class="sec-head"><div><span class="sec-index">06 &mdash; Submit</span><h2 id="submit-title">Submit a competition <span lang="bn">/ প্রতিযোগিতা পাঠান</span></h2><p class="sub">Poster, date, fee, prize, rules and the organiser's registration link — send everything in one place. <span lang="bn">পোস্টারসহ সব তথ্য একবারে পাঠান, যাতে শিক্ষার্থীরা পোস্টার দেখেই প্রতিযোগিতাটা বুঝতে পারে।</span></p></div></div>
+<div class="sec-head"><div><span class="sec-index">06 &mdash; Submit</span><h2 id="submit-title">Submit a competition <span lang="bn"></span></h2><p class="sub">Poster, date, fee, prize, rules and the organiser's registration link — send everything in one place. <span lang="bn">Send all information with the poster at once, so students can understand the competition from the poster.</span></p></div></div>
 <div class="submit-layout">
 <form class="panel" id="submitForm" novalidate>
 <div class="pending-notice" role="note">
-<strong lang="bn">সরাসরি প্রকাশ হবে না — আগে Admin approval লাগবে</strong>
-<p lang="bn">আপনার পোস্টটি সঙ্গে সঙ্গে website-এ দেখাবে না। এটি প্রথমে <b>pending</b> থাকবে। Admin তথ্য ও পোস্টার যাচাই করে Approve করলেই কেবল সবার সামনে প্রকাশ হবে।</p>
+<strong lang="bn">Not published directly — Admin approval first</strong>
+<p lang="bn">Your post will not appear on the website immediately. It first stays <b>pending</b> . It is published for everyone only after Admin verifies the information and poster and approves.</p>
 <p>Your post will <b>not</b> appear publicly immediately. It stays <b>pending</b> and is published only after admin approval.</p>
 </div>
-<ol class="submit-steps" id="submitSteps" aria-label="Submission progress / জমা দেওয়ার ধাপ">
-<li data-progress-step="1" class="is-current"><span class="step-num">1</span><span>Event info<br><span lang="bn">event-এর তথ্য</span></span></li>
-<li data-progress-step="2"><span class="step-num">2</span><span>Segments &amp; links<br><span lang="bn">segment ও link</span></span></li>
-<li data-progress-step="3"><span class="step-num">3</span><span>Poster<br><span lang="bn">পোস্টার</span></span></li>
-<li data-progress-step="4"><span class="step-num">4</span><span>Contact &amp; submit<br><span lang="bn">যোগাযোগ ও পাঠান</span></span></li>
+<ol class="submit-steps" id="submitSteps" aria-label="Submission progress">
+<li data-progress-step="1" class="is-current"><span class="step-num">1</span><span>Event info<br><span lang="bn">Event info</span></span></li>
+<li data-progress-step="2"><span class="step-num">2</span><span>Segments &amp; links<br><span lang="bn">Segments & links</span></span></li>
+<li data-progress-step="3"><span class="step-num">3</span><span>Poster<br><span lang="bn">Poster</span></span></li>
+<li data-progress-step="4"><span class="step-num">4</span><span>Contact &amp; submit<br><span lang="bn">Contact & submit</span></span></li>
 </ol>
 
 <div class="form-section" data-form-step="1">
-<h3><span class="sec-num">1</span>Event details <span lang="bn">/ event-এর মূল তথ্য</span></h3>
-<p class="section-help" lang="bn">Poster-এ যেভাবে নাম ও তারিখ আছে, ঠিক সেভাবেই লিখুন — student-রা এই তথ্য দেখেই সিদ্ধান্ত নেবে। <span class="req">*</span> চিহ্ন দেওয়া ঘরগুলো অবশ্যই পূরণ করতে হবে।</p>
+<h3><span class="sec-num">1</span>Event details <span lang="bn"></span></h3>
+<p class="section-help" lang="bn">Write the name and date exactly as on the poster — students decide from this information. <span class="req">*</span> marked fields must be filled in.</p>
 <div class="form-grid">
-<label class="full" for="f-name">Competition name <span lang="bn">/ প্রতিযোগিতার নাম</span> <span class="req">*</span><input type="text" id="f-name" name="name" maxlength="160" required placeholder="e.g. CEvilization Season 3"><span class="field-help" lang="bn">পুরো event-এর নাম লিখুন। আলাদা segment-এর নাম নিচের Segment অংশে দেবেন।</span></label>
-<label for="f-organiser">Organiser <span lang="bn">/ আয়োজক</span> <span class="req">*</span><input type="text" id="f-organiser" name="organiser" maxlength="160" required placeholder="e.g. DUET Civil Engineering Club"><span class="field-help" lang="bn">যে club / society event-টি আয়োজন করছে।</span></label>
-<label>University / college / club <span lang="bn">/ প্রতিষ্ঠান</span><input type="text" name="universityClub" maxlength="160" placeholder="e.g. Sonargaon University (SU)"><span class="field-help" lang="bn">সংক্ষেপ থাকলে বন্ধনীতে দিন, যেমন SU, DUET, SUST — search-এ সহজে পাওয়া যাবে।</span></label>
-<label>Category <span lang="bn">/ ধরন</span><select name="category"><option>Robotics</option><option>Civil</option><option>Robotics / AI</option><option>CSE / Tech</option><option>Coding</option><option>Debate</option><option>Business Case</option><option>Business</option><option>Science</option><option>Sports</option><option>Cultural</option><option>Other</option></select></label>
-<label>Robotics type <span lang="bn">(robotics হলে)</span><select name="subType"><option value="">Not applicable / প্রযোজ্য নয়</option><option>Line Follower</option><option>Robo Soccer</option><option>Robo Fight</option><option>Mission Challenge</option></select></label>
-<label>Level <span lang="bn">/ কাদের জন্য</span><select name="level"><option>University</option><option>College</option><option>School</option><option>School/College</option><option>College/University</option><option>School/College/University</option></select></label>
-<label>Event date <span lang="bn">/ event-এর তারিখ</span><input type="text" name="date" maxlength="120" placeholder="e.g. 14 March 2027"><span class="field-help" lang="bn">একাধিক দিন হলে range লিখুন, যেমন 5–6 Jan 2027।</span></label>
-<label>Registration deadline <span lang="bn">/ registration-এর শেষ তারিখ</span><input type="text" name="deadline" maxlength="160" placeholder="e.g. 1 March 2027"><span class="field-help" lang="bn">Deadline পার হলে card-এ লাল “Deadline শেষ” দেখাবে, তাই সঠিক তারিখ দিন।</span></label>
-<label class="full">Venue <span lang="bn">/ জায়গা</span><input type="text" name="venue" maxlength="200" placeholder="e.g. Main Auditorium, Sonargaon University, Dhaka"></label>
-<label>Entry fee <span lang="bn">/ পুরো event-এর fee</span><input type="text" name="fee" maxlength="120" placeholder="e.g. ৳500 per team / Free"><span class="field-help" lang="bn">Segment অনুযায়ী fee আলাদা হলে নিচে প্রতিটা segment-এ লিখুন।</span></label>
-<label>Prize pool <span lang="bn">/ মোট prize</span><input type="text" name="prize" maxlength="160" placeholder="e.g. ৳100,000 — Winner ৳50,000…"></label>
-<label>Team size <span lang="bn">/ team-এ কতজন</span><input type="text" name="teamSize" maxlength="120" placeholder="e.g. 2–4 members"></label>
-<label>Eligibility <span lang="bn">/ কারা অংশ নিতে পারবে</span><input type="text" name="eligibility" maxlength="240" placeholder="e.g. University students across Bangladesh"></label>
-<label class="full">Rules summary <span lang="bn">/ মূল নিয়ম</span><textarea name="rules" maxlength="3000" placeholder="Main rules, rounds, judging, what participants must bring…"></textarea><span class="field-help" lang="bn">Round, judging আর যা আনতে হবে — সংক্ষেপে লিখুন। পুরো rulebook-এর link official page-এ থাকলেই চলবে।</span></label>
+<label class="full" for="f-name">Competition name <span lang="bn"></span> <span class="req">*</span><input type="text" id="f-name" name="name" maxlength="160" required placeholder="e.g. CEvilization Season 3"><span class="field-help" lang="bn">Write the full event name. Give separate segment names in the Segment section below.</span></label>
+<label for="f-organiser">Organiser <span lang="bn"></span> <span class="req">*</span><input type="text" id="f-organiser" name="organiser" maxlength="160" required placeholder="e.g. DUET Civil Engineering Club"><span class="field-help" lang="bn">The club / society organising the event.</span></label>
+<label>University / college / club <span lang="bn"></span><input type="text" name="universityClub" maxlength="160" placeholder="e.g. Sonargaon University (SU)"><span class="field-help" lang="bn">If there is a short form, give it in brackets, e.g. SU, DUET, SUST — easier to find in search.</span></label>
+<label>Category <span lang="bn"></span><select name="category"><option>Robotics</option><option>Civil</option><option>Robotics / AI</option><option>CSE / Tech</option><option>Coding</option><option>Debate</option><option>Business Case</option><option>Business</option><option>Science</option><option>Sports</option><option>Cultural</option><option>Other</option></select></label>
+<label>Robotics type <span lang="bn">(if robotics)</span><select name="subType"><option value="">Not applicable</option><option>Line Follower</option><option>Robo Soccer</option><option>Robo Fight</option><option>Mission Challenge</option></select></label>
+<label>Level <span lang="bn"></span><select name="level"><option>University</option><option>College</option><option>School</option><option>School/College</option><option>College/University</option><option>School/College/University</option></select></label>
+<label>Event date <span lang="bn"></span><input type="text" name="date" maxlength="120" placeholder="e.g. 14 March 2027"><span class="field-help" lang="bn">For multiple days write a range, e.g. 5–6 Jan 2027.</span></label>
+<label>Registration deadline <span lang="bn"></span><input type="text" name="deadline" maxlength="160" placeholder="e.g. 1 March 2027"><span class="field-help" lang="bn">After the deadline the card shows a red “Deadline closed”, so give the correct date.</span></label>
+<label class="full">Venue <span lang="bn"></span><input type="text" name="venue" maxlength="200" placeholder="e.g. Main Auditorium, Sonargaon University, Dhaka"></label>
+<label>Entry fee <span lang="bn"></span><input type="text" name="fee" maxlength="120" placeholder="e.g. ৳500 per team / Free"><span class="field-help" lang="bn">If fees differ by segment, write them under each segment below.</span></label>
+<label>Prize pool <span lang="bn"></span><input type="text" name="prize" maxlength="160" placeholder="e.g. ৳100,000 — Winner ৳50,000…"></label>
+<label>Team size <span lang="bn"></span><input type="text" name="teamSize" maxlength="120" placeholder="e.g. 2–4 members"></label>
+<label>Eligibility <span lang="bn"></span><input type="text" name="eligibility" maxlength="240" placeholder="e.g. University students across Bangladesh"></label>
+<label class="full">Rules summary <span lang="bn"></span><textarea name="rules" maxlength="3000" placeholder="Main rules, rounds, judging, what participants must bring…"></textarea><span class="field-help" lang="bn">Rounds, judging and what to bring — keep it brief. The full rulebook link on the official page is enough.</span></label>
 </div>
 </div>
 
 <div class="form-section" data-form-step="2">
-<h3><span class="sec-num">2</span>Segments &amp; links <span lang="bn">/ segment আর link</span></h3>
-<p class="section-help" lang="bn">একটা event-এ অনেক segment থাকলে (যেমন Truss Trekker, Mix Master, Quiz) প্রতিটা segment আলাদা করে যোগ করুন। একটাই official poster সব segment-এর জন্য থাকবে, কিন্তু website-এ প্রতিটা segment-এর আলাদা card হবে — নিজের fee, prize আর Register buttonসহ। Segment না থাকলে এই অংশ খালি রাখুন।</p>
+<h3><span class="sec-num">2</span>Segments &amp; links <span lang="bn"></span></h3>
+<p class="section-help" lang="bn">If one event has many segments (e.g. Truss Trekker, Mix Master, Quiz), add each segment separately. One official poster covers all segments, but each segment gets its own card on the website — with its own fee, prize and Register button. Leave this empty if there are no segments.</p>
 <div id="segmentList"></div>
 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
-<button class="btn btn-line add-segment" type="button" id="addSegmentBtn">+ Add another segment / <span lang="bn">আরেকটা segment যোগ করুন</span></button>
+<button class="btn btn-line add-segment" type="button" id="addSegmentBtn">+ Add another segment / <span lang="bn">Add another segment</span></button>
 <span class="segment-count" id="segmentCount" aria-live="polite"></span>
 </div>
 <div class="form-grid">
-<label class="full" for="f-link">Official registration link <span lang="bn">/ registration-এর link</span><input type="url" id="f-link" name="link" maxlength="500" inputmode="url" placeholder="https://…"><span class="field-help" lang="bn">Organiser-এর আসল registration / official page-এর link দিন। কোনো segment-এর আলাদা link না থাকলে এই link-টাই তার Register button-এ খুলবে। ভুয়া বা ব্যক্তিগত payment link দেবেন না।</span></label>
-<label class="full" for="f-facebook">Facebook page <span lang="bn">/ organiser-এর Facebook page</span><input type="url" id="f-facebook" name="facebookPage" maxlength="500" inputmode="url" placeholder="https://www.facebook.com/yourclubpage"><span class="field-help" lang="bn">Club / event-এর official Facebook page-এর link দিন — card-এ “Facebook page” button হিসেবে দেখাবে, যাতে student-রা সরাসরি page-এ গিয়ে যাচাই করতে পারে। Personal profile-এর link দেবেন না।</span></label>
+<label class="full" for="f-link">Official registration link <span lang="bn"></span><input type="url" id="f-link" name="link" maxlength="500" inputmode="url" placeholder="https://…"><span class="field-help" lang="bn">Give the organiser's real registration / official page link. If a segment has no separate link, this link opens from its Register button. Do not give fake or personal payment links.</span></label>
+<label class="full" for="f-facebook">Facebook page <span lang="bn"></span><input type="url" id="f-facebook" name="facebookPage" maxlength="500" inputmode="url" placeholder="https://www.facebook.com/yourclubpage"><span class="field-help" lang="bn">Give the club / event official Facebook page link — it shows as a “Facebook page” button on the card so students can verify directly. Do not give a personal profile link.</span></label>
 </div>
 <div class="ambassador-form-section">
-<h3>Campus Ambassador <span lang="bn">/ ক্যাম্পাস অ্যাম্বাসেডর</span> (optional)</h3>
-<p lang="bn">শুধু organiser সত্যিই Campus Ambassador নিলে “Yes” বেছে তথ্য দিন। না নিলে “No” রেখে দিন — তাহলে card-এ কোনো ambassador badge দেখাবে না।</p>
-<label>Is this event hiring Campus Ambassadors? <span lang="bn">/ এই event-এ কি Campus Ambassador নেওয়া হচ্ছে?</span><select name="ambassadorOpen" id="f-ambassador-open"><option value="no" selected>No / না</option><option value="yes">Yes / হ্যাঁ, নেওয়া হচ্ছে</option></select></label>
+<h3>Campus Ambassador <span lang="bn"></span> (optional)</h3>
+<p lang="bn">Choose “Yes” and give details only if the organiser is really hiring Campus Ambassadors. Otherwise keep “No” — then no ambassador badge shows on the card.</p>
+<label>Is this event hiring Campus Ambassadors? <span lang="bn"></span><select name="ambassadorOpen" id="f-ambassador-open"><option value="no" selected>No</option><option value="yes">Yes, hiring</option></select></label>
 <div class="ambassador-fields" id="ambassadorFields" hidden>
-<label>Ambassador application deadline <span lang="bn">/ আবেদনের শেষ তারিখ</span><input type="text" name="ambassadorDeadline" maxlength="160" placeholder="e.g. 20 January 2027"></label>
-<label>Who can apply? <span lang="bn">/ কারা আবেদন করতে পারবে</span><input type="text" name="ambassadorEligibility" maxlength="500" placeholder="e.g. University students across Bangladesh"></label>
-<label class="full">Ambassador benefits <span lang="bn">/ সুবিধা</span><textarea name="ambassadorBenefits" maxlength="800" placeholder="e.g. Certificate, free event entry, T-shirt…"></textarea></label>
-<label class="full">Ambassador apply link <span lang="bn">/ আবেদনের link</span><input type="url" name="ambassadorApplyLink" maxlength="500" inputmode="url" placeholder="https://…"><span class="field-help" lang="bn">Organiser-এর আসল ambassador application form-এর link দিন। Apply link না থাকলে উপরে Facebook page-এর link অবশ্যই দিন, যাতে আগ্রহীরা সেখানে আবেদন করতে পারে।</span></label>
+<label>Ambassador application deadline <span lang="bn"></span><input type="text" name="ambassadorDeadline" maxlength="160" placeholder="e.g. 20 January 2027"></label>
+<label>Who can apply? <span lang="bn"></span><input type="text" name="ambassadorEligibility" maxlength="500" placeholder="e.g. University students across Bangladesh"></label>
+<label class="full">Ambassador benefits <span lang="bn"></span><textarea name="ambassadorBenefits" maxlength="800" placeholder="e.g. Certificate, free event entry, T-shirt…"></textarea></label>
+<label class="full">Ambassador apply link <span lang="bn"></span><input type="url" name="ambassadorApplyLink" maxlength="500" inputmode="url" placeholder="https://…"><span class="field-help" lang="bn">Give the organiser's real ambassador application form link. If there is no apply link, you must give the Facebook page link above so applicants can apply there.</span></label>
 </div>
 </div>
 <div class="ambassador-form-section">
-<h3>Source tracking <span lang="bn">/ student কোথা থেকে এলো বোঝা</span> (organiser-এর জন্য)</h3>
-<p lang="bn">আপনার registration form-এ <strong>“কোথা থেকে জানলেন?”</strong> প্রশ্নে <strong>Campus Competition</strong> option রাখলে বোঝা যাবে কতজন student এই website থেকে registration করেছে। চাইলে একটি promo/source code-ও ব্যবহার করতে পারেন — student-রা form-এ code-টা লিখলেই source ধরা যাবে।</p>
-<label>Source tracking option<select name="sourceTracking"><option value="">এখনো ঠিক করিনি / Not decided yet</option><option value="Form source option: Campus Competition">Form-এ “কোথা থেকে জানলেন?” option-এ Campus Competition রাখবো</option><option value="Promo/source code">Promo/source code ব্যবহার করবো</option><option value="Form source option + promo code">দুটোই — source option + promo code</option></select></label>
-<label>Promo / source code (optional)<input type="text" name="promoCode" maxlength="40" placeholder="e.g. CC-MY-EVENT-2027"><span class="field-help" lang="bn">খালি রাখলে website নিজে একটি code বানিয়ে detail page-এ দেখাবে (যেমন CC-EVENT-NAME)।</span></label>
+<h3>Source tracking <span lang="bn"></span> (for organisers)</h3>
+<p lang="bn">In your registration form, <strong>“How did you hear about us?”</strong> question, <strong>Campus Competition</strong> option shows how many students registered from this website. You can also use a promo/source code — students write the code in the form and the source is tracked.</p>
+<label>Source tracking option<select name="sourceTracking"><option value="">Not decided yet</option><option value="Form source option: Campus Competition">I will add Campus Competition as a “How did you hear about us?” option</option><option value="Promo/source code">I will use a promo/source code</option><option value="Form source option + promo code">Both — source option + promo code</option></select></label>
+<label>Promo / source code (optional)<input type="text" name="promoCode" maxlength="40" placeholder="e.g. CC-MY-EVENT-2027"><span class="field-help" lang="bn">Leave it empty and the website creates a code and shows it on the detail page (e.g. CC-EVENT-NAME).</span></label>
 </div>
 </div>
 
 <div class="form-section" data-form-step="3">
-<h3><span class="sec-num">3</span>Poster <span lang="bn">/ পোস্টার</span></h3>
-<p class="section-help" lang="bn">সব segment মিলিয়ে event-এর একটাই official poster দিন। Submit করার আগেই নিচে preview আর পাশের live preview-তে দেখে নিন poster-টা ঠিকমতো দেখাচ্ছে কি না — নাম ও তারিখ পরিষ্কার পড়া যাওয়া উচিত।</p>
+<h3><span class="sec-num">3</span>Poster <span lang="bn"></span></h3>
+<p class="section-help" lang="bn">Give one official poster for the whole event covering all segments. Before submitting, check the preview below and the live preview beside it — the name and date should be clearly readable.</p>
 <div class="form-grid">
-<label class="full" for="posterFile">Poster image upload <span lang="bn">/ পোস্টার ছবি upload করুন</span><input type="file" id="posterFile" name="posterFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><span class="field-help" lang="bn">JPG, PNG বা WEBP · সর্বোচ্চ 5 MB। Upload করা poster pending থাকবে; Approve না হওয়া পর্যন্ত public হবে না।</span></label>
-<div class="full poster-preview" id="posterPreview" aria-live="polite"><span>Poster preview এখানে দেখাবে<br><small>Upload a poster or paste a poster image URL below.</small></span></div>
-<label class="full" for="posterUrl">Poster image URL <span lang="bn">(ছবি upload না করলে বিকল্প)</span><input type="url" id="posterUrl" name="posterUrl" maxlength="500" placeholder="https://…/poster.jpg"><span class="field-help" lang="bn">সরাসরি ছবির public link দিন। Facebook post link হলে ছবি নাও দেখাতে পারে — সেক্ষেত্রে ছবিটা upload করাই ভালো।</span></label>
+<label class="full" for="posterFile">Poster image upload <span lang="bn"></span><input type="file" id="posterFile" name="posterFile" accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"><span class="field-help" lang="bn">JPG, PNG or WEBP · max 5 MB. The uploaded poster stays pending and is not public until approved.</span></label>
+<div class="full poster-preview" id="posterPreview" aria-live="polite"><span>Poster preview will appear here<br><small>Upload a poster or paste a poster image URL below.</small></span></div>
+<label class="full" for="posterUrl">Poster image URL <span lang="bn">(alternative if you cannot upload an image)</span><input type="url" id="posterUrl" name="posterUrl" maxlength="500" placeholder="https://…/poster.jpg"><span class="field-help" lang="bn">Give a direct public image link. A Facebook post link may not show the image — uploading the image is better then.</span></label>
 </div>
 </div>
 
 <div class="form-section" data-form-step="4">
-<h3><span class="sec-num">4</span>Your contact <span lang="bn">/ আপনার যোগাযোগ</span></h3>
-<p class="section-help" lang="bn">শুধু Admin যাচাইয়ের জন্য — আপনার নাম ও contact website-এ প্রকাশ করা হবে না। তথ্যে ভুল থাকলে Admin এই contact-এই জানাবে।</p>
+<h3><span class="sec-num">4</span>Your contact <span lang="bn"></span></h3>
+<p class="section-help" lang="bn">Only for Admin verification — your name and contact are not published on the website. If information is wrong, Admin will contact you here.</p>
 <div class="form-grid">
-<label for="f-submitter-name">Your name <span lang="bn">/ আপনার নাম</span> <span class="req">*</span><input type="text" id="f-submitter-name" name="submitterName" maxlength="120" required autocomplete="name" placeholder="Who is submitting this?"></label>
-<label for="f-submitter-contact">Your contact <span lang="bn">/ যোগাযোগ</span> <span class="req">*</span><input type="text" id="f-submitter-contact" name="submitterContact" maxlength="160" required autocomplete="email" placeholder="Email or phone number"><span class="field-help" lang="bn">সঠিক email বা phone number দিন, যাতে Admin প্রয়োজনে যোগাযোগ করতে পারে।</span></label>
+<label for="f-submitter-name">Your name <span lang="bn"></span> <span class="req">*</span><input type="text" id="f-submitter-name" name="submitterName" maxlength="120" required autocomplete="name" placeholder="Who is submitting this?"></label>
+<label for="f-submitter-contact">Your contact <span lang="bn"></span> <span class="req">*</span><input type="text" id="f-submitter-contact" name="submitterContact" maxlength="160" required autocomplete="email" placeholder="Email or phone number"><span class="field-help" lang="bn">Give a correct email or phone number so Admin can contact you if needed.</span></label>
 </div>
 </div>
 <div class="form-status" id="submitStatus" aria-live="polite" hidden></div>
-<button class="btn btn-amber" id="submitBtn" type="submit">Submit for admin approval / অনুমোদনের জন্য পাঠান</button>
-<p class="note" id="submitModeNote">Submit করলে post-টি pending হিসেবে Admin-এর কাছে যাবে। Approve না হওয়া পর্যন্ত visitor-রা এটি দেখতে পাবে না।</p>
+<button class="btn btn-amber" id="submitBtn" type="submit">Submit for admin approval</button>
+<p class="note" id="submitModeNote">On submit, the post goes to Admin as pending. Visitors cannot see it until it is approved.</p>
 </form>
-<div class="panel"><h3>Live preview <span lang="bn">/ প্রকাশের আগে যেমন দেখাবে</span></h3>
+<div class="panel"><h3>Live preview <span lang="bn"></span></h3>
 <div class="live-preview" id="livePreview">
-<div class="live-preview-media" id="livePreviewMedia"><span lang="bn">Poster দিলে এখানে দেখাবে</span></div>
+<div class="live-preview-media" id="livePreviewMedia"><span lang="bn">It will appear here once you add a poster</span></div>
 <div class="live-preview-body">
 <div class="preview-badges" id="livePreviewBadges"></div>
 <h4 id="livePreviewName">Competition name</h4>
@@ -2737,26 +2737,26 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <p class="note" id="livePreviewFee" style="margin:0"></p>
 </div>
 </div>
-<h3>Submission summary</h3><p id="summaryOut">Form পূরণ করে button চাপুন — আপনার pending submission summary এখানে তৈরি হবে।</p>
+<h3>Submission summary</h3><p id="summaryOut">Fill the form and press the button — your pending submission summary will appear here.</p>
 <button class="btn btn-line" type="button" id="copyBtn" disabled>Copy summary</button>
-<h3 class="panel-subhead">Approval কীভাবে হবে</h3>
+<h3 class="panel-subhead">How approval works</h3>
 <ol class="steps">
-<li>আপনি details ও poster পাঠাবেন।</li>
-<li>Post-টি <strong>pending</strong> থাকবে; সাধারণ visitor দেখতে পাবে না।</li>
-<li>Admin organiser, segment, Facebook page, link, fee, deadline ও poster যাচাই করবে।</li>
-<li>Approve হলেই poster-সহ card website-এ প্রকাশ হবে। ভুল থাকলে Admin আপনার contact-এ জানাতে পারবে।</li>
+<li>You send the details and poster.</li>
+<li>The post <strong>pending</strong> ; general visitors cannot see it.</li>
+<li>Admin will verify the organiser, segments, Facebook page, links, fee, deadline and poster.</li>
+<li>Once approved, the card with poster goes live on the website. If anything is wrong, Admin can contact you.</li>
 </ol>
-<h3 class="panel-subhead">What students look for first</h3><ul><li>একটি পরিষ্কার poster — নাম ও তারিখ বড় করে</li><li>Registration deadline — লুকানো নয়, স্পষ্টভাবে</li><li>Exact fee and prize breakdown (winner / runners-up)</li><li>Team size and who is eligible</li><li>A direct registration link that actually works</li><li>প্রতিটা segment-এর আলাদা fee, prize ও Register link</li><li>Organiser-এর official Facebook page, যাতে যাচাই করা যায়</li></ul></div>
+<h3 class="panel-subhead">What students look for first</h3><ul><li>One clear poster — name and date large</li><li>Registration deadline — clear, not hidden</li><li>Exact fee and prize breakdown (winner / runners-up)</li><li>Team size and who is eligible</li><li>A direct registration link that actually works</li><li>Separate fee, prize and Register link for each segment</li><li>The organiser's official Facebook page, so students can verify</li></ul></div>
 </div></div></section>
 
 <section id="faq" class="flush" aria-labelledby="faq-title"><div class="wrap">
-<div class="sec-head"><div><span class="sec-index">07 &mdash; FAQ</span><h2 id="faq-title">Questions <span lang="bn">/ সাধারণ প্রশ্ন</span></h2><p class="sub">Student ও organiser-দের সবচেয়ে বেশি করা প্রশ্নের উত্তর।</p></div></div>
+<div class="sec-head"><div><span class="sec-index">07 &mdash; FAQ</span><h2 id="faq-title">Questions <span lang="bn"></span></h2><p class="sub">Answers to the questions students and organisers ask most.</p></div></div>
 <div class="faq-list">
-<details class="faq-item" name="faq"><summary><span>How do I register? <span lang="bn">/ registration কীভাবে করবো?</span></span></summary><div class="faq-body"><p lang="bn">পছন্দের competition-এর card থেকে <strong>Register now</strong> button-এ click করুন — সরাসরি organiser-এর নিজের registration form বা official page খুলবে। Registration ও payment সবসময় organiser-এর কাছেই হয়।</p><p>Entry fee and deadline are set by the organiser, so always confirm them on the official page before paying or travelling.</p></div></details>
-<details class="faq-item" name="faq"><summary><span>আমার event কীভাবে website-এ আসবে?</span></summary><div class="faq-body"><p lang="bn">উপরের <strong>Submit a competition</strong> form-এ poster, date, fee, prize, rules আর official registration link দিয়ে পাঠান। Post-টি প্রথমে <strong>pending</strong> থাকবে; Admin যাচাই করে Approve করলেই poster-সহ প্রকাশ হবে। ভুল বা ভুয়া তথ্য প্রকাশ করা হয় না।</p></div></details>
-<details class="faq-item" name="faq"><summary><span>Campus Ambassador কোথায় পাবো?</span></summary><div class="faq-body"><p lang="bn">যেসব event-এর organiser Campus Ambassador নিচ্ছে, সেগুলোর card-এ badge থাকবে আর details-এ apply linkসহ আলাদা অংশ থাকবে। উপরের <strong>Campus Ambassador</strong> button বা search-এ “ambassador” লিখলেই শুধু ওই event-গুলো দেখাবে।</p></div></details>
-<details class="faq-item" name="faq"><summary><span>তথ্য ভুল থাকলে কী হবে? / What if a detail is wrong?</span></summary><div class="faq-body"><p lang="bn">Competition-এর তথ্য organiser-দের official page থেকে নেওয়া হয়, তবু date, fee বা deadline বদলে যেতে পারে। যেখানে তথ্য যাচাই করা যায়নি, সেখানে অনুমান না করে “Check official page” লেখা থাকে।</p><p>Spotted a mistake? Send the correct details through the submit form and it will be checked and updated.</p></div></details>
-<details class="faq-item" name="faq"><summary><span>Featured বা Sponsor হতে চাইলে?</span></summary><div class="faq-body"><p lang="bn">Basic listing সবার জন্য উন্মুক্ত। Featured, Sponsor banner বা Ambassador promotion-এর জন্য যোগাযোগ করুন — package event-এর আকার ও প্রচারের পরিধি অনুযায়ী ঠিক করা হয়।</p></div></details>
+<details class="faq-item" name="faq"><summary><span>How do I register? <span lang="bn"></span></span></summary><div class="faq-body"><p lang="bn">From your chosen competition card, click the <strong>Register now</strong> button — it opens the organiser's own registration form or official page directly. Registration and payment always happen with the organiser.</p><p>Entry fee and deadline are set by the organiser, so always confirm them on the official page before paying or travelling.</p></div></details>
+<details class="faq-item" name="faq"><summary><span>How will my event appear on the website?</span></summary><div class="faq-body"><p lang="bn">Use the <strong>Submit a competition</strong> form with poster, date, fee, prize, rules and the official registration link. The post first stays <strong>pending</strong> ; once Admin verifies and approves, it is published with the poster. Wrong or fake information is not published.</p></div></details>
+<details class="faq-item" name="faq"><summary><span>Where can I find Campus Ambassador opportunities?</span></summary><div class="faq-body"><p lang="bn">Events whose organiser is hiring Campus Ambassadors have a badge on the card and a separate apply section in details. Use the <strong>Campus Ambassador</strong> button or type “ambassador” in search to see only those events.</p></div></details>
+<details class="faq-item" name="faq"><summary><span>What if a detail is wrong?</span></summary><div class="faq-body"><p lang="bn">Competition details come from organisers' official pages, but dates, fees or deadlines can change. Where a detail could not be verified, it says “Check official page” instead of guessing.</p><p>Spotted a mistake? Send the correct details through the submit form and it will be checked and updated.</p></div></details>
+<details class="faq-item" name="faq"><summary><span>Want to be Featured or a Sponsor?</span></summary><div class="faq-body"><p lang="bn">Basic listing is open to everyone. Contact us for Featured, Sponsor banner or Ambassador promotion — packages depend on event size and promotion reach.</p></div></details>
 </div></div></section>
 
 <section id="app" class="flush" aria-labelledby="app-title"><div class="wrap">
@@ -2770,7 +2770,7 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 <footer><div class="wrap"><div class="logo-lockup footer-lockup" role="img" aria-label="Campus Competition Bangladesh — University, College, School"><img class="lockup-icon" src="logo.png" width="305" height="308" alt="" loading="lazy" decoding="async"><span class="lockup-text" aria-hidden="true"><span class="lockup-main"><span>Campus</span> <span class="lockup-comp">Competition</span></span><span class="lockup-sub">BANGLADESH</span><span class="lockup-uni">UNIVERSITY • COLLEGE • SCHOOL</span></span></div><p class="footer-note">Competition details are collected from organisers' official pages. Fees, dates and deadlines can change — always confirm on the organiser's own page before registering or travelling. Where a fee is not verified, it says “Check official page” rather than guessing.</p><p>List updated 17 December 2026. <span id="footerCount">54</span> competitions listed.</p><p class="footer-actions"><a class="btn btn-ghost contact-btn" href="https://www.facebook.com/siyamcreation05" target="_blank" rel="noopener noreferrer">Collaboration / Sponsorship contact</a></p><p class="footer-copyright">© 2026 <b>Campus Competition Bangladesh</b>. All rights reserved. Owned by <b>MD Siyam Pathan</b>. No copying of the design, logo or content without permission. Event posters belong to their respective organisers.</p></div></footer>
 
 <dialog id="detailDialog" aria-labelledby="dTitle"><div class="detail" id="detailBody"><h2 id="dTitle" class="sr-only">Competition details</h2></div></dialog>
-<button id="backToTop" type="button" hidden aria-label="Back to top / উপরে ফিরে যান" title="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
+<button id="backToTop" type="button" hidden aria-label="Back to top" title="Back to top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5"/><path d="m5 12 7-7 7 7"/></svg></button>
 <section id="adminPortal" hidden aria-labelledby="adminTitle"><div class="wrap admin-portal-body" id="adminBody"></div></section>
 
 <script src="competitions.js"></script>
@@ -3122,7 +3122,7 @@ function ambassadorInfo(c){
 }
 function isAmbassadorOpen(c){return ambassadorInfo(c).open}
 function ambassadorBadgeHTML(c){
- return isAmbassadorOpen(c)?'<span class="badge ambassador" lang="bn">Ambassador নিচ্ছে</span>':"";
+ return isAmbassadorOpen(c)?'<span class="badge ambassador" lang="bn">Ambassador hiring</span>':"";
 }
 function ambassadorOpenCount(){
  return COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)&&isAmbassadorOpen(c)}).length;
@@ -3176,14 +3176,14 @@ function ambassadorRefFor(c){
 function ownerCodeFor(c){
  if(!c)return null;
  var ref=ambassadorRefFor(c);
- if(ref)return {code:ref.code,kind:"ambassador",label:"রেজিস্ট্রেশন ফর্মে Ref. Code ব্যবহার করো",
+ if(ref)return {code:ref.code,kind:"ambassador",label:"Use the Ref. Code in the registration form",
   who:"Campus Ambassador"+(ref.name?": "+ref.name:"")+" · "+ref.university};
  if(String(c.id)==="concevium-iiuc"||/concevium/i.test(String(c.name||""))){
   return {code:"Pathan_SU",kind:"referral",label:"Use this referral code for 5% off the registration fee",labelLang:"en",copyLabel:"Copy",
    who:"Campus Ambassador: Md. Siyam Pathan · Sonargaon University"};
  }
  if(String(c.id)==="economics-olympiad-2027"||/economics olympiad/i.test(String(c.name||""))){
-  return {code:"94207",kind:"referral",label:"Referral code — register link-এ auto বসবে",
+  return {code:"94207",kind:"referral",label:"Referral code — auto-filled in the register link",
    who:"Campus Ambassador referral: Md. Siyam Pathan · Sonargaon University"};
  }
  return null;
@@ -3194,7 +3194,7 @@ function refCodeHTML(c,variant){
  return '<div class="ref-code-box'+(variant==="detail"?" detail":"")+'" role="note" aria-label="Ref code '+esc(ref.code)+'">'
  +'<span class="ref-code-label" lang="'+esc(ref.labelLang||"bn")+'">'+esc(ref.label)+'</span>'
  +'<strong class="ref-code-value">'+esc(ref.code)+'</strong>'
- +'<button class="btn btn-navy ref-copy-btn" type="button" data-copy-code="'+esc(ref.code)+'" data-copy-event-id="'+esc(c.id||"")+'" data-copy-event-name="'+esc(c.name||"")+'" aria-label="Copy ref code '+esc(ref.code)+'">'+(ref.copyLabel?esc(ref.copyLabel):'Copy<span lang="bn"> / কপি করো</span>')+'</button>'
+ +'<button class="btn btn-navy ref-copy-btn" type="button" data-copy-code="'+esc(ref.code)+'" data-copy-event-id="'+esc(c.id||"")+'" data-copy-event-name="'+esc(c.name||"")+'" aria-label="Copy ref code '+esc(ref.code)+'">'+(ref.copyLabel?esc(ref.copyLabel):'Copy')+'</button>'
  +'<span class="ref-code-who">'+esc(ref.who)+'</span></div>';
 }
 function promoCodeFor(c){
@@ -3646,7 +3646,7 @@ function ccbdPinAdminHTML(){
  return '<h3>Pin to top / Featured post <span lang="bn">(সবার উপরে রাখুন)</span></h3>'
  +'<p class="note">যেকোনো competition manually সবার উপরে রাখতে পারবেন — built-in 88টা হোক বা manual approved post হোক। নিচে নাম লিখে search করুন, <strong>Pin to top</strong> চাপুন। Pin করা post গুলো list-এর সবার আগে, আপনার দেওয়া order-এ থাকবে; প্রথম pin করা post-টা উপরের Featured section-এও দেখাবে। Up/Down দিয়ে order বদলান, Remove pin দিলে normal জায়গায় ফিরে যাবে। Save হলেই সবার জন্য live — Export copy লাগবে না।</p>'
  +'<h4>Pinned এখন ('+ccbdPinnedList().length+'টা)</h4><div id="ccbdPinnedList" class="ccbd-pin-results"></div>'
- +'<label class="ccbd-pin-search">Competition search করুন<input type="search" id="ccbdPinSearch" value="'+esc(ccbdPinSearch)+'" placeholder="নাম লিখুন — যেমন DUQS / BdMO / Truss / Free Fire" autocomplete="off"></label>'
+ +'<label class="ccbd-pin-search">Competition search<input type="search" id="ccbdPinSearch" value="'+esc(ccbdPinSearch)+'" placeholder="Type a name — e.g. DUQS / BdMO / Truss / Free Fire" autocomplete="off"></label>'
  +'<div id="ccbdPinResults" class="ccbd-pin-results"></div>'
  +'<p class="note" id="ccbdPinMsg" role="status">'+esc(ccbdPinMessage)+'</p>';
 }
@@ -3766,10 +3766,10 @@ function eventShareLink(c){
  return base+"share/"+encodeURIComponent(String(c&&c.id||""))+".html?v=3";
 }
 function shareButtonHTML(c,wide,label){
- return '<button class="btn btn-share'+(wide?" btn-share-wide":"")+'" type="button" data-share="'+esc(c.id)+'" aria-label="Share '+esc(c.name)+' on Facebook with its poster preview" title="Facebook এ share করো — poster preview আসবে, caption লিখতে পারবে">&#8599; '+esc(label||"Share")+'</button>';
+ return '<button class="btn btn-share'+(wide?" btn-share-wide":"")+'" type="button" data-share="'+esc(c.id)+'" aria-label="Share '+esc(c.name)+' on Facebook with its poster preview" title="Share on Facebook — poster preview will appear, you can write a caption">&#8599; '+esc(label||"Share")+'</button>';
 }
 function copyLinkButtonHTML(c){
- return '<button class="btn btn-share" type="button" data-copy-share="'+esc(c.id)+'" aria-label="Copy the direct link of '+esc(c.name)+'" title="Direct link copy করো">Copy link</button>';
+ return '<button class="btn btn-share" type="button" data-copy-share="'+esc(c.id)+'" aria-label="Copy the direct link of '+esc(c.name)+'" title="Copy direct link">Copy link</button>';
 }
 function shareCompetition(btn){
  var id=btn.getAttribute("data-share")||btn.getAttribute("data-copy-share"),c=null;
@@ -4834,7 +4834,7 @@ function updateSearchUI(list){
  if(q){
   sc.innerHTML="<strong>"+list.length+"</strong> "+(list.length===1?"competition":"competitions")+" found for &ldquo;"+esc(q)+"&rdquo;";
  }else if(state.ambassador){
-  sc.innerHTML="Showing <strong>"+list.length+"</strong> of "+COMPETITIONS.length+" — Campus Ambassador নিচ্ছে এমন event";
+  sc.innerHTML="Showing <strong>"+list.length+"</strong> of "+COMPETITIONS.length+" — Campus Ambassador hiring এমন event";
  }else if(activeStatFilter()&&activeStatFilter()!=="all"){
   sc.innerHTML="Showing <strong>"+list.length+"</strong> of "+COMPETITIONS.length+" — "+STAT_FILTER_LABELS[activeStatFilter()];
  }else{
@@ -4872,18 +4872,18 @@ function renderAmbassadorCodes(){
   +'<span>'+esc(sub)+'</span></div>'
   +'<strong class="amb-code-value">'+esc(code)+'</strong>'
   +'<div class="amb-code-actions">'
-  +'<button class="btn btn-navy" type="button" data-copy-code="'+esc(code)+'" data-copy-event-id="'+esc(detailId)+'" data-copy-event-name="'+esc(title)+'" aria-label="Copy code '+esc(code)+' for '+esc(title)+'">'+(copyLabel?esc(copyLabel):'Copy / <span lang="bn">কপি করো</span>')+'</button>'
+  +'<button class="btn btn-navy" type="button" data-copy-code="'+esc(code)+'" data-copy-event-id="'+esc(detailId)+'" data-copy-event-name="'+esc(title)+'" aria-label="Copy code '+esc(code)+' for '+esc(title)+'">'+(copyLabel?esc(copyLabel):'Copy')+'</button>'
   +'<a class="btn btn-amber" href="'+esc(link)+'" target="_blank" rel="noopener noreferrer">'+esc(linkLabel)+'</a>'
   +'<button class="btn btn-line" type="button" data-detail="'+esc(detailId)+'">Details</button>'
   +'</div></div>';
  }
  el.innerHTML='<section class="ambassador-codes" aria-label="Campus Ambassador codes">'
  +'<h3>Campus Ambassador codes <span lang="bn">/ আমার code গুলো</span></h3>'
- +'<p lang="bn">Register করার সময় এই code গুলো ব্যবহার করো — এখান থেকে copy করলেও হবে, প্রতিটা event-এর card/details থেকেও হবে।</p>'
+ +'<p lang="bn">Use these codes when registering — copy from here or from each event card/details.</p>'
  +row("CENEX","Campus Ambassador · Sonargaon University — Ref. Code","CA-220",cenexLink,"Facebook page","cenex-bubt")
  +row("CEvilization Season 3 (DUET)","Campus Ambassador · Sonargaon University — Ref. Code","CA-63",cevilLink,"Facebook page","truss-trekker")
  +row("CONCEVIUM Season 1.0 (IIUC)","Campus Ambassador · Sonargaon University — 5% off the registration fee","Pathan_SU",conceviumLink,"Facebook page","concevium-iiuc","Copy")
- +row("Bangladesh Economics Olympiad 2027","Owner referral (ambassador hiring নয়) — link দিয়ে register করলে ref code auto বসবে","94207",econLink,"Register now","economics-olympiad-2027")
+ +row("Bangladesh Economics Olympiad 2027","Owner referral (not ambassador hiring) — ref code auto-fills when registering via the link","94207",econLink,"Register now","economics-olympiad-2027")
  +'</section>';
  el.hidden=false;
 }
@@ -4891,7 +4891,7 @@ function render(){
  renderChips();updateStats();renderFeatured();renderSponsorHomeTop();renderAmbassadorCodes();
  var list=filtered();
  updateSearchUI(list);
- var statNote=state.ambassador?" — Campus Ambassador নিচ্ছে":({bangladesh:" — in Bangladesh",international:" — international",open:" — registration open now"}[activeStatFilter()]||"");
+ var statNote=state.ambassador?" — Campus Ambassador hiring":({bangladesh:" — in Bangladesh",international:" — international",open:" — registration open now"}[activeStatFilter()]||"");
  countEl.textContent=list.length+(list.length===1?" competition":" competitions")+" found"+statNote;
  var cards=list.map(function(c,i){return card(c,i)});
  var listSponsor=sponsorHTML("list","sponsor-in-list");
@@ -4932,8 +4932,8 @@ function ambassadorDetailHTML(c){
  var ref=ambassadorRefFor(c);
  var intro=ref
   ?'<p><strong>Campus Ambassador'+(ref.name?': '+esc(ref.name):'')+' · '+esc(ref.university)+'</strong> — Ref. Code <strong>'+esc(ref.code)+'</strong></p>'
-   +'<p lang="bn">Register করার সময় form-এ Ref. Code চাইলে <strong>'+esc(ref.code)+'</strong> ব্যবহার করো। Deadline, benefits আর শর্ত official Facebook page থেকে যাচাই করে নিন।</p>'
-  :'<p lang="bn">এই event-এর organiser Campus Ambassador নিচ্ছে। আবেদনের আগে organiser-এর official page থেকে শর্তগুলো যাচাই করে নিন।</p>';
+   +'<p lang="bn">If the form asks for a Ref. Code when registering, use <strong>'+esc(ref.code)+'</strong> . Verify deadline, benefits and conditions on the official Facebook page.</p>'
+  :'<p lang="bn">এই event-এর organiser Campus Ambassador hiring। আবেদনের আগে organiser-এর official page থেকে শর্তগুলো যাচাই করে নিন।</p>';
  return '<section class="ambassador-panel" aria-label="Campus Ambassador">'
  +'<h3>Campus Ambassador <span lang="bn">/ ক্যাম্পাস অ্যাম্বাসেডর নিচ্ছে</span></h3>'
  +intro
@@ -5370,7 +5370,7 @@ async function loadMaintenanceSetting(){
 function updateSubmitMode(){
  var btn=document.getElementById("submitBtn"),note=document.getElementById("submitModeNote");
  if(supabaseConfigured()){
-  btn.textContent="Submit for admin approval / অনুমোদনের জন্য পাঠান";
+  btn.textContent="Submit for admin approval";
   note.textContent="Submit করলে post-টি pending হিসেবে Admin-এর কাছে যাবে। Approve না হওয়া পর্যন্ত visitor-রা এটি দেখতে পাবে না।";
  }else{
   btn.textContent="Prepare pending submission summary";
@@ -5394,7 +5394,7 @@ async function loadBackend(){
  try{await loadApprovedCompetitions()}catch(e){problems.push("approved competitions")}
  await loadSponsors();
  if(problems.length){
-  document.getElementById("submitModeNote").textContent="Backend connect করা আছে, কিন্তু "+problems.join(" ও ")+" load করা যায়নি। Manual list দেখানো হচ্ছে; পরে আবার চেষ্টা করুন।";
+  document.getElementById("submitModeNote").textContent="Backend is connected, but "+problems.join(" and ")+" could not load. Showing the manual list; please try again later.";
  }
 }
 
@@ -5471,12 +5471,12 @@ var segmentList=document.getElementById("segmentList");
 function segmentRowHTML(){
  return '<div class="segment-row">'
  +'<div class="segment-row-head"><strong data-segment-title>Segment</strong>'
- +'<button class="segment-remove" type="button" data-remove-segment>Remove / বাদ দিন</button></div>'
+ +'<button class="segment-remove" type="button" data-remove-segment>Remove</button></div>'
  +'<div class="form-grid">'
- +'<label class="full">Segment name <span lang="bn">/ segment-এর নাম</span><input type="text" name="segmentName" maxlength="80" placeholder="e.g. Truss Trekker"><span class="field-help" lang="bn">Poster-এ segment-এর নাম যেভাবে আছে ঠিক সেভাবে লিখুন — search-এ এই নামেই পাওয়া যাবে।</span></label>'
- +'<label>Segment fee <span lang="bn">/ এই segment-এর fee</span><input type="text" name="segmentFee" maxlength="80" placeholder="e.g. ৳1,800 per team"></label>'
- +'<label>Segment prize <span lang="bn">/ এই segment-এর prize</span><input type="text" name="segmentPrize" maxlength="120" placeholder="e.g. ৳50,000"></label>'
- +'<label class="full">Segment register link <span lang="bn">/ এই segment-এর registration link</span><input type="url" name="segmentLink" maxlength="500" inputmode="url" placeholder="https://…"><span class="field-help" lang="bn">আলাদা link না থাকলে খালি রাখুন — তখন event-এর official registration link-টাই এই segment-এর Register button-এ খুলবে।</span></label>'
+ +'<label class="full">Segment name <span lang="bn"></span><input type="text" name="segmentName" maxlength="80" placeholder="e.g. Truss Trekker"><span class="field-help" lang="bn">Write the segment name exactly as on the poster — search finds it by this name.</span></label>'
+ +'<label>Segment fee <span lang="bn"></span><input type="text" name="segmentFee" maxlength="80" placeholder="e.g. ৳1,800 per team"></label>'
+ +'<label>Segment prize <span lang="bn"></span><input type="text" name="segmentPrize" maxlength="120" placeholder="e.g. ৳50,000"></label>'
+ +'<label class="full">Segment register link <span lang="bn"></span><input type="url" name="segmentLink" maxlength="500" inputmode="url" placeholder="https://…"><span class="field-help" lang="bn">Leave empty if there is no separate link — the event official registration link then opens from this segment Register button.</span></label>'
  +'</div></div>';
 }
 function renumberSegmentRows(){
@@ -5491,7 +5491,7 @@ function renumberSegmentRows(){
  });
  var filled=collectSegmentRows().filter(function(seg){return seg.name}).length;
  document.getElementById("segmentCount").textContent=filled
-  ?filled+"টা segment যোগ হয়েছে":"Segment থাকলে উপরে যোগ করুন (optional)";
+  ?filled+"টা segment যোগ হয়েছে":"Add segments above if any (optional)";
  document.getElementById("addSegmentBtn").disabled=rows.length>=12;
 }
 function addSegmentRow(){
@@ -5564,7 +5564,7 @@ function updateLivePreview(){
   [organiser,uni].filter(Boolean).join(", ")||"Organiser";
  document.getElementById("livePreviewDate").textContent=date||"Event date";
  var badges=[submitFieldValue("category"),submitFieldValue("level")].filter(Boolean);
- if(document.getElementById("f-ambassador-open").value==="yes")badges.push("Ambassador নিচ্ছে");
+ if(document.getElementById("f-ambassador-open").value==="yes")badges.push("Ambassador hiring");
  if(submitFieldValue("facebookPage"))badges.push("Facebook page");
  document.getElementById("livePreviewBadges").innerHTML=badges.map(function(b,i){
   return '<span class="badge'+(i===0?" cat":"")+'">'+esc(b)+'</span>';
@@ -5985,7 +5985,7 @@ function adminEditFieldsHTML(row){
  +editField("registration_deadline","Registration deadline",row.registration_deadline)
  +editField("official_link","Official registration link",row.official_link,"url")
  +'<div class="admin-ambassador-fields"><h4>Campus Ambassador / ক্যাম্পাস অ্যাম্বাসেডর</h4>'
- +'<label class="admin-check"><input type="checkbox" data-ambassador-field="open"'+(amb.open?" checked":"")+'> এই event-এ Campus Ambassador নিচ্ছে (hiring)</label>'
+ +'<label class="admin-check"><input type="checkbox" data-ambassador-field="open"'+(amb.open?" checked":"")+'> এই event-এ Campus Ambassador hiring (hiring)</label>'
  +ambField("deadline","Ambassador deadline",amb.deadline)
  +ambField("eligibility","Ambassador eligibility / কারা আবেদন করতে পারবে",amb.eligibility)
  +'<label>Ambassador benefits / সুবিধা<textarea data-ambassador-field="benefits" maxlength="800">'+esc(amb.benefits)+'</textarea></label>'
@@ -6000,7 +6000,7 @@ function adminEditFieldsHTML(row){
  +'<option value="Promo/source code"'+(amb.sourceTracking==="Promo/source code"?" selected":"")+'>Promo/source code</option>'
  +'<option value="Form source option + promo code"'+(amb.sourceTracking==="Form source option + promo code"?" selected":"")+'>দুটোই — source option + promo code</option>'
  +'</select></label>'
- +'<span class="field-help">শুধু organiser সত্যিই ambassador নিলে checkbox ON করুন — তাহলেই card-এ “Ambassador নিচ্ছে” badge ও detail-এ Apply button দেখাবে।</span>'
+ +'<span class="field-help">শুধু organiser সত্যিই ambassador নিলে checkbox ON করুন — তাহলেই card-এ “Ambassador hiring” badge ও detail-এ Apply button দেখাবে।</span>'
  +'</div>'
  +'</div>';
 }
@@ -6294,7 +6294,7 @@ function adminAddFormHTML(){
  +'<div class="full poster-preview" id="adminPosterPreview" aria-live="polite"><span>Poster preview এখানে দেখাবে</span></div>'
  +'<label class="full">Poster image URL (ছবি upload না করলে বিকল্প)<input type="url" name="poster_url" maxlength="500" placeholder="https://…/poster.jpg"></label>'
  +'<div class="full ambassador-form-section"><h3>Campus Ambassador / ক্যাম্পাস অ্যাম্বাসেডর (optional)</h3>'
- +'<p lang="bn">শুধু organiser সত্যিই Campus Ambassador নিলে Yes বেছে তথ্য দিন — তাহলেই card-এ “Ambassador নিচ্ছে” badge ও detail-এ Apply button দেখাবে।</p>'
+ +'<p lang="bn">শুধু organiser সত্যিই Campus Ambassador নিলে Yes বেছে তথ্য দিন — তাহলেই card-এ “Ambassador hiring” badge ও detail-এ Apply button দেখাবে।</p>'
  +'<label>Is this event hiring Campus Ambassadors?<select name="ambassador_open"><option value="no" selected>No / না</option><option value="yes">Yes / হ্যাঁ, নেওয়া হচ্ছে</option></select></label>'
  +'<div class="ambassador-fields">'
  +'<label>Ambassador deadline<input type="text" name="ambassador_deadline" maxlength="160" placeholder="e.g. 20 January 2027"></label>'
@@ -6332,7 +6332,7 @@ function adminHelpHTML(){
  +'<li><strong>Sponsors</strong> tab থেকে banner যোগ, Activate/Deactivate ও Delete করা যাবে; মেয়াদ শেষ হলে banner নিজে নিজে লুকিয়ে যাবে।</li>'
  +'<li><strong>Maintenance ON</strong> করলে visitor-রা “Maintenance চলছে” দেখবে, কিন্তু এই Portal #admin দিয়ে তখনও খোলা যাবে। কাজ শেষে OFF করতে ভুলবেন না।</li></ul></div>'
  +'<div class="admin-card admin-help-card"><h3>Campus Ambassador ও referral tracking</h3><ul lang="bn">'
- +'<li>Organiser submit করার সময় বা <strong>Add competition</strong> / edit থেকে Ambassador ON করলে card-এ <strong>“Ambassador নিচ্ছে”</strong> badge, detail page-এ eligibility, benefits, deadline ও Apply button দেখাবে। Website-এর <strong>Campus Ambassador</strong> button ও search-এ ambassador / অ্যাম্বাসেডর লিখলে শুধু ওই event-গুলোই আসবে।</li>'
+ +'<li>Organiser submit করার সময় বা <strong>Add competition</strong> / edit থেকে Ambassador ON করলে card-এ <strong>“Ambassador hiring”</strong> badge, detail page-এ eligibility, benefits, deadline ও Apply button দেখাবে। Website-এর <strong>Campus Ambassador</strong> button ও search-এ ambassador / অ্যাম্বাসেডর লিখলে শুধু ওই event-গুলোই আসবে।</li>'
  +'<li>প্রতিটা Register / Apply / official link-এ <strong>UTM</strong> যোগ হয় (utm_source=campuscompetitionbd), তাই organiser তার form/analytics-এ দেখতে পারবে student এই website থেকে এসেছে। Google/Microsoft Form-এর আসল link ভাঙবে না।</li>'
  +'<li>Detail page-এ প্রতিটা event-এর <strong>promo/source code</strong> (CC-…) আছে। Organiser-কে বলুন registration form-এ <strong>“কোথা থেকে জানলেন?”</strong> option-এ Campus Competition রাখতে, অথবা code-এর field রাখতে — তাহলেই সে বুঝবে কতজন এখান থেকে registration করেছে।</li>'
  +'<li>Dashboard-এর <strong>Notifications / Recent clicks</strong> এখন এই device/tab-এর local count — নতুন click এলে Notifications tab-এ badge count দেখাবে। Global count চাইলে Supabase SQL Editor-এ নিচের clicks table-টা একবার বানান, তারপর থেকে সব click জমা হবে ও Dashboard-এ global count দেখাবে:</li></ul>'
@@ -6424,8 +6424,8 @@ function renderAdminLogin(configured){
   +'<li>RLS policy বাধ্যতামূলক: public শুধু <strong>approved</strong> post পড়তে ও <strong>pending</strong> submit করতে পারবে; pending পড়া, Approve/Reject, Featured, Sponsors ও Maintenance শুধু authenticated owner পারবে। <strong>posters-pending</strong> bucket private থাকবে — poster শুধু login-এর পর signed URL দিয়ে খুলবে।</li>'
   +'<li>Code-এর config-এ <strong>OWNER_EMAIL</strong>-এ নিজের admin email বসান — শুধু ওই account-ই Admin খুলতে পারবে, অন্য authenticated user-ও পারবে না।</li>'
   +'<li>Supabase Auth-এ নিজের admin account বানিয়ে (শক্ত password দিয়ে) এখানে login করুন — তখন Pending / Approved / Rejected / Featured / Sponsors / Add competition / Maintenance, সব section চালু হবে। Login ছাড়া কোনো submission, contact, poster বা action দেখা/করা যাবে না।</li></ol>'
-  +'<form id="adminLoginPlaceholder"><label>Admin email<input type="email" disabled placeholder="Backend connect হলে login চালু হবে"></label>'
-  +'<label>Admin password<input type="password" disabled placeholder="Password code/GitHub-এ রাখা হবে না"></label>'
+  +'<form id="adminLoginPlaceholder"><label>Admin email<input type="email" disabled placeholder="Login will start once the backend is connected"></label>'
+  +'<label>Admin password<input type="password" disabled placeholder="Password is never kept in code/GitHub"></label>'
   +'<button class="btn btn-navy" type="submit" disabled>Login (আগে backend connect করুন)</button></form>'
   +'<p class="note"><strong>নিরাপত্তা:</strong> service_role secret key, database password বা Google/Blogger password কখনো এই file বা GitHub-এ রাখবেন না, কাউকে পাঠাবেন না। শুধু Project URL + anon key-ই public file-এ থাকবে — ভুল করে service_role key বসালে এই code নিজেই backend চালু করতে অস্বীকার করবে।</p></div>'
   +adminInfoCardsHTML();
@@ -7299,7 +7299,7 @@ function adminLogoHTML(){
  +'<p class="note">Event select করে poster-এর উপর logo-টা drag করে যেখানে চান সেখানে ছাড়ুন — ছাড়লেই save হয়ে card ও Details-এ ঠিক ওই জায়গায় থাকবে। Title / event-এর নিজের logo / sponsor-এর উপর বসাবেন না, খালি জায়গায় বসান।</p>'
  +'<p class="note">Drag ছাড়লেই Supabase-এ save হয়ে main website-এ সবার জন্য সাথে সাথে ওই জায়গায় logo থাকবে, নড়বে না। এখন saved: <strong>'+count+'টা event</strong>।</p>'
  +'<div class="ccbd-picker">'
- +'<input type="search" id="ccbdLogoSearch" aria-label="Event search" placeholder="Event search করুন — নাম লিখুন (DUQS / BdMO / Free Fire), তারপর Enter বা click" autocomplete="off" role="combobox" aria-controls="ccbdLogoResults" aria-expanded="true">'
+ +'<input type="search" id="ccbdLogoSearch" aria-label="Event search" placeholder="Event search — type a name (DUQS / BdMO / Free Fire), then Enter or click" autocomplete="off" role="combobox" aria-controls="ccbdLogoResults" aria-expanded="true">'
  +'<div class="ccbd-logo-results" id="ccbdLogoResults" role="listbox" aria-label="Event search results"></div>'
  +'<div class="ccbd-picker-foot"><span class="ccbd-logo-current" id="ccbdLogoCurrent"></span><span id="ccbdLogoSearchCount"></span></div></div>'
  +'<select id="ccbdLogoSelect" hidden aria-hidden="true" tabindex="-1">'+opts+'</select>'
@@ -7318,7 +7318,7 @@ function adminLogoHTML(){
  +'<p class="note" id="ccbdDeletedList"></p>'
  +'<div class="admin-actions"><button class="btn btn-line" type="button" id="ccbdLogoReset">এই event-এর logo auto জায়গায় ফেরত</button>'
  +'<button class="btn btn-line" type="button" id="ccbdLogoExportBtn">Export copy করুন</button></div>'
- +'<label>Export / Import (JSON)<textarea id="ccbdLogoJson" rows="4" placeholder="Export এখানে আসবে; import করতে JSON paste করে Import চাপুন"></textarea></label>'
+ +'<label>Export / Import (JSON)<textarea id="ccbdLogoJson" rows="4" placeholder="Export will appear here; to import, paste JSON and press Import"></textarea></label>'
  +'<div class="admin-actions"><button class="btn btn-navy" type="button" id="ccbdLogoImportBtn">Import করুন</button></div>'
  +'<p class="note" id="ccbdLogoMsg" role="status"></p>';
 }
@@ -7343,7 +7343,7 @@ function ccbdLogoStageRender(){
   ccbdDeletedListRender();return;
  }
  wrap.innerHTML='<div class="ccbd-logo-stage" id="ccbdLogoStage"><img src="'+esc(posterSrc(c))+'" alt="Poster preview">'
-  +'<span class="ccbd-logo-drag" id="ccbdLogoDrag" title="Drag করুন"><img src="'+esc(icon?icon.getAttribute("src"):"")+'" alt=""></span></div>';
+  +'<span class="ccbd-logo-drag" id="ccbdLogoDrag" title="Drag"><img src="'+esc(icon?icon.getAttribute("src"):"")+'" alt=""></span></div>';
  var stage=document.getElementById("ccbdLogoStage"),drag=document.getElementById("ccbdLogoDrag");
  var place=function(){
   var r=stage.getBoundingClientRect(),img=stage.querySelector("img");
@@ -7636,6 +7636,7 @@ var lang="en";
 try{lang=localStorage.getItem(KEY)==="bn"?"bn":"en"}catch(e){}
 var BN_DIGITS={"0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯"};
 var PHRASES=[
+["How it works","কীভাবে কাজ করে"],["How do I register","কীভাবে রেজিস্ট্রেশন করবো"],["For organisers","আয়োজকদের জন্য"],["Submit a competition","প্রতিযোগিতা পাঠান"],["Frequently asked questions","সাধারণ প্রশ্ন"],["Questions","সাধারণ প্রশ্ন"],
 ["Huawei ICT Competition","হুয়াওয়ে আইসিটি প্রতিযোগিতা"],["Huawei ICT Academy","হুয়াওয়ে আইসিটি অ্যাকাডেমি"],["Huawei","হুয়াওয়ে"],
 ["National Geographic Slingshot Challenge","ন্যাশনাল জিওগ্রাফিক স্লিংশট চ্যালেঞ্জ"],["National Geographic Society","ন্যাশনাল জিওগ্রাফিক সোসাইটি"],["National Geographic","ন্যাশনাল জিওগ্রাফিক"],["Slingshot","স্লিংশট"],
 ["Blue Ocean Student Entrepreneur Competition","ব্লু ওশান স্টুডেন্ট এন্টারপ্রেনার প্রতিযোগিতা"],["Blue Ocean Student Entrepreneurs Corporation","ব্লু ওশান স্টুডেন্ট এন্টারপ্রেনার্স কর্পোরেশন"],["Blue Ocean","ব্লু ওশান"],
@@ -7811,12 +7812,25 @@ function skipNode(n){
  }
  return false;
 }
+function cleanOriginal(v){
+ if(!v||!/[\u0980-\u09FF]/.test(v.replace(/\u09F3/g,"")))return v;
+ return v.replace(/official page-এ দেখুন/g,"see official page")
+  .replace(/official Facebook post-এ দেখুন/g,"see official Facebook post")
+  .replace(/official website-এ দেখুন/g,"see official website")
+  .replace(/official page-এ/g,"on official page")
+  .replace(/official website-এ/g,"on official website")
+  .replace(/official site-এ/g,"on official site")
+  .replace(/link শীঘ্রই/g,"link coming soon")
+  .replace(/details শীঘ্রই/g,"details coming soon")
+  .replace(/শীঘ্রই/g,"coming soon")
+  .replace(/দেখুন/g,"see");
+}
 function applyText(n){
  if(skipNode(n))return;
  /* Store original exactly once. If the app later re-renders this same
     node with fresh content (current value differs from what we last
     applied), that fresh value becomes the new stored original. */
- if(!origText.has(n)||(appliedText.has(n)&&n.nodeValue!==appliedText.get(n)))origText.set(n,n.nodeValue);
+ if(!origText.has(n)||(appliedText.has(n)&&n.nodeValue!==appliedText.get(n)))origText.set(n,cleanOriginal(n.nodeValue));
  var o=origText.get(n);
  /* English mode restores the stored original byte-for-byte; Bangla mode
     always translates from the stored original, never from already
@@ -7847,8 +7861,19 @@ function applyAll(root){
  var t=document.querySelector(".ccbd-lang-toggle");
  if(t){t.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.lang===lang?"true":"false");b.classList.toggle("active",b.dataset.lang===lang)})}
 }
-var applying=false;
-function refresh(){if(applying)return;applying=true;try{applyAll(document.body)}finally{applying=false}}
+var applying=false,dirty=false;
+function refresh(){
+ if(applying)return;
+ /* English mode is the clean original: never run/mutate in EN unless
+    restoring text previously translated to Bangla. */
+ if(lang==="en"&&!dirty){
+   var t=document.querySelector(".ccbd-lang-toggle");
+   if(t){t.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.lang==="en"?"true":"false");b.classList.toggle("active",b.dataset.lang==="en")})}
+   document.documentElement.lang="en";return;
+ }
+ applying=true;try{applyAll(document.body)}finally{applying=false}
+ dirty=(lang==="bn");
+}
 function setLang(l){lang=l==="bn"?"bn":"en";try{localStorage.setItem(KEY,lang)}catch(e){}refresh()}
 function init(){
  var nav=document.querySelector("header .navlinks")||document.querySelector("header .nav");
@@ -7858,9 +7883,13 @@ function init(){
    box.addEventListener("click",function(e){var b=e.target.closest("button[data-lang]");if(b)setLang(b.dataset.lang)});
    nav.appendChild(box);
  }
- refresh();
+ /* One-time clean pass: stored originals are clean English even when
+    data/static text contained Bangla fragments. After this, EN mode
+    never mutates unless restoring from Bangla. */
+ applying=true;try{applyAll(document.body)}finally{applying=false}
+ dirty=(lang==="bn");
  var obs=new MutationObserver(function(muts){
-   if(applying)return;
+   if(applying||(lang==="en"&&!dirty))return;
    var need=false;
    muts.forEach(function(m){if(m.addedNodes.length||m.type==="characterData")need=true});
    if(need)setTimeout(refresh,30);
