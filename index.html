@@ -2436,6 +2436,18 @@ header .nav{display:flex;align-items:center;gap:clamp(6px,1.4vw,20px);flex-wrap:
 /* No photo/poster crop anywhere */
 .hero img,.hero-visual .hero-main{object-fit:contain!important;height:auto!important;max-height:420px;background:#050505}
 .poster-img,.detail-poster img,.ccbd-logo-results img,.ccbd-pin-thumb{object-fit:contain!important}
+
+/* Language toggle + wide laptop container (2026-12-23) */
+.ccbd-lang-toggle{display:inline-flex;align-items:center;gap:2px;margin-left:8px;border:1px solid rgba(163,230,53,.45);border-radius:999px;padding:3px 6px;background:rgba(5,5,5,.55);color:#fff;font-weight:800;white-space:nowrap}
+.ccbd-lang-toggle button{border:0;background:transparent;color:#fff;font:inherit;font-size:.82rem;padding:4px 8px;border-radius:999px;cursor:pointer}
+.ccbd-lang-toggle button.active{background:#a3e635;color:#050505}
+@media(min-width:901px){
+ .wrap{max-width:1640px;padding-inline:clamp(28px,2.6vw,44px)}
+ .card h3{font-size:1.28rem}.prize{font-size:1.5rem}.meta{font-size:1rem}
+ .faq-list,.how-grid{max-width:none}
+ dialog{max-width:min(1100px,94vw)}
+}
+@media(max-width:640px){.ccbd-lang-toggle{margin-left:2px;padding:2px 4px}.ccbd-lang-toggle button{font-size:.68rem;padding:3px 5px}}
 </style>
 </head>
 <body>
@@ -7570,6 +7582,240 @@ document.addEventListener("click",function(e){
   });
  });
 })();
+</script>
+<script>
+/* ===== বাংলা | EN language mode (2026-12-23) =====
+   Bangla mode: all visible text Bangla, incl. event titles/organiser/
+   segments/prize/date/venue/fee/deadline/Details. Future English-added
+   events auto-convert via dictionary + transliteration fallback.
+   English mode: all English except toggle label. Poster image text and
+   logo wordmark stay original. Codes/URLs unchanged. */
+(function(){
+"use strict";
+var KEY="ccbd-lang";
+var lang="en";
+try{lang=localStorage.getItem(KEY)==="bn"?"bn":"en"}catch(e){}
+var BN_DIGITS={"0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯"};
+var PHRASES=[
+["Check official page","অফিসিয়াল পেজে দেখুন"],["check official page","অফিসিয়াল পেজে দেখুন"],
+["Registration open","রেজিস্ট্রেশন চলছে"],["Registration closed","রেজিস্ট্রেশন বন্ধ"],
+["Deadline closed","শেষ তারিখ পার হয়েছে"],["Closing soon","শেষ হতে চলেছে"],
+["days left","দিন বাকি"],["day left","দিন বাকি"],
+["Campus Ambassador","ক্যাম্পাস অ্যাম্বাসেডর"],["campus ambassador","ক্যাম্পাস অ্যাম্বাসেডর"],
+["Official post/page","অফিসিয়াল পোস্ট/পেজ"],["Official page","অফিসিয়াল পেজ"],["Official post","অফিসিয়াল পোস্ট"],
+["Facebook page","ফেসবুক পেজ"],["Register now","এখনই রেজিস্ট্রেশন করুন"],["Apply now","এখনই আবেদন করুন"],
+["Who can join","কারা যোগ দিতে পারবে"],["Event details","ইভেন্টের বিবরণ"],["Organised by","আয়োজক"],["Organized by","আয়োজক"],
+["What's inside","ভিতরে যা আছে"],["Prize pool","মোট পুরস্কার"],["Entry fee","অংশগ্রহণের ফি"],
+["Quick search","দ্রুত সার্চ"],["Browse competitions","প্রতিযোগিতা দেখুন"],["Submit your event","আপনার ইভেন্ট পাঠান"],
+["Every campus competition","প্রতিটি ক্যাম্পাস প্রতিযোগিতা"],["One place","এক জায়গায়"],
+["Find a competition","প্রতিযোগিতা খুঁজুন"],["No competition found","কোনো প্রতিযোগিতা পাওয়া যায়নি"],
+["Clear search","সার্চ মুছুন"],["competitions listed","টি প্রতিযোগিতা তালিকাভুক্ত"],["competitions found","টি প্রতিযোগিতা পাওয়া গেছে"],
+["competition found","টি প্রতিযোগিতা পাওয়া গেছে"],["in Bangladesh","বাংলাদেশে"],["registration open now","এখন রেজিস্ট্রেশন চলছে"],
+["Direct international entry","সরাসরি আন্তর্জাতিক অংশগ্রহণ"],
+["Bangladesh round → international final qualification","বাংলাদেশ রাউন্ড → আন্তর্জাতিক ফাইনালে যোগ্যতা"],
+["Line Follower","লাইন ফলোয়ার"],["Paper Tower","পেপার টাওয়ার"],["Call of Duty","কল অব ডিউটি"],
+["Free Fire","ফ্রি ফায়ার"],["Sonargaon University","সোনারগাঁও বিশ্ববিদ্যালয়"],
+["University of Dhaka","ঢাকা বিশ্ববিদ্যালয়"],["Check official","অফিসিয়াল পেজে দেখুন"],
+["All levels","সব স্তর"],["All statuses","সব অবস্থা"],["Sort: event date","সাজান: ইভেন্টের তারিখ"],
+["Sort: prize pool","সাজান: পুরস্কার"],["Sort: name","সাজান: নাম"],
+["For University students","বিশ্ববিদ্যালয়ের শিক্ষার্থীদের জন্য"],["For College students","কলেজের শিক্ষার্থীদের জন্য"],
+["For School students","স্কুলের শিক্ষার্থীদের জন্য"],["Related events","সম্পর্কিত ইভেন্ট"],
+["Copy link","লিংক কপি করুন"],["Link copied","লিংক কপি হয়েছে"],["Copy code","কোড কপি করুন"],
+["Use this code","এই কোডটি ব্যবহার করুন"],["referral code","রেফারেল কোড"],["discount","ছাড়"],
+["Grand Finale","গ্র্যান্ড ফিনালে"],["grand finale","গ্র্যান্ড ফিনালে"],["National Round","জাতীয় রাউন্ড"],
+["World Final","বিশ্ব ফাইনাল"],["Global Final","বৈশ্বিক ফাইনাল"],["per team","প্রতি দল"],
+["per participant","প্রতি অংশগ্রহণকারী"],["team registration","দলীয় রেজিস্ট্রেশন"],
+["January","জানুয়ারি"],["February","ফেব্রুয়ারি"],["March","মার্চ"],["April","এপ্রিল"],["May","মে"],["June","জুন"],
+["July","জুলাই"],["August","আগস্ট"],["September","সেপ্টেম্বর"],["October","অক্টোবর"],["November","নভেম্বর"],["December","ডিসেম্বর"],
+["Jan","জানুয়ারি"],["Feb","ফেব্রুয়ারি"],["Mar","মার্চ"],["Apr","এপ্রিল"],["Jun","জুন"],["Jul","জুলাই"],["Aug","আগস্ট"],
+["Sep","সেপ্টেম্বর"],["Sept","সেপ্টেম্বর"],["Oct","অক্টোবর"],["Nov","নভেম্বর"],["Dec","ডিসেম্বর"],
+["Monday","সোমবার"],["Tuesday","মঙ্গলবার"],["Wednesday","বুধবার"],["Thursday","বৃহস্পতিবার"],["Friday","শুক্রবার"],["Saturday","শনিবার"],["Sunday","রবিবার"]
+];
+var WORDS={
+competition:"প্রতিযোগিতা",competitions:"প্রতিযোগিতা",contest:"প্রতিযোগিতা",olympiad:"অলিম্পিয়াড",quiz:"কুইজ",
+hackathon:"হ্যাকাথন",robotics:"রোবোটিক্স",robot:"রোবট",civil:"সিভিল",engineering:"প্রকৌশল",science:"বিজ্ঞান",
+math:"গণিত",mathematics:"গণিত",physics:"পদার্থবিজ্ঞান",chemistry:"রসায়ন",biology:"জীববিজ্ঞান",debate:"বিতর্ক",
+poster:"পোস্টার",presentation:"উপস্থাপনা",truss:"ট্রাস",tower:"টাওয়ার",paper:"পেপার",line:"লাইন",follower:"ফলোয়ার",
+esports:"ইস্পোর্টস",gaming:"গেমিং",business:"ব্যবসা",case:"কেস",startup:"স্টার্টআপ",innovation:"উদ্ভাবন",
+challenge:"চ্যালেঞ্জ",championship:"চ্যাম্পিয়নশিপ",tournament:"টুর্নামেন্ট",festival:"উৎসব",fest:"উৎসব",
+university:"বিশ্ববিদ্যালয়",college:"কলেজ",school:"স্কুল",campus:"ক্যাম্পাস",student:"শিক্ষার্থী",students:"শিক্ষার্থী",
+national:"জাতীয়",international:"আন্তর্জাতিক",global:"বৈশ্বিক",world:"বিশ্ব",bangladesh:"বাংলাদেশ",dhaka:"ঢাকা",
+prize:"পুরস্কার",pool:"মোট",fee:"ফি",free:"ফ্রি",date:"তারিখ",venue:"স্থান",deadline:"শেষ তারিখ",registration:"রেজিস্ট্রেশন",
+register:"রেজিস্ট্রেশন",open:"চলছে",closed:"বন্ধ",details:"বিস্তারিত",official:"অফিসিয়াল",page:"পেজ",post:"পোস্ট",
+share:"শেয়ার",facebook:"ফেসবুক",search:"সার্চ",quick:"দ্রুত",segments:"সেগমেন্টসমূহ",segment:"সেগমেন্ট",
+about:"সম্পর্কে",rules:"নিয়ম",prizes:"পুরস্কার",organiser:"আয়োজক",organizer:"আয়োজক",organised:"আয়োজিত",
+results:"ফলাফল",winners:"বিজয়ী",winner:"বিজয়ী",submit:"পাঠান",event:"ইভেন্ট",events:"ইভেন্ট",app:"অ্যাপ",
+collaboration:"সহযোগিতা",sponsorship:"স্পনসরশিপ",featured:"ফিচার্ড",sponsor:"স্পনসর",ambassador:"অ্যাম্বাসেডর",
+team:"দল",teams:"দল",member:"সদস্য",members:"সদস্য",round:"রাউন্ড",final:"ফাইনাল",finale:"ফিনালে",
+qualifier:"কোয়ালিফায়ার",qualifiers:"কোয়ালিফায়ার",champion:"চ্যাম্পিয়ন",runner:"রানার",certificate:"সনদ",
+medal:"পদক",trophy:"ট্রফি",cash:"নগদ",grant:"অনুদান",total:"মোট",online:"অনলাইন",offline:"অফলাইন",
+venue2:"স্থান",location:"স্থান",address:"ঠিকানা",contact:"যোগাযোগ",apply:"আবেদন",application:"আবেদন",
+form:"ফর্ম",link:"লিংক",code:"কোড",copy:"কপি",copied:"কপি হয়েছে",all:"সব",only:"শুধু",now:"এখন",
+upcoming:"আসন্ন",completed:"সম্পন্ন",status:"অবস্থা",level:"স্তর",category:"বিভাগ",sort:"সাজান",name:"নাম",
+questions:"প্রশ্ন",question:"প্রশ্ন",faq:"সাধারণ প্রশ্ন",home:"হোম",browse:"দেখুন",find:"খুঁজুন",your:"আপনার",
+next:"পরবর্তী",every:"প্রতিটি",place:"জায়গা",around:"চারপাশে",from:"থেকে",and:"ও",or:"অথবা",the:"",a:"",an:"",
+of:"এর",in:"এ",at:"এ",to:"তে",for:"জন্য",with:"সহ",by:"দ্বারা",on:"এ",is:"হলো",are:"হলো",will:"হবে",
+be:"হবে",can:"পারবে",who:"কারা",join:"যোগ দিন",how:"কীভাবে",what:"কী",where:"কোথায়",when:"কখন",
+check:"দেখুন",see:"দেখুন",show:"দেখান",only2:"শুধু",listed:"তালিকাভুক্ত",found:"পাওয়া গেছে",
+january:"জানুয়ারি",february:"ফেব্রুয়ারি",march:"মার্চ",april:"এপ্রিল",may:"মে",june:"জুন",july:"জুলাই",
+august:"আগস্ট",september:"সেপ্টেম্বর",october:"অক্টোবর",november:"নভেম্বর",december:"ডিসেম্বর",
+su:"এসইউ",duet:"ডুয়েট",buet:"বুয়েট",ruet:"রুয়েট",cuet:"চুয়েট",bubt:"বিইউবিটি",iiuc:"আইআইইউসি",diu:"ডিআইইউ",
+kuet:"কুয়েট",sust:"সাস্ট",uap:"ইউএপি",pubg:"পাবজি",valorant:"ভ্যালোরান্ট",efootball:"ইফুটবল",cad:"ক্যাড",
+season:"সিজন",edition:"সংস্করণ",annual:"বার্ষিক",inter:"আন্তঃ",intra:"অভ্যন্তরীণ",programming:"প্রোগ্রামিং",
+software:"সফটওয়্যার",hardware:"হার্ডওয়্যার",design:"নকশা",art:"শিল্প",culture:"সংস্কৃতি",cultural:"সাংস্কৃতিক",
+sports:"খেলাধুলা",football:"ফুটবল",cricket:"ক্রিকেট",chess:"দাবা",essay:"রচনা",writing:"লেখা",photography:"ফটোগ্রাফি",
+environment:"পরিবেশ",climate:"জলবায়ু",health:"স্বাস্থ্য",technology:"প্রযুক্তি",tech:"প্রযুক্তি",ai:"এআই",
+data:"ডেটা",web:"ওয়েব",app2:"অ্যাপ",development:"উন্নয়ন",research:"গবেষণা",project:"প্রকল্প",idea:"ধারণা",
+pitch:"পিচ",entrepreneur:"উদ্যোক্তা",finance:"অর্থ",economics:"অর্থনীতি",accounting:"হিসাববিজ্ঞান",
+english:"ইংরেজি",bangla:"বাংলা",language:"ভাষা",literature:"সাহিত্য",history:"ইতিহাস",geography:"ভূগোল",
+astronomy:"জ্যোতির্বিজ্ঞান",space:"মহাকাশ",energy:"শক্তি",water:"পানি",agriculture:"কৃষি",food:"খাবার",
+first:"প্রথম",second:"দ্বিতীয়",third:"তৃতীয়",top:"শীর্ষ",best:"সেরা",new:"নতুন",young:"তরুণ",
+bd:"বাংলাদেশ",bdt:"টাকা",taka:"টাকা",usd:"মার্কিন ডলার",dollar:"ডলার",lakh:"লাখ",crore:"কোটি",thousand:"হাজার"
+};
+var BN_PHRASES=[
+["সাধারণ প্রশ্ন","Frequently asked questions"],["প্রতিযোগিতা খুঁজুন","Find a competition"],["খুঁজুন","Search"],
+["সার্চ মুছুন","Clear search"],["কোনো প্রতিযোগিতা পাওয়া যায়নি","No competition found"],
+["যেসব ক্যাম্পাসের প্রতিযোগিতা এখানে পাবেন","Competitions listed from campuses like"],
+["সবার জন্য","for everyone"],["Maintenance চলছে","Maintenance in progress"],
+["একটু পরে আবার আসুন","Please come back shortly"],
+["আমার event কীভাবে website-এ আসবে","How will my event appear on the website"],
+["Campus Ambassador কোথায় পাবো","Where can I find Campus Ambassador opportunities"],
+["তথ্য ভুল থাকলে কী হবে","What if a detail is wrong"],
+["Featured বা Sponsor হতে চাইলে","Want to be Featured or a Sponsor"],
+["registration কীভাবে করবো","How do I register"]
+];
+var BN_WORDS={"প্রতিযোগিতা":"competition","খুঁজুন":"search","সার্চ":"search","মুছুন":"clear","সাধারণ":"general",
+"প্রশ্ন":"questions","বাংলাদেশ":"Bangladesh","বিশ্ববিদ্যালয়":"university","কলেজ":"college","স্কুল":"school",
+"শিক্ষার্থী":"student","আয়োজক":"organiser","পুরস্কার":"prize","তারিখ":"date","স্থান":"venue","ফি":"fee",
+"রেজিস্ট্রেশন":"registration","বন্ধ":"closed","চলছে":"open","বিস্তারিত":"details","অফিসিয়াল":"official",
+"পেজে":"page","দেখুন":"check","সব":"all","জন্য":"for","কীভাবে":"how","কোথায়":"where","কী":"what",
+"আমার":"my","আপনার":"your","এখানে":"here","পাবেন":"find","হবে":"will be","আসবে":"will appear",
+"থাকলে":"if there is","ভুল":"wrong","তথ্য":"information","চাইলে":"if you want","হতে":"to be",
+"পছন্দের":"chosen","থেকে":"from","সরাসরি":"directly","নিজের":"own","খুলবে":"will open","সবসময়":"always",
+"কাছেই":"with","হয়":"happens","দিয়ে":"with","পাঠান":"submit","প্রথমে":"first","থাকবে":"will stay",
+"যাচাই":"verify","করে":"after","করলেই":"once done","সহ":"with","প্রকাশ":"published","ভুয়া":"fake",
+"যেসব":"those","নিচ্ছে":"hiring","সেগুলোর":"their","থাকবে2":"will have","আলাদা":"separate","অংশ":"section",
+"উপরের":"above","লিখলেই":"typing","শুধু":"only","ওই":"those","দেখাবে":"will show","নেওয়া":"taken",
+"তবু":"still","বদলে":"change","যেতে":"can","পারে":"can","যেখানে":"where","যায়নি":"could not",
+"সেখানে":"there","অনুমান":"guess","না":"not","করে2":"doing","লেখা":"written","থাকে":"stays",
+"উন্মুক্ত":"open","যোগাযোগ":"contact","করুন":"please","আকার":"size","প্রচারের":"promotion","পরিধি":"reach",
+"অনুযায়ী":"according to","ঠিক":"decided","করা":"done","অন্য":"different","শব্দ":"word","দিয়ে2":"with",
+"চেষ্টা":"try","অথবা":"or","সব2":"all","একটু":"a little","পরে":"later","আবার":"again","আসুন":"come",
+"ও":"and","বা":"or","এবং":"and","এর":"of","এ":"in","তে":"in","কে":"to","টা":"", "টি":"", "গুলো":"", "গুলোর":""
+};
+function protect(s,store){
+ return s.replace(/(https?:\/\/[^\s<]+|[\w.+-]+@[\w-]+\.[\w.]+|CA-\d+|Pathan_SU)/g,function(m){store.push(m);return "\uE000"+(store.length-1)+"\uE001"});
+}
+function unprotect(s,store){return s.replace(/\uE000(\d+)\uE001/g,function(_,i){return store[+i]})}
+var DIG={"sh":"শ","ch":"চ","kh":"খ","gh":"ঘ","jh":"ঝ","th":"থ","dh":"ধ","ph":"ফ","bh":"ভ","ng":"ং","ck":"ক","qu":"কু","x":"ক্স"};
+var CONS={b:"ব",c:"ক",d:"দ",f:"ফ",g:"গ",h:"হ",j:"জ",k:"ক",l:"ল",m:"ম",n:"ন",p:"প",q:"ক",r:"র",s:"স",t:"ট",v:"ভ",w:"ওয়",y:"য়",z:"জ"};
+var VOW={a:"আ",e:"এ",i:"ই",o:"ও",u:"উ"};
+var SIGN={a:"া",e:"ে",i:"ি",o:"ো",u:"ু"};
+function translit(word){
+ var w=word.toLowerCase(),out="",i=0;
+ if(/^[A-Z]{2,}$/.test(word)&&word.length<=6){
+   var names={A:"এ",B:"বি",C:"সি",D:"ডি",E:"ই",F:"এফ",G:"জি",H:"এইচ",I:"আই",J:"জে",K:"কে",L:"এল",M:"এম",N:"এন",O:"ও",P:"পি",Q:"কিউ",R:"আর",S:"এস",T:"টি",U:"ইউ",V:"ভি",W:"ডব্লিউ",X:"এক্স",Y:"ওয়াই",Z:"জেড"};
+   return word.split("").map(function(c){return names[c]||c}).join("");
+ }
+ while(i<w.length){
+   var two=w.substr(i,2);
+   if(DIG[two]){out+=DIG[two];i+=2;continue}
+   var c=w[i];
+   if(VOW[c]){out+=(out&&!/[ােিোু]$/.test(out)?SIGN[c]:VOW[c]);i++;continue}
+   if(CONS[c]){
+     var next=w[i+1];
+     out+=CONS[c];
+     if(next&&VOW[next]){out+=SIGN[next];i+=2}
+     else if(next&&CONS[next]){out+="্";i++}
+     else i++;
+     continue;
+   }
+   out+=c;i++;
+ }
+ return out.replace(/্$/,"");
+}
+function toBn(s){
+ if(!s||!/[A-Za-z0-9]/.test(s))return s;
+ var store=[];s=protect(s,store);
+ PHRASES.forEach(function(p){s=s.split(p[0]).join(p[1])});
+ s=s.replace(/[A-Za-z][A-Za-z']*/g,function(w){
+   var key=w.toLowerCase().replace(/'s$/,"");
+   if(WORDS.hasOwnProperty(key))return WORDS[key];
+   return translit(w);
+ });
+ s=s.replace(/[0-9]/g,function(d){return BN_DIGITS[d]});
+ s=s.replace(/\s{2,}/g," ").replace(/\s+([।,;:!?])/g,"$1");
+ return unprotect(s,store);
+}
+function toEn(s){
+ if(!s||!/[\u0980-\u09FF]/.test(s))return s;
+ BN_PHRASES.forEach(function(p){s=s.split(p[0]).join(p[1])});
+ s=s.replace(/[\u0980-\u09FF]+/g,function(w){return BN_WORDS[w]||""});
+ s=s.replace(/\s*\/\s*(?=$|[\s.,;:!?])/g,"").replace(/\s{2,}/g," ").replace(/\s+([.,;:!?])/g,"$1").trim();
+ return s;
+}
+var origText=new WeakMap(),origAttr=new WeakMap();
+function skipNode(n){
+ var p=n.parentElement;
+ while(p){
+   if(/^(SCRIPT|STYLE|CANVAS|SVG|TEXTAREA)$/.test(p.tagName))return true;
+   if(p.classList&&(p.classList.contains("wordmark")||p.classList.contains("lockup-text")||p.classList.contains("ccbd-lang-toggle")||p.classList.contains("ref-code-value")))return true;
+   if(p.id==="adminPortal")return true;
+   p=p.parentElement;
+ }
+ return false;
+}
+function applyText(n){
+ if(skipNode(n))return;
+ if(!origText.has(n))origText.set(n,n.nodeValue);
+ var o=origText.get(n);
+ var v=lang==="bn"?toBn(o):toEn(o);
+ if(n.nodeValue!==v)n.nodeValue=v;
+}
+function applyAttrs(el){
+ if(el.closest&&el.closest("#adminPortal,.wordmark,.lockup-text,.ccbd-lang-toggle"))return;
+ ["placeholder","title","aria-label"].forEach(function(a){
+   if(!el.hasAttribute||!el.hasAttribute(a))return;
+   var m=origAttr.get(el);if(!m){m={};origAttr.set(el,m)}
+   if(!(a in m))m[a]=el.getAttribute(a);
+   var v=lang==="bn"?toBn(m[a]):toEn(m[a]);
+   if(el.getAttribute(a)!==v)el.setAttribute(a,v);
+ });
+}
+function applyAll(root){
+ root=root||document.body;if(!root)return;
+ var walker=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);
+ var nodes=[];while(walker.nextNode())nodes.push(walker.currentNode);
+ nodes.forEach(applyText);
+ if(root.querySelectorAll)root.querySelectorAll("[placeholder],[title],[aria-label]").forEach(applyAttrs);
+ document.documentElement.lang=lang==="bn"?"bn":"en";
+ var t=document.querySelector(".ccbd-lang-toggle");
+ if(t){t.querySelectorAll("button").forEach(function(b){b.setAttribute("aria-pressed",b.dataset.lang===lang?"true":"false");b.classList.toggle("active",b.dataset.lang===lang)})}
+}
+var applying=false;
+function refresh(){if(applying)return;applying=true;try{applyAll(document.body)}finally{applying=false}}
+function setLang(l){lang=l==="bn"?"bn":"en";try{localStorage.setItem(KEY,lang)}catch(e){}refresh()}
+function init(){
+ var nav=document.querySelector("header .navlinks")||document.querySelector("header .nav");
+ if(nav&&!document.querySelector(".ccbd-lang-toggle")){
+   var box=document.createElement("div");box.className="ccbd-lang-toggle";box.setAttribute("role","group");box.setAttribute("aria-label","Language / ভাষা");
+   box.innerHTML='<button type="button" data-lang="bn">বাংলা</button><span aria-hidden="true">|</span><button type="button" data-lang="en">EN</button>';
+   box.addEventListener("click",function(e){var b=e.target.closest("button[data-lang]");if(b)setLang(b.dataset.lang)});
+   nav.appendChild(box);
+ }
+ refresh();
+ var obs=new MutationObserver(function(muts){
+   if(applying)return;
+   var need=false;
+   muts.forEach(function(m){if(m.addedNodes.length)need=true});
+   if(need)setTimeout(refresh,30);
+ });
+ obs.observe(document.body,{childList:true,subtree:true});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+window.CCBD_SET_LANG=setLang;
+})();
+
 </script>
 </body>
 </html>
