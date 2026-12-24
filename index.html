@@ -2559,7 +2559,8 @@ body>main,body>footer{position:relative;z-index:1}
 .ccbd-share-icon{flex:0 0 40px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:1.25rem;font-weight:900;line-height:1}
 .ccbd-share-icon.facebook{background:#1877f2}.ccbd-share-icon.messenger{background:linear-gradient(135deg,#00b2ff,#7b2ff7 55%,#ff5280)}
 .ccbd-share-icon.whatsapp{background:#25d366}.ccbd-share-icon.copy{background:#26331f;color:#a3e635}.ccbd-share-icon.more{background:#1f2937;color:#a3e635}
-@media(max-width:640px){.ccbd-share-menu{bottom:10px;width:calc(100vw - 20px);border-radius:20px;padding:16px}.ccbd-share-option{min-height:58px}}
+.ccbd-share-toast{position:fixed;z-index:10000;left:50%;bottom:24px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));box-sizing:border-box;padding:14px 18px;border-radius:16px;border:1.5px solid rgba(163,230,53,.7);background:#0b0f0a;color:#fff;box-shadow:0 18px 55px rgba(0,0,0,.6);font:inherit;font-weight:700;line-height:1.45;text-align:center;overflow-wrap:anywhere}
+@media(max-width:640px){.ccbd-share-menu{bottom:10px;width:calc(100vw - 20px);border-radius:20px;padding:16px}.ccbd-share-option{min-height:58px}.ccbd-share-toast{bottom:14px}}
 @media(prefers-reduced-motion:no-preference){.ccbd-share-menu{animation:ccbdShareIn .18s ease-out}@keyframes ccbdShareIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}}
 </style>
 <meta name="author" content="Md. Siyam Pathan">
@@ -3884,6 +3885,16 @@ function shareButtonHTML(c,wide,label){
 function copyLinkButtonHTML(c){
  return '<button class="btn btn-share" type="button" data-copy-share="'+esc(c.id)+'" aria-label="Copy the direct link of '+esc(c.name)+'" title="Copy direct link">Copy link</button>';
 }
+function messengerShareTarget(userAgent,maxTouchPoints,screenWidth,screenHeight,messageUrl){
+ var ua=String(userAgent||""),touch=Number(maxTouchPoints||0);
+ var isAndroid=/Android/i.test(ua);
+ var isIOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&touch>1);
+ var isMobile=isAndroid||isIOS||/IEMobile|Opera Mini|Mobile/i.test(ua)||(touch>1&&Math.min(Number(screenWidth||9999),Number(screenHeight||9999))<820);
+ var desktopUrl="https://www.facebook.com/messages/";
+ if(isAndroid)return{isMobile:true,kind:"android",desktopUrl:desktopUrl,url:"intent://share?link="+encodeURIComponent(messageUrl)+"#Intent;scheme=fb-messenger;package=com.facebook.orca;S.browser_fallback_url="+encodeURIComponent(desktopUrl)+";end"};
+ if(isMobile)return{isMobile:true,kind:"ios",desktopUrl:desktopUrl,url:"fb-messenger://share?link="+encodeURIComponent(messageUrl)};
+ return{isMobile:false,kind:"desktop",desktopUrl:desktopUrl,url:desktopUrl};
+}
 function shareCompetition(btn){
  var id=btn.getAttribute("data-share")||btn.getAttribute("data-copy-share"),c=null;
  COMPETITIONS.forEach(function(x){if(String(x.id)===String(id))c=x});
@@ -3922,18 +3933,41 @@ function shareCompetition(btn){
  try{bn=localStorage.getItem("ccbd-lang")==="bn"||document.documentElement.lang==="bn"}catch(e){bn=document.documentElement.lang==="bn"}
  var L=bn?{
   title:"শেয়ার করুন",facebook:"Facebook-এ পোস্ট করুন",facebookSub:"Poster preview সহ, caption নিজে লিখতে পারবেন",
-  messenger:"Messenger-এ পাঠান",messengerSub:"বন্ধু বা group-এ পাঠান",whatsapp:"WhatsApp-এ পাঠান",whatsappSub:"বন্ধু বা group-এ পাঠান",
+  messenger:"Messenger-এ পাঠান",messengerSub:"বন্ধু বা group-এ পাঠান",messengerDesktopSub:"Facebook Messages খুলবে — link copy হবে, বন্ধু বা group-এ paste করুন",messengerMobileSub:"Messenger app খুলবে — বন্ধু বা group বেছে নিন",messengerToast:"Link copy হয়েছে — Facebook Messages-এ বন্ধু বা group বেছে paste করুন।",messengerCopyFailed:"Facebook Messages খুলছে — এই link-টা copy করে paste করুন: ",whatsapp:"WhatsApp-এ পাঠান",whatsappSub:"বন্ধু বা group-এ পাঠান",
   copy:"লিংক কপি করুন",copySub:"যেকোনো জায়গায় paste করুন",copied:"লিংক কপি হয়েছে",more:"আরো অপশন",moreSub:"Phone-এর অন্য app দিয়ে শেয়ার করুন",close:"বন্ধ করুন"
  }:{
   title:"Share",facebook:"Post on Facebook",facebookSub:"Poster preview included; write your own caption",
-  messenger:"Send on Messenger",messengerSub:"Send to a friend or group",whatsapp:"Send on WhatsApp",whatsappSub:"Send to a friend or group",
+  messenger:"Send on Messenger",messengerSub:"Send to a friend or group",messengerDesktopSub:"Opens Facebook Messages — link copied, paste to a friend or group",messengerMobileSub:"Opens Messenger app — choose a friend or group",messengerToast:"Link copied — choose a friend or group in Facebook Messages and paste it.",messengerCopyFailed:"Opening Facebook Messages — copy and paste this link: ",whatsapp:"Send on WhatsApp",whatsappSub:"Send to a friend or group",
   copy:"Copy link",copySub:"Paste it anywhere",copied:"Link copied",more:"More options",moreSub:"Share with another app on this device",close:"Close"
  };
- var isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"")||(navigator.maxTouchPoints>1&&Math.min(window.screen.width,window.screen.height)<820);
+ var messengerTarget=messengerShareTarget(navigator.userAgent||"",navigator.maxTouchPoints||0,window.screen&&window.screen.width,window.screen&&window.screen.height,messageUrl);
+ var isMobile=messengerTarget.isMobile;
  var facebookUrl="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);
- var messengerUrl=isMobile?"fb-messenger://share?link="+encodeURIComponent(messageUrl):"https://www.messenger.com/";
+ var messengerUrl=messengerTarget.url;
+ L.messengerSub=isMobile?L.messengerMobileSub:L.messengerDesktopSub;
  var whatsappUrl="https://wa.me/?text="+encodeURIComponent(shareText);
 
+ function showShareToast(text){
+  var oldToast=document.querySelector(".ccbd-share-toast");
+  if(oldToast)oldToast.remove();
+  var toast=document.createElement("div");
+  toast.className="ccbd-share-toast";toast.setAttribute("role","status");toast.setAttribute("aria-live","polite");toast.textContent=text;
+  document.body.appendChild(toast);
+  setTimeout(function(){if(toast.parentNode)toast.remove()},6000);
+ }
+ function copyShareText(text,done){
+  function fallback(){
+   var ta=document.createElement("textarea");
+   ta.value=text;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+   document.body.appendChild(ta);ta.select();
+   var ok=false;
+   try{ok=document.execCommand("copy")}catch(err){ok=false}
+   ta.remove();done(ok);
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(text).then(function(){done(true)},fallback);
+  }else fallback();
+ }
  var oldMenu=document.querySelector(".ccbd-share-menu"),oldBackdrop=document.querySelector(".ccbd-share-backdrop");
  if(oldMenu)oldMenu.remove();if(oldBackdrop)oldBackdrop.remove();
  var host=btn.closest?btn.closest("dialog"):null;
@@ -3992,9 +4026,24 @@ function shareCompetition(btn){
    return;
   }
   if(kind==="messenger"&&!isMobile){
-   /* Messenger web has no public prefilled-share URL without a
-      Facebook app ID, so copy title + link for one paste there. */
-   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(shareText).catch(function(){});
+   /* Desktop: never the Messenger login landing page. Copy
+      title + link first, show the paste toast, then open
+      Facebook Messages where the user picks a friend/group.
+      The blank tab is opened synchronously so popup blockers
+      do not stop it while the clipboard write finishes. */
+   e.preventDefault();
+   var messagesTab=null;
+   try{messagesTab=window.open("about:blank","_blank")}catch(err){messagesTab=null}
+   if(messagesTab){try{messagesTab.opener=null}catch(err){}}
+   copyShareText(shareText,function(ok){
+    showShareToast(ok?L.messengerToast:L.messengerCopyFailed+messageUrl);
+    closeMenu(false);
+    setTimeout(function(){
+     if(messagesTab&&!messagesTab.closed)messagesTab.location.href=messengerTarget.desktopUrl;
+     else window.location.href=messengerTarget.desktopUrl;
+    },700);
+   });
+   return;
   }
   closeMenu(false);
  });
