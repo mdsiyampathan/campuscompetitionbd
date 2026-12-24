@@ -2544,6 +2544,23 @@ body>main,body>footer{position:relative;z-index:1}
 .ccbd-logo-drag:not(.ccbd-placed){opacity:0!important}
 .ccbd-logo-drag.ccbd-placed{opacity:1!important}
 .ccbd-logo-stage>img{height:auto!important}
+
+/* ===== Share options menu (2026-12-25) ===== */
+.ccbd-share-backdrop{position:fixed;inset:0;z-index:9998;background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
+.ccbd-share-menu{position:fixed;z-index:9999;left:50%;bottom:18px;transform:translateX(-50%);width:min(430px,calc(100vw - 24px));max-height:calc(100dvh - 36px);overflow:auto;background:#0b0f0a;color:#fff;border:1.5px solid rgba(163,230,53,.55);border-radius:22px;box-shadow:0 24px 70px rgba(0,0,0,.65);padding:18px;font-family:inherit}
+.ccbd-share-menu h3{margin:0 42px 4px 0;font-size:1.08rem;line-height:1.3;color:#fff}
+.ccbd-share-menu .ccbd-share-event{margin:0 42px 14px 0;color:#cbd5c0;font-size:.9rem;line-height:1.45;overflow-wrap:anywhere}
+.ccbd-share-close{position:absolute;top:12px;right:12px;width:38px;height:38px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:#fff;font-size:1.25rem;line-height:1;cursor:pointer}
+.ccbd-share-close:hover,.ccbd-share-close:focus-visible{border-color:#a3e635;outline:2px solid rgba(163,230,53,.45);outline-offset:2px}
+.ccbd-share-options{display:grid;gap:10px}
+.ccbd-share-option{display:flex;align-items:center;gap:13px;width:100%;min-height:56px;padding:10px 14px;border-radius:16px;border:1.5px solid rgba(255,255,255,.16);background:rgba(255,255,255,.055);color:#fff;text-decoration:none;font:inherit;font-weight:800;text-align:left;cursor:pointer;box-sizing:border-box}
+.ccbd-share-option:hover,.ccbd-share-option:focus-visible{border-color:#a3e635;background:rgba(163,230,53,.1);outline:none}
+.ccbd-share-option small{display:block;margin-top:2px;color:#b8c4ae;font-size:.78rem;font-weight:600;line-height:1.35}
+.ccbd-share-icon{flex:0 0 40px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:1.25rem;font-weight:900;line-height:1}
+.ccbd-share-icon.facebook{background:#1877f2}.ccbd-share-icon.messenger{background:linear-gradient(135deg,#00b2ff,#7b2ff7 55%,#ff5280)}
+.ccbd-share-icon.whatsapp{background:#25d366}.ccbd-share-icon.copy{background:#26331f;color:#a3e635}.ccbd-share-icon.more{background:#1f2937;color:#a3e635}
+@media(max-width:640px){.ccbd-share-menu{bottom:10px;width:calc(100vw - 20px);border-radius:20px;padding:16px}.ccbd-share-option{min-height:58px}}
+@media(prefers-reduced-motion:no-preference){.ccbd-share-menu{animation:ccbdShareIn .18s ease-out}@keyframes ccbdShareIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}}
 </style>
 <meta name="author" content="Md. Siyam Pathan">
 <script type="application/ld+json">
@@ -3840,13 +3857,10 @@ function facebookButtonHTML(c){
    while Copy link gives the direct #event= deep link. On the
    website itself every manual poster still gets the small CCBD
    logo icon overlay in its corner automatically. The
-   Share button goes straight to Facebook's share page in the
-   same tab (full page, no popup window), so Facebook shows
-   the poster preview and the user can write their own caption
-   before posting. On phones the facebook.com address is the
-   supported link for the Facebook app to open when the phone
-   offers that. Copy link stays as a secondary option in the
-   detail view. Links are built from the canonical public
+   Share opens an options menu: Facebook post (full-page poster
+   preview), Messenger, WhatsApp, Copy link, and native More
+   options where the device supports it. Links are built from
+   the canonical public
    address (never from wherever this preview happens to be
    hosted), so they always land on the real site. */
 function eventDeepLink(c){
@@ -3865,7 +3879,7 @@ function eventShareLink(c){
  return base+"share/"+encodeURIComponent(String(c&&c.id||""))+".html?v=3";
 }
 function shareButtonHTML(c,wide,label){
- return '<button class="btn btn-share'+(wide?" btn-share-wide":"")+'" type="button" data-share="'+esc(c.id)+'" aria-label="Share '+esc(c.name)+' on Facebook with its poster preview" title="Share on Facebook — poster preview will appear, you can write a caption">&#8599; '+esc(label||"Share")+'</button>';
+ return '<button class="btn btn-share'+(wide?" btn-share-wide":"")+'" type="button" data-share="'+esc(c.id)+'" aria-haspopup="dialog" aria-expanded="false" aria-label="Share '+esc(c.name)+'" title="Share">&#8599; '+esc(label||"Share")+'</button>';
 }
 function copyLinkButtonHTML(c){
  return '<button class="btn btn-share" type="button" data-copy-share="'+esc(c.id)+'" aria-label="Copy the direct link of '+esc(c.name)+'" title="Copy direct link">Copy link</button>';
@@ -3880,9 +3894,9 @@ function shareCompetition(btn){
   btn.innerHTML='&#10003; Link copied';
   setTimeout(function(){btn.innerHTML=original},2200);
  }
- function manual(){
+ function manual(value){
   var ta=document.createElement("textarea");
-  ta.value=url;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+  ta.value=value||url;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
   document.body.appendChild(ta);ta.select();
   var ok=false;
   try{ok=document.execCommand("copy")}catch(err){ok=false}
@@ -3890,21 +3904,102 @@ function shareCompetition(btn){
   if(ok)copied();
   else{btn.textContent=url;setTimeout(function(){btn.innerHTML=original},3500)}
  }
- function copyLink(){
-  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(copied,manual);
-  else manual();
+ function copyLink(value){
+  var text=value||url;
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(text).then(copied,function(){manual(text)});
+  else manual(text);
  }
  if(btn.hasAttribute("data-copy-share")){copyLink();return}
- /* Go straight to Facebook's share page in this same tab
-    (full page, no popup / overlay window): Facebook reads
-    the share page's Open Graph tags, shows the event poster
-    as the post preview, and lets the user write a caption
-    before posting. On phones this facebook.com address lets
-    the Facebook app open the post preview when the phone
-    handles Facebook links in the app; otherwise it opens
-    full-page in the phone browser. Back returns to the site. */
- var fbUrl="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);
- window.location.assign(fbUrl);
+
+ /* Share menu: Facebook post keeps the full-page poster preview;
+    Messenger/WhatsApp receive the event title + share-page URL.
+    Manual events without a static share page use the existing
+    homepage-preview fallback for Facebook and the deep link in
+    message text, so no 404 share page is ever sent. */
+ var messageUrl=(c.isManual&&!c.hasStaticShare)?eventDeepLink(c):url;
+ var shareText=String(c.name||"Campus Competition BD")+"\n"+messageUrl;
+ var bn=false;
+ try{bn=localStorage.getItem("ccbd-lang")==="bn"||document.documentElement.lang==="bn"}catch(e){bn=document.documentElement.lang==="bn"}
+ var L=bn?{
+  title:"শেয়ার করুন",facebook:"Facebook-এ পোস্ট করুন",facebookSub:"Poster preview সহ, caption নিজে লিখতে পারবেন",
+  messenger:"Messenger-এ পাঠান",messengerSub:"বন্ধু বা group-এ পাঠান",whatsapp:"WhatsApp-এ পাঠান",whatsappSub:"বন্ধু বা group-এ পাঠান",
+  copy:"লিংক কপি করুন",copySub:"যেকোনো জায়গায় paste করুন",copied:"লিংক কপি হয়েছে",more:"আরো অপশন",moreSub:"Phone-এর অন্য app দিয়ে শেয়ার করুন",close:"বন্ধ করুন"
+ }:{
+  title:"Share",facebook:"Post on Facebook",facebookSub:"Poster preview included; write your own caption",
+  messenger:"Send on Messenger",messengerSub:"Send to a friend or group",whatsapp:"Send on WhatsApp",whatsappSub:"Send to a friend or group",
+  copy:"Copy link",copySub:"Paste it anywhere",copied:"Link copied",more:"More options",moreSub:"Share with another app on this device",close:"Close"
+ };
+ var isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||"")||(navigator.maxTouchPoints>1&&Math.min(window.screen.width,window.screen.height)<820);
+ var facebookUrl="https://www.facebook.com/sharer/sharer.php?u="+encodeURIComponent(url);
+ var messengerUrl=isMobile?"fb-messenger://share?link="+encodeURIComponent(messageUrl):"https://www.messenger.com/";
+ var whatsappUrl="https://wa.me/?text="+encodeURIComponent(shareText);
+
+ var oldMenu=document.querySelector(".ccbd-share-menu"),oldBackdrop=document.querySelector(".ccbd-share-backdrop");
+ if(oldMenu)oldMenu.remove();if(oldBackdrop)oldBackdrop.remove();
+ var host=btn.closest?btn.closest("dialog"):null;
+ host=host||document.body;
+ var backdrop=document.createElement("div");backdrop.className="ccbd-share-backdrop";
+ var menu=document.createElement("div");menu.className="ccbd-share-menu";menu.setAttribute("role","dialog");menu.setAttribute("aria-modal","true");menu.setAttribute("aria-label",L.title);
+ function optionHTML(kind,icon,label,sub){
+  return '<span class="ccbd-share-icon '+kind+'" aria-hidden="true">'+icon+'</span><span>'+esc(label)+'<small>'+esc(sub)+'</small></span>';
+ }
+ menu.innerHTML='<button class="ccbd-share-close" type="button" aria-label="'+esc(L.close)+'">&times;</button>'
+  +'<h3>'+esc(L.title)+'</h3><p class="ccbd-share-event">'+esc(c.name||"")+'</p>'
+  +'<div class="ccbd-share-options">'
+  +'<a class="ccbd-share-option" data-share-option="facebook" href="'+esc(facebookUrl)+'">'+optionHTML("facebook","f",L.facebook,L.facebookSub)+'</a>'
+  +'<a class="ccbd-share-option" data-share-option="messenger" href="'+esc(messengerUrl)+'"'+(isMobile?"":' target="_blank" rel="noopener noreferrer"')+'>'+optionHTML("messenger","&#9889;",L.messenger,L.messengerSub)+'</a>'
+  +'<a class="ccbd-share-option" data-share-option="whatsapp" href="'+esc(whatsappUrl)+'" target="_blank" rel="noopener noreferrer">'+optionHTML("whatsapp","&#9742;",L.whatsapp,L.whatsappSub)+'</a>'
+  +'<button class="ccbd-share-option" data-share-option="copy" type="button">'+optionHTML("copy","&#128279;",L.copy,L.copySub)+'</button>'
+  +(navigator.share?'<button class="ccbd-share-option" data-share-option="more" type="button">'+optionHTML("more","&#8943;",L.more,L.moreSub)+'</button>':"")
+  +'</div>';
+ host.appendChild(backdrop);host.appendChild(menu);
+ btn.setAttribute("aria-expanded","true");
+ var closed=false;
+ function closeMenu(restoreFocus){
+  if(closed)return;closed=true;
+  backdrop.remove();menu.remove();btn.setAttribute("aria-expanded","false");
+  document.removeEventListener("keydown",onKey,true);
+  if(restoreFocus&&btn.focus)btn.focus();
+ }
+ function onKey(e){
+  if(e.key==="Escape"){e.preventDefault();closeMenu(true)}
+  if(e.key==="Tab"){
+   var focusables=Array.prototype.slice.call(menu.querySelectorAll("a[href],button"));
+   if(!focusables.length)return;
+   var first=focusables[0],last=focusables[focusables.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+  }
+ }
+ document.addEventListener("keydown",onKey,true);
+ backdrop.addEventListener("click",function(){closeMenu(true)});
+ menu.querySelector(".ccbd-share-close").addEventListener("click",function(){closeMenu(true)});
+ menu.addEventListener("click",function(e){
+  var opt=e.target.closest?e.target.closest("[data-share-option]"):null;
+  if(!opt)return;
+  var kind=opt.getAttribute("data-share-option");
+  if(kind==="copy"){
+   copyLink(messageUrl);
+   var label=opt.querySelector("span:last-child");
+   if(label)label.innerHTML=esc(L.copied)+'<small>'+esc(messageUrl)+'</small>';
+   setTimeout(function(){closeMenu(true)},900);
+   return;
+  }
+  if(kind==="more"){
+   navigator.share({title:String(c.name||"Campus Competition BD"),text:String(c.name||"Campus Competition BD"),url:messageUrl})
+    .then(function(){closeMenu(false)})
+    .catch(function(){/* User cancelled native share; keep menu open. */});
+   return;
+  }
+  if(kind==="messenger"&&!isMobile){
+   /* Messenger web has no public prefilled-share URL without a
+      Facebook app ID, so copy title + link for one paste there. */
+   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(shareText).catch(function(){});
+  }
+  closeMenu(false);
+ });
+ var firstOption=menu.querySelector("[data-share-option]");
+ if(firstOption)firstOption.focus();
 }
 /* ---- Deadline countdown badge ----
    Shown only when the deadline is one verified calendar date
@@ -5336,7 +5431,7 @@ function detailSidebarHTML(c){
  +'<section class="side-card" aria-label="Organised by"><h3>Organised by</h3><p><strong>'+esc(c.organiser||"Check official page")+'</strong>'
  +(c.universityClub?'<br>'+esc(c.universityClub):"")+'</p>'+facebookButtonHTML(c)+'</section>'
  +'<section class="side-card" aria-label="Share this event"><h3>Share this event</h3>'
- +shareButtonHTML(c,false,"Share on Facebook")+copyLinkButtonHTML(c)+'</section>'
+ +shareButtonHTML(c,false,"Share")+copyLinkButtonHTML(c)+'</section>'
  +'</aside>';
 }
 function eventIdFromHash(){
@@ -5384,7 +5479,7 @@ function openDetail(id,focusOfficial,fromDeepLink){
  +detailSidebarHTML(c)
  +'</div>'
  +relatedEventsHTML(c)
- +'<div class="detail-actions"><button class="btn btn-line" type="button" id="backBtn2">← Back</button>'+link+officialLink+shareButtonHTML(c,false,"Share on Facebook")+copyLinkButtonHTML(c)+facebookButtonHTML(c)+'</div>';
+ +'<div class="detail-actions"><button class="btn btn-line" type="button" id="backBtn2">← Back</button>'+link+officialLink+shareButtonHTML(c,false,"Share")+copyLinkButtonHTML(c)+facebookButtonHTML(c)+'</div>';
  if(!dialog.open)dialog.showModal();
  if(typeof ccbdScanWatermarks==="function")
   requestAnimationFrame(function(){ccbdScanWatermarks(detailBody);ccbdRepositionAllWatermarks()});
@@ -8055,7 +8150,7 @@ var PHRASES=[
 ["Sort: prize pool","সাজান: পুরস্কার"],["Sort: name","সাজান: নাম"],
 ["For University students","বিশ্ববিদ্যালয়ের শিক্ষার্থীদের জন্য"],["For College students","কলেজের শিক্ষার্থীদের জন্য"],
 ["For School students","স্কুলের শিক্ষার্থীদের জন্য"],["Related events","সম্পর্কিত ইভেন্ট"],
-["Copy link","লিংক কপি করুন"],["Link copied","লিংক কপি হয়েছে"],["Copy code","কোড কপি করুন"],
+["Copy link","লিংক কপি করুন"],["Link copied","লিংক কপি হয়েছে"],["Copy code","কোড কপি করুন"],["Share this event","এই ইভেন্ট শেয়ার করুন"],["Post on Facebook","Facebook-এ পোস্ট করুন"],["Send on Messenger","Messenger-এ পাঠান"],["Send on WhatsApp","WhatsApp-এ পাঠান"],["More options","আরো অপশন"],["Messenger","মেসেঞ্জার"],["WhatsApp","হোয়াটসঅ্যাপ"],["Facebook","ফেসবুক"],
 ["Use this code","এই কোডটি ব্যবহার করুন"],["referral code","রেফারেল কোড"],["discount","ছাড়"],
 ["Grand Finale","গ্র্যান্ড ফিনালে"],["grand finale","গ্র্যান্ড ফিনালে"],["National Round","জাতীয় রাউন্ড"],
 ["World Final","বিশ্ব ফাইনাল"],["Global Final","বৈশ্বিক ফাইনাল"],["per team","প্রতি দল"],
