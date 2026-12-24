@@ -111,6 +111,13 @@ h2{font-family:Archivo,sans-serif;font-size:clamp(1.7rem,3.4vw,2.5rem);letter-sp
 .poster-wrap{display:block;background:#071a38}.poster-img{display:block;width:100%;aspect-ratio:4/3;min-height:240px;object-fit:contain;background:#071a38;image-rendering:auto;filter:none}
 .card-body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1;min-width:0}
 .badges{display:flex;gap:6px;flex-wrap:wrap}.badge{font-size:.74rem;font-weight:800;border-radius:999px;padding:5px 10px;background:var(--surface2);color:var(--muted);max-width:100%;overflow-wrap:anywhere}.badge.cat{background:var(--amber);color:var(--amber-ink)}.badge.feat{background:var(--teal);color:#fff}
+.badge.joinable{background:#14532d;color:#bbf7d0;border:1px solid #22c55e}
+.badge.info-only{background:#451a03;color:#fde68a;border:1px solid #f59e0b}
+.join-notice{border-radius:12px;padding:12px 14px;font-weight:800;margin:12px 0;line-height:1.5}
+.join-notice.joinable{background:#052e16;color:#bbf7d0;border:1px solid #22c55e}
+.join-notice.info-only{background:#451a03;color:#fde68a;border:1px solid #f59e0b}
+.join-chips .chip.joinable-chip[aria-pressed=true]{background:#14532d;border-color:#22c55e;color:#bbf7d0}
+.join-chips .chip.info-chip[aria-pressed=true]{background:#451a03;border-color:#f59e0b;color:#fde68a}
 .card h3{font-family:Archivo,sans-serif;font-size:1.18rem;line-height:1.25;margin:0;overflow-wrap:anywhere}.org{color:var(--muted);font-size:.92rem;line-height:1.45;overflow-wrap:anywhere}
 .prize{font-family:Archivo,sans-serif;font-size:1.35rem;font-weight:900;line-height:1.25;overflow-wrap:anywhere}.prize small{font-size:.72rem;letter-spacing:.08em;color:var(--muted);font-weight:700}
 .meta{list-style:none;margin:0;padding:0;display:grid;gap:7px;color:var(--muted);font-size:.93rem}.meta li{overflow-wrap:anywhere}.meta span{display:inline-block;min-width:64px;font-size:.72rem;font-weight:900;letter-spacing:.06em;text-transform:uppercase}.meta b{color:var(--ink);font-weight:650}
@@ -2640,6 +2647,7 @@ body>main,body>footer{position:relative;z-index:1}
 <select id="statusSel" aria-label="Status"><option value="">All statuses</option><option value="open">Registration open</option><option value="closed">Registration closed</option><option value="soon">Upcoming</option><option value="done">Completed</option></select>
 <select id="sort" aria-label="Sort"><option value="date">Sort: event date</option><option value="prize">Sort: prize pool</option><option value="name">Sort: name</option></select>
 </div>
+<div class="chips join-chips" id="joinChips" role="group" aria-label="Joinable from Bangladesh or info only"></div>
 <div class="chips" id="catChips" role="group" aria-label="Category"></div>
 <div class="chips small" id="subChips" role="group" aria-label="Robotics type"></div>
 </div>
@@ -2955,7 +2963,7 @@ var BUILTIN_COMPETITIONS = COMPETITIONS.slice();
 var SPONSORS = [];
 /* ================= end of SPONSORS data ================= */
 
-var state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false};
+var state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false,join:"all"};
 var grid=document.getElementById("grid"),countEl=document.getElementById("count"),emptyEl=document.getElementById("empty");
 var maintenanceOn=!!MAINTENANCE_MODE;
 var adminSession=null,adminRows={pending:[],approved:[],rejected:[]},adminSponsors=null,adminSection="pending",adminMessage="",adminMessageType="";
@@ -3454,7 +3462,44 @@ document.addEventListener("click",function(e){
 });
 function uniq(key){var seen={},out=[];COMPETITIONS.forEach(function(c){if(c[key]&&!seen[c[key]]){seen[c[key]]=1;out.push(c[key])}});return out}
 function chips(el,values,current,onPick){el.innerHTML="";values.forEach(function(v){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=v;b.setAttribute("aria-pressed",v===current?"true":"false");b.onclick=function(){onPick(v)};el.appendChild(b)})}
+/* Joinable vs info-only: national, direct international and
+   Bangladesh-qualifier events are joinable from Bangladesh.
+   Events whose data says info-only / not directly joinable
+   (no Bangladesh route) are shown for information only. */
+function isInfoOnly(c){
+ if(!c)return false;
+ if(c.infoOnly===true||c.info_only===true||c.joinable===false)return true;
+ var text=[c.statusLabel,c.eligibility,c.about,
+  Array.isArray(c.rules)?c.rules.join(" "):c.rules].join(" ");
+ return /info only[^.]*not directly joinable|not directly joinable from bangladesh|cannot join from bangladesh/i.test(text);
+}
+function joinBadgeHTML(c){
+ return isInfoOnly(c)
+  ?'<span class="badge info-only">Info only \u2014 cannot join from Bangladesh</span>'
+  :'<span class="badge joinable">Joinable from Bangladesh</span>';
+}
+function joinNoticeHTML(c){
+ return isInfoOnly(c)
+  ?'<div class="join-notice info-only">Info only \u2014 cannot join from Bangladesh. This event is listed for information only; there is no direct entry route from Bangladesh.</div>'
+  :'<div class="join-notice joinable">Joinable from Bangladesh.</div>';
+}
 function renderChips(){
+ var joinEl=document.getElementById("joinChips");
+ if(joinEl){
+  var live=COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)});
+  var infoCount=live.filter(isInfoOnly).length;
+  var joinOptions=[["all","All ("+live.length+")",""],
+   ["joinable","Joinable from Bangladesh ("+(live.length-infoCount)+")","joinable-chip"],
+   ["info","Info only ("+infoCount+")","info-chip"]];
+  joinEl.innerHTML="";
+  joinOptions.forEach(function(opt){
+   var b=document.createElement("button");b.type="button";
+   b.className="chip "+opt[2];b.textContent=opt[1];
+   b.setAttribute("aria-pressed",state.join===opt[0]?"true":"false");
+   b.onclick=function(){state.join=opt[0];render()};
+   joinEl.appendChild(b);
+  });
+ }
  var cats=["All"].concat(uniq("category"));
  if(cats.indexOf(state.cat)===-1)state.cat="All";
  chips(document.getElementById("catChips"),cats,state.cat,function(v){state.cat=v;render()});
@@ -3759,6 +3804,7 @@ function featuredCompetition(){
    title tooltip and in the details dialog). */
 function shortLinkLabel(label){
  var text=String(label||"Register now").trim();
+ if(/^official site$/i.test(text))return "Official site";
  if(/register|apply/i.test(text))return text.length>18?"Register now":text;
  if(/facebook/i.test(text)&&/post|event/i.test(text))return "Official post";
  if(/facebook/i.test(text))return "Facebook page";
@@ -3920,14 +3966,14 @@ function renderFeatured(){
  section.hidden=false;
  body.innerHTML='<div class="featured-panel">'
  +'<div class="featured-media">'+posterHTML(c,true)+'</div>'
- +'<div class="featured-body"><span class="featured-eyebrow">'+(isPinnedCompetition(c)?"Pinned · Featured competition":"Featured competition")+'</span>'+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)
+ +'<div class="featured-body"><span class="featured-eyebrow">'+(isPinnedCompetition(c)?"Pinned · Featured competition":"Featured competition")+'</span>'+joinBadgeHTML(c)+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)
  +'<h2>'+esc(c.name)+'</h2><p>'+esc(organiser)+'</p>'
  +(c.prize?'<div class="prize">'+esc(c.prize)+'</div>':"")
  +'<ul class="meta"><li><span>Date</span> <b class="grad-date">'+esc(c.dateLabel)+'</b></li><li><span>Venue</span> '+esc(c.venue)+'</li><li><span>Fee</span> <b>'+esc(c.fee||"Check official page")+'</b></li><li><span>Deadline</span> <b class="'+deadlineTextClass(c)+'">'+esc(c.deadline)+'</b></li></ul>'
  +'<div class="status '+esc(effectiveStatus(c))+'">'+esc(effectiveStatusLabel(c))+'</div>'
  +refCodeHTML(c)
  +'<div class="featured-actions"><button class="btn btn-navy" type="button" data-detail="'+esc(c.id)+'">Details</button>'
-  +(linkUrl?'<a class="btn btn-amber" href="'+esc(withReferralParams(linkUrl,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="register" data-source-code="'+esc(promoCodeFor(c))+'" title="'+esc(c.linkLabel||"Register now")+'">'+esc(shortLinkLabel(c.linkLabel))+'</a>':'<button class="btn btn-amber" type="button" data-detail="'+esc(c.id)+'" data-check-official="1" title="'+esc(c.linkLabel||"Check official page")+'">'+esc(shortLinkLabel(c.linkLabel||"Check official page"))+'</button>')
+  +(linkUrl?'<a class="btn btn-amber" href="'+esc(withReferralParams(linkUrl,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="'+(isInfoOnly(c)?"official":"register")+'" data-source-code="'+esc(promoCodeFor(c))+'" title="'+esc(isInfoOnly(c)?"Official site":(c.linkLabel||"Register now"))+'">'+esc(isInfoOnly(c)?"Official site":shortLinkLabel(c.linkLabel))+'</a>':'<button class="btn btn-amber" type="button" data-detail="'+esc(c.id)+'" data-check-official="1" title="'+esc(c.linkLabel||"Check official page")+'">'+esc(shortLinkLabel(c.linkLabel||"Check official page"))+'</button>')
  +shareButtonHTML(c,!hasSeparateFacebookButton(c))
  +facebookButtonHTML(c)
  +'</div></div></div>';
@@ -4798,7 +4844,7 @@ function searchText(c){
  var ambassadorText=amb.open?["campus ambassador","ambassador","অ্যাম্বাসেডর",amb.deadline,amb.benefits,amb.eligibility].join(" "):"";
  var base=[c.name,c.organiser,c.universityClub,c.venue,c.category,c.subType,c.level,
   c.statusLabel,c.dateLabel,c.deadline,c.eligibility,c.about,c.keywords,
-  competitionSegments(c).join(" "),rules,ambassadorText].join(" ");
+  competitionSegments(c).join(" "),rules,ambassadorText,isInfoOnly(c)?"info only cannot join from bangladesh":"joinable from bangladesh"].join(" ");
  var lower=base.toLowerCase(),extra=[];
  SEARCH_ALIASES.forEach(function(pair){if(pair[0].test(lower))extra.push(pair[1])});
  var ownerCode=ownerCodeFor(c);
@@ -4953,7 +4999,7 @@ function segmentCardsHTML(c){
   if(fees[name])meta+='<li>Fee: <b>'+esc(fees[name])+'</b></li>';
   else if(segs.length===1&&c.fee)meta+='<li>Fee: <b>'+esc(c.fee)+'</b></li>';
   var btn=segLink
-   ?'<a class="btn btn-amber" href="'+esc(withReferralParams(segLink,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name+" — "+name)+'" data-register-kind="register" data-source-code="'+esc(promoCodeFor(c))+'" aria-label="Register for '+esc(name)+' at '+esc(c.name)+'">Register — '+esc(name)+'</a>'
+   ?'<a class="btn btn-amber" href="'+esc(withReferralParams(segLink,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name+" — "+name)+'" data-register-kind="'+(isInfoOnly(c)?"official":"register")+'" data-source-code="'+esc(promoCodeFor(c))+'" aria-label="'+(isInfoOnly(c)?"Official site for ":"Register for ")+esc(name)+' at '+esc(c.name)+'">'+(isInfoOnly(c)?"Official site":"Register — "+esc(name))+'</a>'
    :'<span class="note">Register link: official page-এ দেখুন</span>';
   return '<article class="segment-card'+(matched.indexOf(name)!==-1?" matched":"")+'"><h4>'+esc(name)+'</h4>'
    +(meta?'<ul class="segment-meta">'+meta+'</ul>':"")+btn+'</article>';
@@ -4986,7 +5032,10 @@ function filtered(){
   if(state.level==="__bd"){if(competitionScope(c)!=="bangladesh")return false}
   else if(state.level==="International"){if(competitionScope(c)!=="international")return false}
   else if(state.level&&!levelMatches(c,state.level))return false;
+  if(state.join==="joinable"&&isInfoOnly(c))return false;
+  if(state.join==="info"&&!isInfoOnly(c))return false;
   if(state.status&&effectiveStatus(c)!==state.status)return false;
+  if(state.status==="open"&&isInfoOnly(c))return false;
   if(state.ambassador&&!isAmbassadorOpen(c))return false;
   if(!matchesSearch(c,state.q))return false;
   return true});
@@ -5002,8 +5051,10 @@ function filtered(){
    +lines(c.prize,26)*30
    +(lines(c.dateLabel,24)+lines(c.venue,24)+lines(c.fee,24)+lines(c.deadline,24))*22;
  }
- var isDefaultList=!state.q&&state.cat==="All"&&state.sub==="All"&&!state.level&&!state.status&&!state.ambassador&&state.sort==="date";
+ var isDefaultList=!state.q&&state.cat==="All"&&state.sub==="All"&&!state.level&&!state.status&&!state.ambassador&&state.join==="all"&&state.sort==="date";
  list.sort(function(a,b){
+  var ia=isInfoOnly(a)?1:0,ib=isInfoOnly(b)?1:0;
+  if(ia!==ib)return ia-ib;
   if(state.q&&state.q.trim()){
    var sa=searchScore(a,state.q),sb=searchScore(b,state.q);
    if(sa!==sb)return sb-sa;
@@ -5029,11 +5080,12 @@ function filtered(){
 function card(c,index){
  var prize=c.prize?'<div class="prize">'+esc(c.prize)+'</div>':"";
  var linkUrl=safeUrl(c.link);
- var link=linkUrl?'<a class="btn btn-amber" href="'+esc(withReferralParams(linkUrl,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="register" data-source-code="'+esc(promoCodeFor(c))+'" title="'+esc(c.linkLabel||"Register now")+'">'+esc(shortLinkLabel(c.linkLabel))+'</a>':'<button class="btn btn-amber" type="button" data-detail="'+esc(c.id)+'" data-check-official="1" title="'+esc(c.linkLabel||"Check official page")+'">'+esc(shortLinkLabel(c.linkLabel||"Check official page"))+'</button>';
+ var cardLabel=isInfoOnly(c)?"Official site":shortLinkLabel(c.linkLabel);
+ var link=linkUrl?'<a class="btn btn-amber" href="'+esc(withReferralParams(linkUrl,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="'+(isInfoOnly(c)?"official":"register")+'" data-source-code="'+esc(promoCodeFor(c))+'" title="'+esc(isInfoOnly(c)?"Official site":(c.linkLabel||"Register now"))+'">'+esc(cardLabel)+'</a>':'<button class="btn btn-amber" type="button" data-detail="'+esc(c.id)+'" data-check-official="1" title="'+esc(c.linkLabel||"Check official page")+'">'+esc(shortLinkLabel(c.linkLabel||"Check official page"))+'</button>';
  var organiser=c.universityClub?c.organiser+", "+c.universityClub:c.organiser;
  return '<article class="card'+((isPinnedCompetition(c)||isFeaturedActive(c))?" is-featured":"")+'" style="--i:'+(index||0)+'">'
  +'<button class="poster-button" type="button" data-detail="'+esc(c.id)+'" aria-label="View details for '+esc(c.name)+'">'+posterHTML(c)+'</button>'
- +'<div class="card-body"><div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"") +(isPinnedCompetition(c)?'<span class="badge feat">Pinned</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
+ +'<div class="card-body"><div class="badges">'+joinBadgeHTML(c)+'<span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"") +(isPinnedCompetition(c)?'<span class="badge feat">Pinned</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
  +'<h3>'+esc(c.name)+'</h3><div class="org">'+esc(organiser)+'</div>'+matchedSegmentHeadlineHTML(c)+segmentChipsHTML(c)+prize
  +'<ul class="meta"><li><span>Date</span> <b class="grad-date">'+esc(c.dateLabel)+'</b></li><li><span>Venue</span> '+esc(c.venue)+'</li><li><span>Fee</span> <b>'+esc(c.fee||"Check official page")+'</b></li><li><span>Deadline</span> <b class="'+deadlineTextClass(c)+'">'+esc(c.deadline)+'</b></li></ul>'
  +'<div class="status '+esc(effectiveStatus(c))+'">'+esc(effectiveStatusLabel(c))+'</div>'
@@ -5057,7 +5109,7 @@ function competitionScope(c){
    Any extra search/category/level/status choice turns every
    tile off, because the list no longer equals a tile count. */
 function activeStatFilter(){
- if(state.q.trim()||state.cat!=="All"||state.sub!=="All"||state.ambassador)return "";
+ if(state.q.trim()||state.cat!=="All"||state.sub!=="All"||state.ambassador||state.join!=="all")return "";
  if(!state.level&&!state.status)return "all";
  if(state.level==="__bd"&&!state.status)return "bangladesh";
  if(state.level==="International"&&!state.status)return "international";
@@ -5068,7 +5120,7 @@ var STAT_FILTER_LABELS={all:"competitions listed",bangladesh:"in Bangladesh",int
 function updateStats(){
  var live=COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)});var nat=live.filter(function(c){return competitionScope(c)==="bangladesh"}).length;
  var intl=live.filter(function(c){return competitionScope(c)==="international"}).length;
- var open=live.filter(function(c){return effectiveStatus(c)==="open"}).length;
+ var open=live.filter(function(c){return effectiveStatus(c)==="open"&&!isInfoOnly(c)}).length;
  var active=activeStatFilter();
  function tile(kind,count,label,aria){
   return '<button class="stat" type="button" data-stat-filter="'+kind+'" aria-pressed="'+(active===kind)+'" aria-label="'+aria+'"><b>'+count+'</b><span>'+label+'</span></button>';
@@ -5086,7 +5138,7 @@ function updateStats(){
    The level/status selects are synced to show the same filter. */
 function applyStatFilter(kind){
  var reset=kind==="all"||activeStatFilter()===kind;
- state.q="";state.cat="All";state.sub="All";state.level="";state.status="";state.ambassador=false;
+ state.q="";state.cat="All";state.sub="All";state.level="";state.status="";state.ambassador=false;state.join="all";
  if(!reset){
   if(kind==="bangladesh")state.level="__bd";
   else if(kind==="international")state.level="International";
@@ -5261,7 +5313,7 @@ function relatedEventsHTML(c){
   .sort(function(a,b){return b.score-a.score}).slice(0,3);
  if(!scored.length)return "";
  var cards=scored.map(function(r){var x=r.x;
-  return '<article class="related-card"><span class="badge cat">'+esc(x.category||"Competition")+'</span>'
+  return '<article class="related-card">'+joinBadgeHTML(x)+'<span class="badge cat">'+esc(x.category||"Competition")+'</span>'
   +'<h4>'+esc(x.name)+'</h4>'
   +'<p>'+esc(x.dateLabel||"Check official page")+'</p>'
   +(x.prize?'<b>'+esc(x.prize)+'</b>':"")
@@ -5296,7 +5348,7 @@ function openDetail(id,focusOfficial,fromDeepLink){
  if(eventIdFromHash()!==String(c.id)&&history.pushState)
   history.pushState(null,"","#event="+encodeURIComponent(String(c.id)));
  var linkUrl=safeUrl(c.link),posterUrl=posterSrc(c);
- var link=linkUrl?'<a class="btn btn-amber" href="'+esc(withReferralParams(linkUrl,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="register" data-source-code="'+esc(promoCodeFor(c))+'">'+esc(c.linkLabel||"Register now")+'</a>':'';
+ var link=linkUrl?'<a class="btn btn-amber" href="'+esc(withReferralParams(linkUrl,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="'+(isInfoOnly(c)?"official":"register")+'" data-source-code="'+esc(promoCodeFor(c))+'">'+esc(isInfoOnly(c)?"Official site":(c.linkLabel||"Register now"))+'</a>':'';
  var officialUrl=safeUrl(c.officialUrl);
  var officialLink=officialUrl?'<a class="btn btn-line" href="'+esc(withReferralParams(officialUrl,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="official" data-source-code="'+esc(promoCodeFor(c))+'">'+esc(shortLinkLabel(c.officialLabel||"Official page"))+'</a>':'';
  var poster=/^https?:\/\//i.test(posterUrl)?'<a href="'+esc(posterUrl)+'" target="_blank" rel="noopener noreferrer" aria-label="Open full poster for '+esc(c.name)+'">'+posterHTML(c,true)+'</a>':posterHTML(c,true);
@@ -5306,8 +5358,8 @@ function openDetail(id,focusOfficial,fromDeepLink){
  var officialNote=(!linkUrl&&!officialUrl&&!safeUrl(c.facebookPage))?'<div class="pending-notice official-note" id="officialNote" tabindex="-1" role="note"><strong>Check official page / <span lang="bn">official page-এ দেখুন</span></strong><p lang="bn">এই event-এর registration / official page-এর link এখনো যোগ হয়নি, তাই এখানে সরাসরি Register button নেই। Poster-এ দেওয়া তথ্য অনুযায়ী organiser-এর club / Facebook page-এ খোঁজ নিন — link পাওয়া গেলে এখানেই বসানো হবে।</p><p>The organiser\'s registration / official page link has not been added yet. Please check the organiser\'s club or Facebook page from the poster details.</p></div>':"";
  detailBody.innerHTML='<div class="detail-top"><div class="detail-top-actions"><button class="btn btn-line" type="button" id="backBtn">← Back to competitions</button><button class="btn btn-navy" type="button" id="homeBtn">⌂ Home</button></div><span class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</span></div>'
  +'<nav class="detail-breadcrumb" aria-label="Breadcrumb"><span>Competitions</span><span>›</span><span>'+esc(c.category||"Competition")+'</span><span>›</span><b>'+esc(c.name)+'</b></nav>'
- +'<div class="badges"><span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(isPinnedCompetition(c)?'<span class="badge feat">Pinned</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
- +'<h2 id="dTitle">'+esc(c.name)+'</h2><p>Organised by <strong>'+esc(c.organiser)+'</strong>'+(c.universityClub?', '+esc(c.universityClub):"")+'</p>'
+ +'<div class="badges">'+joinBadgeHTML(c)+'<span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(isPinnedCompetition(c)?'<span class="badge feat">Pinned</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
+ +'<h2 id="dTitle">'+esc(c.name)+'</h2>'+joinNoticeHTML(c)+'<p>Organised by <strong>'+esc(c.organiser)+'</strong>'+(c.universityClub?', '+esc(c.universityClub):"")+'</p>'
  +'<div class="detail-poster">'+poster+'</div>'+posterCredit
  +detailStatsHTML(c)
  +'<div class="detail-layout"><div class="detail-main">'
@@ -5470,7 +5522,7 @@ document.getElementById("ambassadorFilter").onclick=function(){
 document.getElementById("level").addEventListener("change",function(e){state.level=e.target.value;render()});
 document.getElementById("statusSel").addEventListener("change",function(e){state.status=e.target.value;render()});
 document.getElementById("sort").addEventListener("change",function(e){state.sort=e.target.value;render()});
-document.getElementById("clearBtn").onclick=function(){state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false};
+document.getElementById("clearBtn").onclick=function(){state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false,join:"all"};
  document.getElementById("q").value="";document.getElementById("level").value="";document.getElementById("statusSel").value="";document.getElementById("sort").value="date";render();scrollToCompetitions()};
 document.querySelector("[data-jump-robotics]").onclick=function(){state.cat="Robotics";state.q="";state.ambassador=false;document.getElementById("q").value="";render();scrollToCompetitions()};
 
@@ -6173,7 +6225,7 @@ function goHome(){
   if(typeof syncAdminView==="function")syncAdminView();
  }
  if(location.hash&&location.hash!=="#top"&&history.replaceState)history.replaceState(null,"","#top");
- state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false};
+ state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false,join:"all"};
  document.getElementById("q").value="";
  document.getElementById("level").value="";
  document.getElementById("statusSel").value="";
@@ -7952,6 +8004,13 @@ var lang="en";
 try{lang=localStorage.getItem(KEY)==="bn"?"bn":"en"}catch(e){}
 var BN_DIGITS={"0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯"};
 var PHRASES=[
+["Info only \u2014 cannot join from Bangladesh. This event is listed for information only; there is no direct entry route from Bangladesh.","শুধু তথ্যের জন্য \u2014 বাংলাদেশ থেকে যোগ দেওয়া যাবে না। এই ইভেন্টটি শুধু তথ্যের জন্য তালিকাভুক্ত; বাংলাদেশ থেকে সরাসরি অংশগ্রহণের কোনো পথ নেই।"],
+["Info only \u2014 cannot join from Bangladesh","শুধু তথ্যের জন্য \u2014 বাংলাদেশ থেকে যোগ দেওয়া যাবে না"],
+["Info only \u2014 not directly joinable from Bangladesh","শুধু তথ্যের জন্য \u2014 বাংলাদেশ থেকে সরাসরি যোগ দেওয়া যাবে না"],
+["Joinable from Bangladesh.","বাংলাদেশ থেকে যোগ দেওয়া যাবে।"],
+["Joinable from Bangladesh","বাংলাদেশ থেকে যোগ দেওয়া যাবে"],
+["Info only","শুধু তথ্যের জন্য"],
+["Official site","অফিসিয়াল সাইট"],
 ["Submit for admin approval","অ্যাডমিন অনুমোদনের জন্য পাঠান"],
 ["On submit, the post goes to Admin as pending. Visitors cannot see it until it is approved.","পাঠালে পোস্টটি পেন্ডিং হিসেবে অ্যাডমিনের কাছে যাবে। অনুমোদনের আগে দর্শকরা এটি দেখতে পাবে না।"],
 ["The backend is not connected yet, so this form will prepare a copyable summary. Send the summary to the Campus Competition team and it will be published after verification.","ব্যাকএন্ড এখনো সংযুক্ত হয়নি, তাই এই ফর্ম একটি কপি করার মতো সারসংক্ষেপ তৈরি করবে। সারসংক্ষেপটি ক্যাম্পাস প্রতিযোগিতা টিমকে পাঠালে যাচাইয়ের পর প্রকাশ করা হবে।"],
