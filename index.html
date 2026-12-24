@@ -2559,7 +2559,7 @@ body>main,body>footer{position:relative;z-index:1}
 .ccbd-share-icon{flex:0 0 40px;width:40px;height:40px;border-radius:999px;display:grid;place-items:center;color:#fff;font-size:1.25rem;font-weight:900;line-height:1}
 .ccbd-share-icon.facebook{background:#1877f2}.ccbd-share-icon.messenger{background:linear-gradient(135deg,#00b2ff,#7b2ff7 55%,#ff5280)}
 .ccbd-share-icon.whatsapp{background:#25d366}.ccbd-share-icon.copy{background:#26331f;color:#a3e635}.ccbd-share-icon.more{background:#1f2937;color:#a3e635}
-.ccbd-messenger-text{width:100%;box-sizing:border-box;min-height:86px;resize:vertical;border-radius:14px;border:1.5px solid rgba(163,230,53,.55);background:#050505;color:#fff;padding:12px;font:inherit;line-height:1.45;overflow-wrap:anywhere}.ccbd-messenger-steps{margin:0 0 12px;color:#d7e2cc;line-height:1.55;font-size:.9rem}.ccbd-share-toast{position:fixed;z-index:10000;left:50%;bottom:24px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));box-sizing:border-box;padding:14px 18px;border-radius:16px;border:1.5px solid rgba(163,230,53,.7);background:#0b0f0a;color:#fff;box-shadow:0 18px 55px rgba(0,0,0,.6);font:inherit;font-weight:700;line-height:1.45;text-align:center;overflow-wrap:anywhere}
+.ccbd-share-toast{position:fixed;z-index:10000;left:50%;bottom:24px;transform:translateX(-50%);width:min(520px,calc(100vw - 24px));box-sizing:border-box;padding:14px 18px;border-radius:16px;border:1.5px solid rgba(163,230,53,.7);background:#0b0f0a;color:#fff;box-shadow:0 18px 55px rgba(0,0,0,.6);font:inherit;font-weight:700;line-height:1.45;text-align:center;overflow-wrap:anywhere}
 @media(max-width:640px){.ccbd-share-menu{bottom:10px;width:calc(100vw - 20px);border-radius:20px;padding:16px}.ccbd-share-option{min-height:58px}.ccbd-share-toast{bottom:14px}}
 @media(prefers-reduced-motion:no-preference){.ccbd-share-menu{animation:ccbdShareIn .18s ease-out}@keyframes ccbdShareIn{from{opacity:0;transform:translate(-50%,10px)}to{opacity:1;transform:translate(-50%,0)}}}
 </style>
@@ -3890,7 +3890,7 @@ function messengerShareTarget(userAgent,maxTouchPoints,screenWidth,screenHeight,
  var isAndroid=/Android/i.test(ua);
  var isIOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&touch>1);
  var isMobile=isAndroid||isIOS||/IEMobile|Opera Mini|Mobile/i.test(ua)||(touch>1&&Math.min(Number(screenWidth||9999),Number(screenHeight||9999))<820);
- var desktopUrl="https://www.facebook.com/messages/";
+ var desktopUrl="https://www.messenger.com/";
  if(isAndroid)return{isMobile:true,kind:"android",desktopUrl:desktopUrl,url:"intent://share?link="+encodeURIComponent(messageUrl)+"#Intent;scheme=fb-messenger;package=com.facebook.orca;S.browser_fallback_url="+encodeURIComponent(desktopUrl)+";end"};
  if(isMobile)return{isMobile:true,kind:"ios",desktopUrl:desktopUrl,url:"fb-messenger://share?link="+encodeURIComponent(messageUrl)};
  return{isMobile:false,kind:"desktop",desktopUrl:desktopUrl,url:desktopUrl};
@@ -3933,11 +3933,11 @@ function shareCompetition(btn){
  try{bn=localStorage.getItem("ccbd-lang")==="bn"||document.documentElement.lang==="bn"}catch(e){bn=document.documentElement.lang==="bn"}
  var L=bn?{
   title:"শেয়ার করুন",facebook:"Facebook-এ পোস্ট করুন",facebookSub:"Poster preview সহ, caption নিজে লিখতে পারবেন",
-  messenger:"Messenger-এ পাঠান",messengerSub:"বন্ধু বা group-এ পাঠান",messengerDesktopSub:"Facebook Messages খুলবে — link copy হবে, বন্ধু বা group-এ paste করুন",messengerMobileSub:"Messenger app খুলবে — বন্ধু বা group বেছে নিন",messengerToast:"Link copy হয়েছে — Facebook Messages-এ বন্ধু বা group বেছে paste করুন।",messengerCopyFailed:"Copy হয়নি — নিচের লেখাটা select করে copy করুন।",messengerStep:"Facebook desktop-এ Messenger message নিজে থেকে বসানো যায় না। প্রথমে message copy করুন, তারপর Facebook Messages খুলে বন্ধু/group বেছে Message box-এ Ctrl+V দিয়ে paste করুন। Preview দেখতে চাইলে Facebook share preview খুলুন।",messengerCopy:"Message copy করুন",messengerCopied:"✓ Message copy হয়েছে",messengerOpen:"Facebook Messages খুলুন",messengerOpenSub:"বন্ধু/group বেছে Ctrl+V paste করুন",messengerPreview:"Facebook share preview খুলুন",messengerPreviewSub:"Preview দেখা যাবে; Facebook option দিলে Messenger-এ পাঠান",whatsapp:"WhatsApp-এ পাঠান",whatsappSub:"বন্ধু বা group-এ পাঠান",
+  messenger:"Messenger-এ পাঠান",messengerSub:"বন্ধু বা group-এ পাঠান",messengerDesktopSub:"Messenger.com খুলবে — message copy হবে, login করে বন্ধু বা group-এ paste করুন",messengerMobileSub:"Messenger app খুলবে — বন্ধু বা group বেছে নিন",messengerToast:"Message copy হয়েছে — Messenger.com-এ login করে বন্ধু বা group বেছে paste করুন।",messengerCopyFailed:"Messenger.com খুলেছে — paste খালি থাকলে Copy link দিয়ে আবার copy করুন।",whatsapp:"WhatsApp-এ পাঠান",whatsappSub:"বন্ধু বা group-এ পাঠান",
   copy:"লিংক কপি করুন",copySub:"যেকোনো জায়গায় paste করুন",copied:"লিংক কপি হয়েছে",more:"আরো অপশন",moreSub:"Phone-এর অন্য app দিয়ে শেয়ার করুন",close:"বন্ধ করুন"
  }:{
   title:"Share",facebook:"Post on Facebook",facebookSub:"Poster preview included; write your own caption",
-  messenger:"Send on Messenger",messengerSub:"Send to a friend or group",messengerDesktopSub:"Opens Facebook Messages — link copied, paste to a friend or group",messengerMobileSub:"Opens Messenger app — choose a friend or group",messengerToast:"Link copied — choose a friend or group in Facebook Messages and paste it.",messengerCopyFailed:"Copy failed — select the text below and copy it.",messengerStep:"Facebook does not allow websites to prefill a desktop Messenger message without a Facebook app ID. First copy the message, then open Facebook Messages, choose a friend/group, and paste with Ctrl+V in the Message box. For a poster preview, open Facebook share preview.",messengerCopy:"Copy message",messengerCopied:"✓ Message copied",messengerOpen:"Open Facebook Messages",messengerOpenSub:"Choose a friend/group, then paste with Ctrl+V",messengerPreview:"Open Facebook share preview",messengerPreviewSub:"See the preview; send in Messenger if Facebook shows that option",whatsapp:"Send on WhatsApp",whatsappSub:"Send to a friend or group",
+  messenger:"Send on Messenger",messengerSub:"Send to a friend or group",messengerDesktopSub:"Opens Messenger.com — message copied, log in and paste to a friend or group",messengerMobileSub:"Opens Messenger app — choose a friend or group",messengerToast:"Message copied — log in on Messenger.com, choose a friend or group, and paste it.",messengerCopyFailed:"Messenger.com opened — if paste is empty, use Copy link and copy again.",whatsapp:"Send on WhatsApp",whatsappSub:"Send to a friend or group",
   copy:"Copy link",copySub:"Paste it anywhere",copied:"Link copied",more:"More options",moreSub:"Share with another app on this device",close:"Close"
  };
  var messengerTarget=messengerShareTarget(navigator.userAgent||"",navigator.maxTouchPoints||0,window.screen&&window.screen.width,window.screen&&window.screen.height,messageUrl);
@@ -3956,17 +3956,19 @@ function shareCompetition(btn){
   setTimeout(function(){if(toast.parentNode)toast.remove()},6000);
  }
  function copyShareText(text,done){
-  function fallback(){
-   var ta=document.createElement("textarea");
-   ta.value=text;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
-   document.body.appendChild(ta);ta.select();
-   var ok=false;
-   try{ok=document.execCommand("copy")}catch(err){ok=false}
-   ta.remove();done(ok);
-  }
+  /* Synchronous copy first, while this click still has focus,
+     so the title + link are on the clipboard before the new
+     Messenger.com tab opens. Async Clipboard API is fallback. */
+  var ta=document.createElement("textarea");
+  ta.value=text;ta.setAttribute("readonly","");ta.style.position="fixed";ta.style.opacity="0";
+  (host||document.body).appendChild(ta);ta.select();
+  var ok=false;
+  try{ok=document.execCommand("copy")}catch(err){ok=false}
+  ta.remove();
+  if(ok){done(true);return}
   if(navigator.clipboard&&navigator.clipboard.writeText){
-   navigator.clipboard.writeText(text).then(function(){done(true)},fallback);
-  }else fallback();
+   navigator.clipboard.writeText(text).then(function(){done(true)},function(){done(false)});
+  }else done(false);
  }
  var oldMenu=document.querySelector(".ccbd-share-menu"),oldBackdrop=document.querySelector(".ccbd-share-backdrop");
  if(oldMenu)oldMenu.remove();if(oldBackdrop)oldBackdrop.remove();
@@ -4026,38 +4028,14 @@ function shareCompetition(btn){
    return;
   }
   if(kind==="messenger"&&!isMobile){
-   /* Desktop limitation: Meta's official Send dialog needs
-      a Facebook app_id + redirect_uri. Without one, no web
-      link can reliably prefill a Messenger message or show
-      a forward/preview composer inside facebook.com/messages.
-      The old flow copied in the background, hid the toast
-      behind a new tab, and could lose clipboard focus.
-      Reliable UX: stay in this modal, show the exact message
-      in a selectable box, let the user explicitly copy it,
-      then let the user open Messages or the sharer preview. */
+   /* Desktop/laptop (user's chosen first version): copy the
+      event title + share link, then open Messenger.com
+      directly in a new tab. The user logs in there, chooses
+      anyone, and pastes. No copy-first modal. */
    e.preventDefault();
-   menu.innerHTML='<button class="ccbd-share-close" type="button" aria-label="'+esc(L.close)+'">&times;</button>'
-    +'<h3>'+esc(L.messenger)+'</h3><p class="ccbd-share-event">'+esc(c.name||"")+'</p>'
-    +'<p class="ccbd-messenger-steps">'+esc(L.messengerStep)+'</p>'
-    +'<textarea class="ccbd-messenger-text" readonly aria-label="'+esc(L.messengerCopy)+'">'+esc(shareText)+'</textarea>'
-    +'<div class="ccbd-share-options" style="margin-top:12px">'
-    +'<button class="ccbd-share-option" data-messenger-copy type="button">'+optionHTML("copy","&#128279;",L.messengerCopy,L.copySub)+'</button>'
-    +'<a class="ccbd-share-option" href="'+esc(messengerTarget.desktopUrl)+'" target="_blank" rel="noopener noreferrer">'+optionHTML("messenger","&#9889;",L.messengerOpen,L.messengerOpenSub)+'</a>'
-    +'<a class="ccbd-share-option" href="'+esc(facebookUrl)+'" target="_blank" rel="noopener noreferrer">'+optionHTML("facebook","f",L.messengerPreview,L.messengerPreviewSub)+'</a>'
-    +'</div>';
-   menu.querySelector(".ccbd-share-close").addEventListener("click",function(){closeMenu(true)});
-   var textBox=menu.querySelector(".ccbd-messenger-text");
-   var copyBtn=menu.querySelector("[data-messenger-copy]");
-   function markCopied(ok){
-    var label=copyBtn.querySelector("span:last-child");
-    if(label)label.innerHTML=esc(ok?L.messengerCopied:L.messengerCopyFailed)+'<small>'+esc(ok?L.messengerOpenSub:L.copySub)+'</small>';
-    if(!ok&&textBox){textBox.focus();textBox.select()}
-   }
-   copyBtn.addEventListener("click",function(){copyShareText(shareText,markCopied)});
-   /* Try once while this page still has focus; the visible
-      box + explicit button remain if clipboard is blocked. */
-   copyShareText(shareText,markCopied);
-   if(copyBtn)copyBtn.focus();
+   copyShareText(shareText,function(ok){showShareToast(ok?L.messengerToast:L.messengerCopyFailed)});
+   window.open(messengerUrl,"_blank","noopener,noreferrer");
+   closeMenu(false);
    return;
   }
   closeMenu(false);
