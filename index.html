@@ -4200,35 +4200,112 @@ function shareCompetition(btn){
  var firstOption=menu.querySelector("[data-share-option]");
  if(firstOption)firstOption.focus();
 }
-/* ---- Deadline countdown badge ----
-   Shown only when the deadline is one verified calendar date
-   ("20 Dec 2026", "Pre-registration deadline 13 Jan 2027", or
-   an ISO date from the backend). Vague text ("Check official
-   page", "Qualify through…", multi-segment date lists) gets
-   no badge, so the site never guesses a closing date. */
-function deadlineDate(c){
- var text=String((c&&c.deadline)||"").trim();
- var months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
- var m=text.match(/^(?:(?:pre-registration|registration)\s+deadline\s*[:\-]?\s*)?(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})$/i);
- var y,mo,d;
- if(m){d=Number(m[1]);mo=months[m[2].toLowerCase()];y=Number(m[3])}
- else{
-  m=text.match(/^(?:(?:pre-registration|registration)\s+deadline\s*[:\-]?\s*)?(\d{4})-(\d{2})-(\d{2})$/i);
-  if(!m)return null;
-  y=Number(m[1]);mo=Number(m[2])-1;d=Number(m[3]);
+/* ---- Deadline countdown badge (fixed 2026-12-27) ----
+   Root cause of the missing red "Deadline closed" badge: the old
+   parser only accepted a deadline that was exactly one bare date
+   ("20 Dec 2026") and returned no badge at all for every other
+   wording — "16 Dec 2026, 11:59 PM", "Extended — 15 Dec 2026",
+   "Registration closed 30 Nov 2026", "31 Dec 2026 / 5 Jan 2027
+   by segment" — even when the stored status was already
+   closed/done. Most real deadlines are written that way, so most
+   past events showed no red badge.
+   Now: (1) a stored closed/done status or explicit
+   "registration/submissions closed" wording always shows the red
+   badge; (2) every full calendar date inside the deadline text is
+   read (times, brackets and prefixes are fine) and the latest one
+   is the closing date, so segment/early-bird lists stay open
+   until their last date; (3) segment dates without a year take
+   the event year; (4) an event whose date has passed with no
+   future deadline shown is closed; (5) "today" is Asia/Dhaka.
+   Genuinely vague text ("Check official page", "Qualify
+   through…", regular registration still to check) still gets no
+   guessed badge. Info-only events keep only their info badge. */
+function dhakaTodayUTC(){
+ try{
+  var parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Dhaka",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+  var o={};parts.forEach(function(x){o[x.type]=x.value});
+  return Date.UTC(Number(o.year),Number(o.month)-1,Number(o.day));
+ }catch(e){
+  var now=new Date();
+  return Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
  }
- var date=new Date(Date.UTC(y,mo,d));
- if(date.getUTCFullYear()!==y||date.getUTCMonth()!==mo||date.getUTCDate()!==d)return null;
- return date;
+}
+function deadlineDates(c){
+ var text=String((c&&c.deadline)||"").trim();
+ if(!text)return [];
+ /* Early-bird date passed but regular registration is still
+    open/unknown, other segments still to check, a start date
+    ("From 4 Jan … by segment") and qualifier windows are not a
+    closing date — never guess one. */
+ if(/early-?bird[^;]*;\s*regular[^;]*check/i.test(text))return [];
+ if(/other segments?\s*:\s*check/i.test(text))return [];
+ if(/^from\s+\d/i.test(text))return [];
+ if(/qualifier dates/i.test(text))return [];
+ var months={jan:0,feb:1,mar:2,apr:3,may:4,jun:5,jul:6,aug:7,sep:8,oct:9,nov:10,dec:11};
+ var out=[],m;
+ function push(y,mo,d){
+  var date=new Date(Date.UTC(y,mo,d));
+  if(date.getUTCFullYear()===y&&date.getUTCMonth()===mo&&date.getUTCDate()===d)out.push(date);
+ }
+ var re=/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{4})/gi;
+ while((m=re.exec(text))!==null)push(Number(m[3]),months[m[2].toLowerCase()],Number(m[1]));
+ re=/(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s+(\d{1,2}),?\s+(\d{4})/gi;
+ while((m=re.exec(text))!==null)push(Number(m[3]),months[m[1].toLowerCase()],Number(m[2]));
+ re=/(\d{4})-(\d{2})-(\d{2})/g;
+ while((m=re.exec(text))!==null)push(Number(m[1]),Number(m[2])-1,Number(m[3]));
+ /* "Registration 23 Feb 2027 · Submission 9 Mar 2027": joining
+    closes on the registration date, not the submission date. */
+ if(/^registration\s+\d/i.test(text)&&/submission/i.test(text)&&out.length>1)
+  return [out[0]];
+ if(out.length)return out;
+ /* Segment lists without a year, e.g. "Truss Strength
+    10 January · Paper Tower 15 January · Quiz 18 January":
+    take the event year from sortDate. */
+ var sort=String((c&&c.sortDate)||"");
+ var sm=sort.match(/^(\d{4})-(\d{2})-\d{2}$/);
+ if(sm&&/·|\//.test(text)){
+  var sy=Number(sm[1]),smo=Number(sm[2])-1;
+  re=/(\d{1,2})\s+(Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*/gi;
+  while((m=re.exec(text))!==null){
+   var mo=months[m[2].toLowerCase()];
+   push(mo>smo+6?sy-1:sy,mo,Number(m[1]));
+  }
+ }
+ return out;
+}
+function deadlineDate(c){
+ var dates=deadlineDates(c);
+ if(!dates.length)return null;
+ return new Date(Math.max.apply(null,dates.map(function(d){return d.getTime()})));
+}
+function deadlineTextClosed(c){
+ if(!c)return false;
+ if(c.status==="closed"||c.status==="done")return true;
+ var text=String(c.deadline||"")+" "+String(c.statusLabel||"");
+ return /(registration|pre-registration|submissions?|abstract round)\s+closed/i.test(text)
+  ||/^\s*(completed|national selection completed)\b/i.test(String(c.deadline||""));
+}
+function eventDatePassed(c){
+ var sort=String((c&&c.sortDate)||"");
+ var m=sort.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+ if(!m)return false;
+ return Date.UTC(Number(m[1]),Number(m[2])-1,Number(m[3]))<dhakaTodayUTC();
+}
+function deadlineClosed(c){
+ if(!c||isInfoOnly(c))return false;
+ if(deadlineTextClosed(c))return true;
+ var date=deadlineDate(c);
+ if(date)return date.getTime()<dhakaTodayUTC();
+ /* No readable deadline, but the event itself is already over. */
+ return eventDatePassed(c);
 }
 function deadlineBadgeHTML(c){
+ if(!c||isInfoOnly(c))return "";
+ if(deadlineClosed(c))
+  return '<span class="badge deadline-closed">Deadline closed</span>';
  var date=deadlineDate(c);
  if(!date)return "";
- var now=new Date();
- var today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
- var days=Math.round((date.getTime()-today)/86400000);
- if(days<0||c.status==="closed"||c.status==="done")
-  return '<span class="badge deadline-closed">Deadline closed</span>';
+ var days=Math.round((date.getTime()-dhakaTodayUTC())/86400000);
  if(days===0)
   return '<span class="badge deadline-soon">Closing soon &middot; closes today</span>';
  if(days===1)
@@ -4237,19 +4314,12 @@ function deadlineBadgeHTML(c){
   return '<span class="badge deadline-soon">Closing soon &middot; '+days+' days left</span>';
  return '<span class="badge deadline-open">'+days+' days left to register</span>';
 }
-function deadlineClosed(c){
- if(c&&(c.status==="closed"||c.status==="done"))return true;
- var date=deadlineDate(c);
- if(!date)return false;
- var now=new Date();
- var today=Date.UTC(now.getFullYear(),now.getMonth(),now.getDate());
- return date.getTime()<today;
-}
 function deadlineTextClass(c){return deadlineClosed(c)?"grad-date grad-date-closed":"grad-date"}
-/* Registration-open auto-closes once the exact deadline passes,
-   even if stored status still says open. */
+/* Registration auto-closes once the deadline/event passes, even
+   if the stored status still says open/soon/upcoming. A done
+   event stays "done" (Completed), everything else closed. */
 function effectiveStatus(c){
- if(c&&(c.status==="open"||c.status==="soon")&&deadlineClosed(c))return "closed";
+ if(c&&c.status!=="done"&&deadlineClosed(c))return "closed";
  return c?c.status:"";
 }
 function effectiveStatusLabel(c){
@@ -5654,7 +5724,7 @@ function openDetail(id,focusOfficial,fromDeepLink){
  var posterCredit=(posterUrl&&c.posterCredit)?'<p class="poster-credit" data-poster-credit-for="'+esc(c.id)+'">'+(posterCreditUrl?'<a href="'+esc(posterCreditUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(c.posterCredit)+'</a>':esc(c.posterCredit))+'</p>':"";
  var rules=Array.isArray(c.rules)?c.rules:String(c.rules||"").split(/\n+/).filter(Boolean);
  var officialNote=(!linkUrl&&!officialUrl&&!safeUrl(c.facebookPage))?'<div class="pending-notice official-note" id="officialNote" tabindex="-1" role="note"><strong>Check official page / <span lang="bn">official page-এ দেখুন</span></strong><p lang="bn">এই event-এর registration / official page-এর link এখনো যোগ হয়নি, তাই এখানে সরাসরি Register button নেই। Poster-এ দেওয়া তথ্য অনুযায়ী organiser-এর club / Facebook page-এ খোঁজ নিন — link পাওয়া গেলে এখানেই বসানো হবে।</p><p>The organiser\'s registration / official page link has not been added yet. Please check the organiser\'s club or Facebook page from the poster details.</p></div>':"";
- detailBody.innerHTML='<div class="detail-top"><div class="detail-top-actions"><button class="btn btn-line" type="button" id="backBtn">← Back to competitions</button><button class="btn btn-navy" type="button" id="homeBtn">⌂ Home</button></div><span class="status '+esc(c.status)+'">'+esc(c.statusLabel)+'</span></div>'
+ detailBody.innerHTML='<div class="detail-top"><div class="detail-top-actions"><button class="btn btn-line" type="button" id="backBtn">← Back to competitions</button><button class="btn btn-navy" type="button" id="homeBtn">⌂ Home</button></div><span class="status '+esc(effectiveStatus(c))+'">'+esc(effectiveStatusLabel(c))+'</span></div>'
  +'<nav class="detail-breadcrumb" aria-label="Breadcrumb"><span>Competitions</span><span>›</span><span>'+esc(c.category||"Competition")+'</span><span>›</span><b>'+esc(c.name)+'</b></nav>'
  +'<div class="badges">'+joinBadgeHTML(c)+'<span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(isPinnedCompetition(c)?'<span class="badge feat">Pinned</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
  +'<h2 id="dTitle">'+esc(c.name)+'</h2>'+joinNoticeHTML(c)+'<p>Organised by <strong>'+esc(c.organiser)+'</strong>'+(c.universityClub?', '+esc(c.universityClub):"")+'</p>'
