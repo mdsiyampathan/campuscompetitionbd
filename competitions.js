@@ -4180,15 +4180,16 @@ window.CCBD_COMPETITIONS = [
   "statusLabel": "Registration open — deadline 3 Jan 2027",
   "about": "InfoMetrics Volume 1.0 is a nationwide inter-university data analytics competition by Dhaka University MIS Club. Round 1 online data challenge, final data hackathon at University of Dhaka on 16 January 2027. Prize pool BDT 110,000.",
   "rules": [
-   "Team of 2–4 undergraduate students.",
-   "Registration fee BDT 499 per team; deadline 3 January 2027.",
+   "Team of 2–4 undergraduate students; cross-university teams allowed.",
+   "Registration fee BDT 499 per team; registration and payment deadline 3 January 2027.",
+   "Online workshop and Round 1 Data Rush 4 January 2027; offline workshop 13 January; final Data Hackathon 16 January 2027.",
    "Final: 16 January 2027 at University of Dhaka.",
    "Schedule is tentative — check official page for updates."
   ],
   "link": "https://forms.gle/mmfoMjrbhKryMnEm9",
   "linkLabel": "Register now",
   "posterUrl": "assets/posters/infometrics-2027.webp",
-  "posterAlt": "Official InfoMetrics Volume 1.0 poster — prizes Champion 50,000, 1st Runner-up 35,000, 2nd Runner-up 25,000",
+  "posterAlt": "Official InfoMetrics Volume 1.0 Register Now poster — Odoo Presents, Dhaka University MIS Club, Nationwide University Data Analytics Competition",
   "posterCredit": "Poster: Dhaka University MIS Club (official Facebook page)",
   "posterCreditUrl": "https://www.facebook.com/dumisclub"
  },
@@ -6276,6 +6277,65 @@ window.CCBD_COMPETITIONS = [
   "posterAlt": "Official poster — Hult Prize at BUTEX 2026–27 (poster file pending upload)",
   "posterCredit": "Poster: Hult Prize at BUTEX (official Facebook/Instagram @hultprize.butex)",
   "posterCreditUrl": "https://www.instagram.com/p/Dhf24_6zNCf/",
+  "posterUrl": null
+ },
+ {
+  "id": "seu-cs-spark-2026",
+  "facebookPage": "https://www.facebook.com/seuofficialinfo/posts/pfbid0szyZSdf9JQkh2dcmsKAobjppem7PS764BxVMPDW28oUDTttA7ARe4achocxQGuCRl",
+  "segments": [
+   "Hackathon",
+   "Three Minute Thesis",
+   "Project Showcase",
+   "Tech Olympiad"
+  ],
+  "segmentFees": {
+   "Hackathon": "Phase 1 free · Final round ৳600/team",
+   "Three Minute Thesis": "Phase 1 free · Final round ৳450/team",
+   "Project Showcase": "Phase 1 free · Final round ৳450/team",
+   "Tech Olympiad": "৳150"
+  },
+  "segmentPrizes": {
+   "Hackathon": "৳10,000",
+   "Three Minute Thesis": "৳7,000",
+   "Project Showcase": "৳7,000",
+   "Tech Olympiad": "৳6,000"
+  },
+  "name": "SEU CS Spark 2026 — Southeast University",
+  "category": "Robotics / Tech",
+  "subType": "Hackathon / Tech Festival",
+  "level": "University",
+  "scope": "bangladesh",
+  "isFeatured": false,
+  "featuredUntil": "",
+  "ambassadorOpen": false,
+  "ambassadorDeadline": "",
+  "ambassadorBenefits": "",
+  "ambassadorEligibility": "",
+  "ambassadorApplyLink": "",
+  "keywords": "SEU CS Spark Southeast University IEEE Computer Society hackathon three minute thesis project showcase tech olympiad সাউথইস্ট ইউনিভার্সিটি হ্যাকাথন",
+  "organiser": "IEEE Computer Society SEU Student Branch Chapter, Southeast University (presented by Star Tech)",
+  "dateLabel": "6–7 Jan 2027",
+  "sortDate": "2027-01-06",
+  "venue": "Southeast University, Tejgaon, Dhaka",
+  "fee": "Phase 1 free (Hackathon/3MT/Project Showcase) · Final: Hackathon ৳600, 3MT/Project Showcase ৳450 per team · Tech Olympiad ৳150",
+  "prize": "৳30,000+ prize pool",
+  "prizeValue": 30000,
+  "deadline": "Hackathon 29 Dec 2026 · Other segments 30 Dec 2026, 11:59 PM (extended on official site)",
+  "teamSize": "2–3 members (Tech Olympiad individual)",
+  "eligibility": "University — open to all Southeast University (SEU) students only. Joinable from Bangladesh (SEU students).",
+  "status": "open",
+  "statusLabel": "Registration open — closes 29–30 Dec 2026",
+  "about": "Star Tech Presents SEU CS Spark 2026, organised by IEEE Computer Society SEU Student Branch Chapter in association with Southeast University. Four segments: Hackathon (৳10,000), Three Minute Thesis (৳7,000), Project Showcase (৳7,000) and Tech Olympiad (৳6,000). 20% discount for IEEE CS international members.",
+  "rules": [
+   "Hackathon registration closes 29 Dec 2026, 11:59 PM; Project Showcase, 3 Minute Thesis and Tech Olympiad close 30 Dec 2026, 11:59 PM (official site, extended from poster dates).",
+   "Team 2–3 members; Tech Olympiad individual.",
+   "Open to all SEU students only."
+  ],
+  "link": "https://csspark.ieeecsseu.org",
+  "linkLabel": "Official site",
+  "posterAlt": "Official poster — SEU CS Spark 2026 (poster file pending upload)",
+  "posterCredit": "Poster: Southeast University / IEEE Computer Society SEU Student Branch Chapter (official Facebook)",
+  "posterCreditUrl": "https://www.facebook.com/seuofficialinfo/posts/pfbid0szyZSdf9JQkh2dcmsKAobjppem7PS764BxVMPDW28oUDTttA7ARe4achocxQGuCRl",
   "posterUrl": null
  }
 ];
