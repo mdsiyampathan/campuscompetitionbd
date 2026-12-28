@@ -6281,7 +6281,7 @@ window.CCBD_COMPETITIONS = [
  },
  {
   "id": "seu-cs-spark-2026",
-  "facebookPage": "https://www.facebook.com/seuofficialinfo/posts/pfbid0szyZSdf9JQkh2dcmsKAobjppem7PS764BxVMPDW28oUDTttA7ARe4achocxQGuCRl",
+  "facebookPage": "https://www.facebook.com/ieeecsseu/posts/pfbid02knGMUZJZhPwEeoap5q5uj2Ae8PpAnmfEregdDf7eCFKMBPcPVtj2AkAxReogaC61l",
   "segments": [
    "Hackathon",
    "Three Minute Thesis",
@@ -6333,9 +6333,9 @@ window.CCBD_COMPETITIONS = [
   ],
   "link": "https://csspark.ieeecsseu.org",
   "linkLabel": "Official site",
-  "posterAlt": "Official poster — SEU CS Spark 2026 (poster file pending upload)",
+  "posterAlt": "Official poster — Star Tech Presents SEU CS Spark 2026, More Time to Register",
   "posterCredit": "Poster: Southeast University / IEEE Computer Society SEU Student Branch Chapter (official Facebook)",
-  "posterCreditUrl": "https://www.facebook.com/seuofficialinfo/posts/pfbid0szyZSdf9JQkh2dcmsKAobjppem7PS764BxVMPDW28oUDTttA7ARe4achocxQGuCRl",
-  "posterUrl": null
+  "posterCreditUrl": "https://www.facebook.com/ieeecsseu/posts/pfbid02knGMUZJZhPwEeoap5q5uj2Ae8PpAnmfEregdDf7eCFKMBPcPVtj2AkAxReogaC61l",
+  "posterUrl": "assets/posters/seu-cs-spark-2026.webp"
  }
 ];
