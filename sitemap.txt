@@ -120,3 +120,6 @@ https://mdsiyampathan.github.io/campuscompetitionbd/share/iol-2027.html
 https://mdsiyampathan.github.io/campuscompetitionbd/share/esa-cansat-2026-2027.html
 https://mdsiyampathan.github.io/campuscompetitionbd/share/euroskills-2027.html
 https://mdsiyampathan.github.io/campuscompetitionbd/share/biah-2027.html
+https://mdsiyampathan.github.io/campuscompetitionbd/share/clarion-call-national-science-olympiad-2026.html
+https://mdsiyampathan.github.io/campuscompetitionbd/share/ai-edge-challenge-2027.html
+https://mdsiyampathan.github.io/campuscompetitionbd/share/hult-prize-butex-2027.html

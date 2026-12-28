@@ -6220,5 +6220,53 @@ window.CCBD_COMPETITIONS = [
   "posterCredit": "Poster: ACI Career EDGE Academy (official Facebook post)",
   "posterCreditUrl": "https://www.facebook.com/ACICareerEDGEAcademy/posts/pfbid0wWtCWGufYQPo8a2Bgio7Sdhh5gMeGVKnV8MHzVJcfCNx8xfm6ZLt2hSAoGtryGwl",
   "posterUrl": "assets/posters/ai-edge-challenge-2027.webp"
+ },
+ {
+  "id": "hult-prize-butex-2027",
+  "facebookPage": "https://www.facebook.com/permalink.php?story_fbid=pfbid02T6Eg2VZwfSTA1ywctt8hgRuxCCFzY88oYGpwcygmc1WCYPxbp9xQM5dNkkDUGC9Gl&id=61576817263378",
+  "segments": [
+   "Individual Registration",
+   "Team Registration",
+   "Abstract Submission",
+   "Semi-final",
+   "Final"
+  ],
+  "name": "Hult Prize at BUTEX 2026–27",
+  "category": "Business / Startup",
+  "subType": "Social Enterprise Challenge",
+  "level": "University",
+  "scope": "bangladesh",
+  "isFeatured": false,
+  "featuredUntil": "",
+  "ambassadorOpen": false,
+  "ambassadorDeadline": "",
+  "ambassadorBenefits": "",
+  "ambassadorEligibility": "",
+  "ambassadorApplyLink": "",
+  "keywords": "Hult Prize BUTEX Bangladesh University of Textiles social enterprise startup business case cross university হাল্ট প্রাইজ বুটেক্স বিশ্ববিদ্যালয়",
+  "organiser": "Hult Prize at BUTEX — Bangladesh University of Textiles (presented by Centro Tex Ltd, powered by Volcan International)",
+  "dateLabel": "On-campus qualifiers — semi-final/final date: Check official page",
+  "sortDate": "2027-01-14",
+  "venue": "Bangladesh University of Textiles (BUTEX), Dhaka",
+  "fee": "Free registration (official poster)",
+  "prize": "৳20,000 prize pool — all 6 finalist teams receive prize money",
+  "prizeValue": 20000,
+  "deadline": "Individual 10 Jan 2027 · Team 12 Jan 2027 · Abstract 14 Jan 2027, 11:59 PM",
+  "teamSize": "2–4 members",
+  "eligibility": "University students. Team of 2–4 currently enrolled students; team leader must be a current BUTEX student. Students from other universities/institutions are welcome (cross-university teams, representing BUTEX). All members at least 18 by 28 Feb 2027. Joinable from Bangladesh.",
+  "status": "open",
+  "statusLabel": "Registration open",
+  "about": "9th edition of EF Hult Prize at Bangladesh University of Textiles (BUTEX), launched 28 Dec 2026. Theme: Unlimited. Build a sustainable social enterprise tackling a real-world problem aligned with at least one UN SDG. Round 1 abstract submission; 16 teams to semi-final, 6 teams to final, every finalist team receives prize money from the ৳20,000 pool.",
+  "rules": [
+   "Individual registration by 10 Jan 2027; team registration by 12 Jan 2027; abstract submission by team leader by 14 Jan 2027 — all 11:59 PM Bangladesh time.",
+   "Team 2–4 enrolled students, leader must be BUTEX student; cross-university members welcome.",
+   "Free registration per official poster."
+  ],
+  "link": "https://www.hultprizeatbutex.com/team-registration/",
+  "linkLabel": "Official site",
+  "posterAlt": "Official poster — Hult Prize at BUTEX 2026–27 (poster file pending upload)",
+  "posterCredit": "Poster: Hult Prize at BUTEX (official Facebook/Instagram @hultprize.butex)",
+  "posterCreditUrl": "https://www.instagram.com/p/Dhf24_6zNCf/",
+  "posterUrl": null
  }
 ];
