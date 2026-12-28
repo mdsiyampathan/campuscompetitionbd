@@ -2742,7 +2742,7 @@ body>main,body>footer{position:relative;z-index:1}
 </div>
 </form>
 <nav class="navlinks" aria-label="Main">
-<a href="#competitions">Competitions</a><a href="#robotics">Robotics</a><a href="#results">Results</a><a href="#submit">Submit</a><a class="nav-contact" href="https://www.facebook.com/siyamcreation05" target="_blank" rel="noopener noreferrer" title="Collaboration / Sponsorship contact" aria-label="Collaboration / Sponsorship contact">Collaboration</a><a href="#app">App</a>
+<a href="#competitions">Competitions</a><a href="#competitions" data-nav-search="Robotics">Robotics</a><a href="#results">Results</a><a href="#competitions" data-nav-search="Esports">Esports</a><a href="#submit">Submit</a><a class="nav-contact" href="https://www.facebook.com/siyamcreation05" target="_blank" rel="noopener noreferrer" title="Collaboration / Sponsorship contact" aria-label="Collaboration / Sponsorship contact">Collaboration</a><a href="#app">App</a>
 </nav></div></header>
 
 <div class="maintenance" id="maintenanceScreen" hidden>
@@ -4707,12 +4707,16 @@ async function ccbdSyncDateOverrides(){
 }
 function ccbdDateCandidates(){
  var q=ccbdDateSearch.trim().toLowerCase();
- return COMPETITIONS.filter(function(c){return !q||(c.name+" "+c.organiser+" "+c.id).toLowerCase().indexOf(q)>=0}).slice(0,30);
+ return COMPETITIONS.filter(function(c){return !q||(c.name+" "+c.organiser+" "+c.id).toLowerCase().indexOf(q)>=0});
 }
 function ccbdDateAdminHTML(){
- var list=ccbdDateCandidates().map(function(c){
-  return '<button type="button" class="btn '+(String(c.id)===ccbdDateEventId?"btn-amber":"btn-line")+'" data-ccbd-date-pick="'+esc(c.id)+'">'+esc(c.name)+' · '+esc(c.dateLabel)+'</button>';
- }).join(" ");
+ var cand=ccbdDateCandidates();
+ var list=cand.length?cand.map(function(c){
+  var src=(typeof posterSrc==="function")?posterSrc(c):"";
+  return '<button type="button" role="option" class="'+(String(c.id)===ccbdDateEventId?"is-selected":"")+'" data-ccbd-date-pick="'+esc(c.id)+'" aria-selected="'+(String(c.id)===ccbdDateEventId)+'">'
+   +(src?'<img src="'+esc(src)+'" alt="" loading="lazy" decoding="async">':'<span class="ccbd-noimg"></span>')
+   +'<span class="ccbd-rname">'+esc(c.name)+'</span><span class="ccbd-rtag">'+esc(c.dateLabel||"")+'</span></button>';
+ }).join(""):'<div class="ccbd-rempty">কোনো event পাওয়া যায়নি, নামটা আবার check করুন।</div>';
  var c=null;COMPETITIONS.forEach(function(x){if(String(x.id)===ccbdDateEventId)c=x});
  var form="";
  if(c){
@@ -4731,8 +4735,9 @@ function ccbdDateAdminHTML(){
  }
  return '<h3>Event dates <span lang="bn">/ তারিখ বদলান</span></h3>'
  +'<p class="note" lang="bn">যেকোনো event-এর date/deadline এখান থেকে বদলালে <strong>GitHub upload ছাড়াই</strong> main website-এ সবার জন্য live হবে (Supabase sync)। প্রথমবার শুধু একবার <strong>supabase-date-edit.sql</strong> run করতে হবে। Share page (SEO) পরের package upload-এ update হবে।</p>'
- +'<label>Event search<input type="search" id="ccbdDateSearch" value="'+esc(ccbdDateSearch)+'" placeholder="Event / organiser নাম লিখুন"></label>'
- +'<div class="admin-actions">'+list+'</div>'
+ +'<div class="ccbd-picker"><input type="search" id="ccbdDateSearch" value="'+esc(ccbdDateSearch)+'" placeholder="Event search — নাম লিখুন, তারপর click করুন" autocomplete="off" aria-label="Event search">'
+ +'<div class="ccbd-logo-results" id="ccbdDateResults" role="listbox" aria-label="Event search results">'+list+'</div>'
+ +'<div class="ccbd-picker-foot"><span class="ccbd-logo-current">'+(c?"এখন select করা: "+esc(c.name):"Event select করুন")+'</span><span>'+cand.length+'টা event — নাম লিখলে filter হবে।</span></div></div>'
  +(ccbdDateMessage?'<div class="form-status" aria-live="polite">'+esc(ccbdDateMessage)+'</div>':"")
  +form;
 }
@@ -5213,7 +5218,8 @@ var SEGMENT_TAG_RULES=[
  ["writing",/creative writing|writing/],
  ["concrete",/concrete/],
  ["photography",/photography/],
- ["gaming",/gaming|e-sports|esports|efootball|e-football|pubg|free ?fire|valorant|call of duty|codm/],
+ ["fifa",/\bfifa\b|ea sports fc/],
+  ["gaming",/gaming|e-sports|esports|efootball|e-football|pubg|free ?fire|valorant|call of duty|codm|\bfifa\b|ea sports fc/],
  ["startup",/startup|start-up/],
  ["quakequest",/quake quest/],
  ["flexurefury",/flexure fury/],
@@ -5334,6 +5340,7 @@ var QUERY_SEGMENT_PHRASES=[
  [/ফটোগ্রাফি/g,"segtagphotography"],
  [/\bphotography\b/g,"segtagphotography"],
  [/গেমিং|ইস্পোর্টস/g,"segtaggaming"],
+  [/\b(fifa|ea sports fc 26|ea sports fc|fc 26)\b/g,"segtagfifa"],
   [/\b(e-sports|esports|gaming)\b/g,"segtaggaming"],
  [/\b(startup|start-up)\b/g,"segtagstartup"],
  [/\bsoccerbot\b/g,"segtagsoccerbot"]
@@ -6039,7 +6046,8 @@ document.getElementById("statusSel").addEventListener("change",function(e){state
 document.getElementById("sort").addEventListener("change",function(e){state.sort=e.target.value;render()});
 document.getElementById("clearBtn").onclick=function(){state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false,join:"all"};
  document.getElementById("q").value="";document.getElementById("level").value="";document.getElementById("statusSel").value="";document.getElementById("sort").value="date";render();scrollToCompetitions()};
-document.querySelector("[data-jump-robotics]").onclick=function(){state.cat="Robotics";state.q="";state.ambassador=false;document.getElementById("q").value="";render();scrollToCompetitions()};
+document.querySelector("[data-jump-robotics]").onclick=function(){setSearch("Robotics",true)};
+document.querySelectorAll("[data-nav-search]").forEach(function(a){a.onclick=function(e){e.preventDefault();setSearch(a.getAttribute("data-nav-search"),true)}});
 
 /* ================= Maintenance mode ================= */
 function applyMaintenance(on){
