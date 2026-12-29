@@ -156,7 +156,7 @@ window.CCBD_COMPETITIONS = [
    "500±50 popsicle sticks, hot glue and glue gun provided; maximum 250 sticks usable in the bridge.",
    "Efficiency = failure load / self-weight (70% of score); viva & 2D drawing (30%).",
    "Full rulebook is on the official CEvilization website.",
-   "রেজিস্ট্রেশন ফর্মে Ref. Code চাইলে CA-63 ব্যবহার করো।"
+   "If the registration form asks for a Ref. Code, use CA-63."
   ],
   "link": "https://ascechapter.duet.ac.bd/cevilization/19",
   "linkLabel": "Official page",
@@ -209,7 +209,7 @@ window.CCBD_COMPETITIONS = [
    "Date will be announced soon; prize will be announced soon.",
    "Participant benefits on the poster: T-shirt, special gifts, breakfast, lunch and participant certificate.",
    "Entry fee, team size and eligibility: check the official page.",
-   "রেজিস্ট্রেশন ফর্মে Ref. Code চাইলে CA-220 ব্যবহার করো।"
+   "If the registration form asks for a Ref. Code, use CA-220."
   ],
   "link": "https://www.facebook.com/profile.php?id=61590664304690",
   "linkLabel": "Facebook page",
@@ -245,7 +245,7 @@ window.CCBD_COMPETITIONS = [
   "ambassadorEligibility": "",
   "ambassadorApplyLink": "",
   "promoCode": "Pathan_SU",
-  "ambassadorClosedNote": "Campus Ambassador application is closed — check the official page for any new announcement. Use Campus Ambassador referral code Pathan_SU while registering to get a 5% discount on the registration fee. Campus Ambassador আবেদন বন্ধ — নতুন ঘোষণা এলে official page-এ দেখুন।",
+  "ambassadorClosedNote": "Campus Ambassador application is closed — check the official page for any new announcement. Use Campus Ambassador referral code Pathan_SU while registering to get a 5% discount on the registration fee.",
   "keywords": "CONCEVIUM IIUC International Islamic University Chittagong civil engineering Truss Strength Paper Tower Poster Presentation Quiz Competition সিভিল ট্রাস কুইজ পোস্টার Pathan_SU Pathan SU referral code ref code campus ambassador 5% discount registration fee Sonargaon University Md Siyam Pathan রেফার কোড ডিসকাউন্ট",
   "organiser": "Civil Engineering Club, IIUC",
   "universityClub": "IIUC (International Islamic University Chittagong)",
@@ -1049,7 +1049,7 @@ window.CCBD_COMPETITIONS = [
   "ambassadorBenefits": "",
   "ambassadorEligibility": "",
   "ambassadorApplyLink": "",
-  "ambassadorClosedNote": "Campus Ambassador deadline was extended from 8 December 2026; the new date is not confirmed here — check the official page. Treat as closed until the organiser announces otherwise. Deadline 8 December 2026 থেকে বাড়ানো হয়েছিল, নতুন তারিখ এখানে নিশ্চিত নয় — official page দেখুন।",
+  "ambassadorClosedNote": "Campus Ambassador deadline was extended from 8 December 2026; the new date is not confirmed here — check the official page. Treat as closed until the organiser announces otherwise.",
   "keywords": "ISC Innovation for Society Uttara University EEE drone challenge robo fight dengue control project poster math olympiad engineering debate Turag উত্তরা ড্রোন রোবো ফাইট বিতর্ক",
   "organiser": "Dept. of EEE, Uttara University",
   "universityClub": "Uttara University",
@@ -1205,7 +1205,7 @@ window.CCBD_COMPETITIONS = [
   "ambassadorBenefits": "",
   "ambassadorEligibility": "",
   "ambassadorApplyLink": "",
-  "ambassadorClosedNote": "Campus Ambassador application closed — the deadline was extended to 29 November 2026 and the selected ambassadors have been announced. আবেদন বন্ধ — deadline বাড়িয়ে 29 November 2026 করা হয়েছিল এবং selected ambassador-দের নাম ঘোষণা হয়ে গেছে।",
+  "ambassadorClosedNote": "Campus Ambassador application closed — the deadline was extended to 29 November 2026 and the selected ambassadors have been announced.",
   "keywords": "MECHNOVATION SUST Shahjalal University of Science and Technology Sylhet mechanical BizMech Depiction CreoMech CAD Robonix line follower mechanics olympiad math olympiad cube mania শাবিপ্রবি সিলেট মেকানিক্যাল",
   "organiser": "Dept. of Mechanical Engineering, SUST",
   "universityClub": "SUST (Shahjalal University of Science and Technology)",
@@ -1578,7 +1578,7 @@ window.CCBD_COMPETITIONS = [
   "teamSize": "Check official page",
   "eligibility": "School students, national level — categories check official page",
   "status": "soon",
-  "statusLabel": "7–9 Jan 2027 · Registration FREE, link শীঘ্রই",
+  "statusLabel": "7–9 Jan 2027 · Registration FREE, link coming soon",
   "about": "ACPS Art Festival 2027, a national-level art festival organised by the ACPS Art and Craft Club on 7–9 January 2027 at Adamjee Cantonment Public School, Dhaka, with 21 segments across six areas of creativity including Painting, Canvas Painting, Sketching, Typography, online Solo Quiz and Guess the Artwork. Registration is completely free for regular segments; the Artist Vision photography exhibition has a ৳250 fee for selected participants (framed photograph included). Note: this is a different event from the 1st Adamjee School Cultural Festival 2027 by the Adamjee School Cultural Club on the same dates.",
   "rules": [
    "21 segments across six areas, including Painting, Canvas Painting, Sketching and Typography.",
@@ -2226,7 +2226,7 @@ window.CCBD_COMPETITIONS = [
   "about": "CUMUN 2027, the 11th Chittagong University Model United Nations, on 20–23 January 2027 at the University of Chittagong campus, with committees including UNSC, UNGA DISEC, UNHRC, ECOSOC and International Press. Delegate fee: Early Bird ৳3,300, Regular ৳3,400.",
   "rules": [
    "Event: 20–23 January 2027 at the University of Chittagong campus.",
-   "Committees: UNSC, UNGA DISEC, UNHRC, ECOSOC, UN-GGIM, BRICS Leaders' Summit, জাতীয় সংসদ, International Press and UN Charter Review.",
+   "Committees: UNSC, UNGA DISEC, UNHRC, ECOSOC, UN-GGIM, BRICS Leaders' Summit, Jatiya Sangsad (National Parliament), International Press and UN Charter Review.",
    "Delegate fee: Early Bird ৳3,300, Regular ৳3,400.",
    "Register through the official delegate form; Campus Ambassador form is also on the official site — confirm it is still open there."
   ],
@@ -2689,7 +2689,7 @@ window.CCBD_COMPETITIONS = [
   "teamSize": "Check official page",
   "eligibility": "Check official page",
   "status": "soon",
-  "statusLabel": "8 Jan 2027 — details official page-এ দেখুন",
+  "statusLabel": "8 Jan 2027 — see details on official page",
   "about": "The 1st New Govt. Degree College National Science Fest 2026 — Quantum Quest, organised by NGDC Science Club at New Govt. Degree College, Rajpara, Rajshahi. The official Facebook event lists 8 January 2027. Segments, entry fee, prize and registration deadline are announced on the official page — check there before registering.",
   "rules": [
    "Event date on the official Facebook event: 8 January 2027 at New Govt. Degree College, Rajpara, Rajshahi-6000.",
@@ -2795,7 +2795,7 @@ window.CCBD_COMPETITIONS = [
   "teamSize": "Check official page",
   "eligibility": "School & college students — check official page",
   "status": "soon",
-  "statusLabel": "Details — official Facebook post-এ দেখুন",
+  "statusLabel": "Details — see official Facebook post",
   "about": "STEAM — Let's celebrate the world of science, technology, engineering, arts and mathematics that shapes our future. Event date, venue, segments, fee and registration deadline are announced on the official Facebook post — check there for the latest details before registering.",
   "rules": [
    "STEAM = Science, Technology, Engineering, Arts and Mathematics.",
@@ -2978,7 +2978,7 @@ window.CCBD_COMPETITIONS = [
   "prizeValue": 0,
   "deadline": "20 Nov 2026",
   "teamSize": "Individual (500 participants limit)",
-  "eligibility": "Students — class/category official page-এ দেখুন",
+  "eligibility": "Students — see class/category on official page",
   "status": "closed",
   "statusLabel": "Registration closed 20 Nov · Exam 27 Nov · Result 4 Dec 2026",
   "about": "Math Olympiad 2026 organised by Next Gen Learners — Think, Solve, Achieve. An online math olympiad for students with a 500-participant limit and ৳890 registration fee. Registration deadline was 20 November 2026 and the exam was held on 27 November 2026, with results on 4 December 2026 and prize delivery on 10 December 2026. Every participant receives a customized medal, printed certificate, gift and PDF syllabus with free home delivery; category winners receive a crest, certificate and gift. Registration was through the official NextGen Learners Facebook page (message the page).",
@@ -3129,7 +3129,7 @@ window.CCBD_COMPETITIONS = [
   "teamSize": "Individual (children & parents can participate together)",
   "eligibility": "Age group 4–14 years — children and parents can participate together",
   "status": "soon",
-  "statusLabel": "Workshop 9 Jan 2027 · Registration details শীঘ্রই official page-এ",
+  "statusLabel": "Workshop 9 Jan 2027 · Registration details coming soon on official page",
   "about": "SpaceTalk — Public Speaking & Presentation Workshop organised by Space Innovation Camp at the University of Dhaka on 9 January 2027, 3:00–6:00 PM. Children and parents can participate together in this engaging space-themed public speaking and presentation workshop. More details, including registration information, will be announced soon on the official Facebook post — stay tuned.",
   "rules": [
    "Workshop: 9 January 2027, 3:00–6:00 PM at the University of Dhaka.",
@@ -3177,7 +3177,7 @@ window.CCBD_COMPETITIONS = [
   "teamSize": "Trade / business & public visitors",
   "eligibility": "Open to trade/business & public visitors — textile and garment industry professionals, manufacturers, exporters, sourcing professionals and students",
   "status": "open",
-  "statusLabel": "Expo 8–10 Apr 2027 at ICCB · Details official website-এ",
+  "statusLabel": "Expo 8–10 Apr 2027 at ICCB · Details on official website",
   "about": "BCGTX 2027 — Bangladesh China Global Textile Expo, 3rd Edition, the premier China–Bangladesh global textile exhibition in Bangladesh, organised by Savor International Limited at International Convention City Bashundhara (ICCB), Dhaka, on 8–10 April 2027, open 10:00 AM–7:00 PM. An international exhibition for the textile and garment industry focused on innovation, sustainability, advanced technology and global business collaboration, covering Yarn & Fabric, Man Made Textile, Green Innovation & Technology, Machineries and Accessories. Open to trade/business and public visitors.",
   "rules": [
    "Expo: 8–10 April 2027, 10:00 AM–7:00 PM at ICCB, Kuril Bishwa Road, Dhaka.",
@@ -3224,7 +3224,7 @@ window.CCBD_COMPETITIONS = [
   "organiser": "Bangladesh Space Research Society (BSRS) — Future Explorers Club, with Cosmic Enigma",
   "dateLabel": "National Final 18 Dec 2026",
   "sortDate": "2026-12-18",
-  "venue": "Selection round online/offline · National Final: Bashundhara R/A, Dhaka (exact venue official site-এ)",
+  "venue": "Selection round online/offline · National Final: Bashundhara R/A, Dhaka (exact venue on official site)",
   "fee": "৳300 (Olympiad)",
   "prize": "Top 100 national winners: medals, certificates, crests, prizes & Space Camp trip",
   "prizeValue": 0,
@@ -3603,7 +3603,7 @@ window.CCBD_COMPETITIONS = [
   "teamSize": "Check official page",
   "eligibility": "School & college students from institutions across Bangladesh — categories check official page",
   "status": "open",
-  "statusLabel": "Rescheduled: 5–6 Feb 2027 · Registration official page-এ",
+  "statusLabel": "Rescheduled: 5–6 Feb 2027 · Registration on official page",
   "about": "The 1st AKSCELC National English Carnival 2026 — Fall into the Rabbithole of Imagination (Tales, Thoughts, Thrills) — organised by AKSCELC, the A.K. School & College English Language & Literature Club, hosted at A.K. School & College Main Campus, Dania, Dhaka. A two-day national celebration of English language and literature, from story writing to quizzes, bringing together students from institutions across the country. Originally announced for 18–19 December 2026, the carnival was rescheduled to 5–6 February 2027 (announced 12 December 2026).",
   "rules": [
    "Rescheduled: carnival now 5–6 February 2027 at A.K. School & College Main Campus, Dania, Dhaka (was 18–19 December 2026).",

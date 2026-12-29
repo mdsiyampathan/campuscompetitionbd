@@ -2377,6 +2377,13 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 .ccbd-picker .ccbd-logo-results{margin:0;border:0;border-radius:0}
 .ccbd-picker-foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;padding:8px 12px;border-top:1px solid rgba(163,230,53,.35);font-size:12.5px;color:#a3a3a3}
 .ccbd-picker-foot .ccbd-logo-current{margin:0;font-size:12.5px}
+.ccbd-edit-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 16px}
+.ccbd-edit-form h3,.ccbd-edit-form .note,.ccbd-edit-form .admin-actions{grid-column:1/-1}
+.ccbd-edit-form textarea{width:100%;box-sizing:border-box;resize:vertical}
+.ccbd-edit-form label:has(textarea){grid-column:1/-1}
+.ccbd-edit-check{display:flex!important;align-items:center;gap:8px}
+.ccbd-edit-check input{width:auto}
+@media(max-width:760px){.ccbd-edit-form{grid-template-columns:1fr}}
 .ccbd-pin-results{max-height:540px;overflow-y:auto;display:grid;gap:10px;padding-right:2px;-webkit-overflow-scrolling:touch}
 .ccbd-pin-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 .ccbd-pin-row .ccbd-pin-info{flex:1 1 220px;min-width:0}
@@ -4680,6 +4687,7 @@ function ccbdApplyDateOverrides(){
   var b=ccbdDateBase[id];c.dateLabel=b.dateLabel;c.sortDate=b.sortDate;c.deadline=b.deadline;c.status=b.status;c.statusLabel=b.statusLabel;
   var o=over[id];if(o){for(var k in o)c[k]=o[k]}
  });
+ if(typeof ccbdApplyEventOverrides==="function")ccbdApplyEventOverrides();
  return over;
 }
 function ccbdPersistDatePending(){try{localStorage.setItem("ccbdDatePendingV1",JSON.stringify(ccbdDatePending))}catch(e){}}
@@ -4789,6 +4797,278 @@ document.addEventListener("submit",function(e){
  ccbdSyncDateOverrides().then(function(){ccbdDateMessage="Save হয়েছে — main website-এ সবার জন্য এখনই নতুন date/deadline দেখাবে। GitHub upload লাগবে না।";if(typeof render==="function")render();renderAdmin()})
  .catch(function(err){ccbdDateMessage="সবার জন্য live হয়নি ("+err.message+")। Supabase-এ supabase-date-edit.sql একবার run করে আবার Save চাপুন। ততক্ষণ এই browser-এ নতুন date-টাই থাকবে।";renderAdmin()});
 });
+
+/* ---- Admin full event edit sync ----
+   Owner edits in Admin > Edit events are stored per event id in
+   Supabase site_settings.event_overrides (jsonb), like date/logo/
+   pin/poster overrides, so every visitor sees the edited details
+   immediately (15s poll + tab focus) with NO GitHub upload.
+   One-time SQL: supabase-event-edit.sql. Until it runs, edits stay
+   pending in this browser only and Admin says so plainly.
+   The event id itself is never editable (share page, pin, logo and
+   poster placement all key off it). Static share/<id>.html SEO
+   pages are NOT rewritten by this; they refresh on the next
+   package upload. Poster image upload/replace stays in
+   Admin > Poster & logo; here the poster URL/path can be edited. */
+var CCBD_EDIT_FIELDS=[
+ ["name","Event name","text",220],
+ ["organiser","Organiser","text",280],
+ ["universityClub","University / club","text",220],
+ ["category","Category","text",80],
+ ["subType","Sub-type","text",120],
+ ["level","Level (School/College/University)","text",80],
+ ["scope","Scope","scope",20],
+ ["dateLabel","Event date (দেখানো লেখা)","text",160],
+ ["sortDate","Sort date (আসল তারিখ)","date",10],
+ ["venue","Venue","text",320],
+ ["fee","Entry fee","text",320],
+ ["prize","Prize","text",320],
+ ["prizeValue","Prize value (শুধু সংখ্যা, sorting-এর জন্য)","number",12],
+ ["deadline","Registration deadline","text",320],
+ ["status","Status","status",20],
+ ["statusLabel","Status label","text",200],
+ ["teamSize","Team size","text",220],
+ ["eligibility","Eligibility (কারা join করতে পারবে)","textarea",900],
+ ["segments","Segments (প্রতি লাইনে একটা)","lines",4000],
+ ["segmentFees","Segment fees (প্রতি লাইনে: Segment = fee)","map",6000],
+ ["segmentPrizes","Segment prizes (প্রতি লাইনে: Segment = prize)","map",6000],
+ ["segmentLinks","Segment links (প্রতি লাইনে: Segment = https://…)","mapUrl",8000],
+ ["about","About / details","textarea",6000],
+ ["rules","Rules (প্রতি লাইনে একটা)","lines",12000],
+ ["link","Register / official link","url",2000],
+ ["linkLabel","Link button label","text",80],
+ ["officialUrl","Official website link","url",2000],
+ ["officialLabel","Official link label","text",80],
+ ["facebookPage","Facebook page link","url",2000],
+ ["posterUrl","Poster URL / path (assets/posters/…)","image",2000],
+ ["posterAlt","Poster alt text","textarea",700],
+ ["posterCredit","Poster credit","text",320],
+ ["posterCreditUrl","Poster credit link","url",2000],
+ ["posterOriginalUrl","Poster original link","url",2000],
+ ["keywords","Search keywords","textarea",1200],
+ ["promoCode","Promo / ambassador code","text",80],
+ ["isFeatured","Featured","checkbox",0],
+ ["featuredUntil","Featured until","date",10],
+ ["ambassadorOpen","Campus Ambassador hiring open","checkbox",0],
+ ["ambassadorDeadline","Ambassador deadline","text",120],
+ ["ambassadorBenefits","Ambassador benefits","textarea",1200],
+ ["ambassadorEligibility","Ambassador eligibility","textarea",1200],
+ ["ambassadorApplyLink","Ambassador apply link","url",2000],
+ ["ambassadorClosedNote","Ambassador closed note","textarea",900]
+];
+var ccbdRemoteEventOverrides=null; /* null=not loaded; {}=loaded, none */
+var ccbdEventPending=(function(){try{var v=JSON.parse(localStorage.getItem("ccbdEventPendingV1")||"{}");return v&&typeof v==="object"&&!Array.isArray(v)?v:{}}catch(e){return{}}})();
+var ccbdEventBase={},ccbdEventGen=0,ccbdEditSearch="",ccbdEditEventId="",ccbdEditMessage="";
+function ccbdEditClone(v){return v==null?v:JSON.parse(JSON.stringify(v))}
+function ccbdCleanEditValue(spec,value){
+ var key=spec[0],type=spec[2],max=spec[3];
+ if(type==="checkbox")return value===true;
+ if(type==="number"){var n=Number(value);return isFinite(n)&&n>0?Math.min(1000000000,Math.round(n)):0}
+ if(type==="date"){var d=cleanText(value,10);return /^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(Date.parse(d+"T00:00:00Z"))?d:""}
+ if(type==="status"){var st=cleanText(value,20);return ["open","closed","soon","done","upcoming"].indexOf(st)>=0?st:"open"}
+ if(type==="scope"){var sc=cleanText(value,20);return ["bangladesh","international"].indexOf(sc)>=0?sc:""}
+ if(type==="url")return safeUrl(cleanText(value,max));
+ if(type==="image"){var im=cleanText(value,max);return /^data:/i.test(im)?"":safeImageUrl(im)}
+ if(type==="lines"){
+  var arr=Array.isArray(value)?value:String(value==null?"":value).split(/\r?\n/);
+  return arr.map(function(x){return cleanText(x,key==="rules"?900:160)}).filter(Boolean).slice(0,60);
+ }
+ if(type==="map"||type==="mapUrl"){
+  var out={},entries=[];
+  if(value&&typeof value==="object"&&!Array.isArray(value))entries=Object.keys(value).map(function(k){return[k,value[k]]});
+  else entries=String(value==null?"":value).split(/\r?\n/).map(function(line){
+   var i=line.indexOf("=");return i<0?null:[line.slice(0,i),line.slice(i+1)];
+  }).filter(Boolean);
+  entries.slice(0,60).forEach(function(pair){
+   var k=cleanText(pair[0],160);if(!k)return;
+   var v=type==="mapUrl"?safeUrl(cleanText(pair[1],2000)):cleanText(pair[1],420);
+   if(v)out[k]=v;
+  });
+  return out;
+ }
+ if(type==="textarea")return cleanMultiline(value,max);
+ return cleanText(value,max);
+}
+function ccbdCleanEventOverride(v){
+ if(!v||typeof v!=="object"||Array.isArray(v))return null;
+ var out={};
+ CCBD_EDIT_FIELDS.forEach(function(spec){
+  if(Object.prototype.hasOwnProperty.call(v,spec[0]))out[spec[0]]=ccbdCleanEditValue(spec,v[spec[0]]);
+ });
+ return Object.keys(out).length?out:null;
+}
+function ccbdCleanEventOverrides(v){
+ var out={};if(!v||typeof v!=="object"||Array.isArray(v))return out;
+ Object.keys(v).slice(0,500).forEach(function(id){var c=ccbdCleanEventOverride(v[id]);if(c)out[String(id).slice(0,200)]=c});
+ return out;
+}
+function ccbdEffectiveEventOverrides(){
+ var out={},k;for(k in (ccbdRemoteEventOverrides||{}))out[k]=ccbdRemoteEventOverrides[k];
+ for(k in ccbdEventPending){if(ccbdEventPending[k]===null)delete out[k];else{var c=ccbdCleanEventOverride(ccbdEventPending[k]);if(c)out[k]=c}}
+ return out;
+}
+function ccbdEventBaseCapture(c){
+ if(!c||c.id==null)return null;
+ var id=String(c.id);
+ if(!ccbdEventBase[id]){
+  var base={};
+  CCBD_EDIT_FIELDS.forEach(function(spec){base[spec[0]]=ccbdEditClone(c[spec[0]])});
+  ccbdEventBase[id]=base;
+ }
+ return ccbdEventBase[id];
+}
+function ccbdEventBaseForget(id){delete ccbdEventBase[String(id)]}
+/* Built-in bases are pristine here: no override has been applied yet. */
+COMPETITIONS.forEach(ccbdEventBaseCapture);
+function ccbdApplyEventOverrides(){
+ var over=ccbdEffectiveEventOverrides();
+ var dateOver=(typeof ccbdEffectiveDateOverrides==="function")?ccbdEffectiveDateOverrides():{};
+ COMPETITIONS.forEach(function(c){
+  var id=String(c.id),base=ccbdEventBaseCapture(c);
+  CCBD_EDIT_FIELDS.forEach(function(spec){c[spec[0]]=ccbdEditClone(base[spec[0]])});
+  /* Quick date edit still applies, then the full edit (which also
+     carries date fields) wins over it. Resetting the full edit
+     therefore falls back to file data + any quick date edit. */
+  var d=dateOver[id];if(d){for(var dk in d)c[dk]=d[dk]}
+  var o=over[id];if(o){for(var k in o)c[k]=ccbdEditClone(o[k])}
+ });
+ return over;
+}
+function ccbdPersistEventPending(){try{localStorage.setItem("ccbdEventPendingV1",JSON.stringify(ccbdEventPending))}catch(e){}}
+function ccbdRefreshAfterEventEdit(){
+ ccbdApplyEventOverrides();
+ if(typeof render==="function"&&document.getElementById("grid"))render();
+ var dlg=document.getElementById("detailDialog");
+ if(dlg&&dlg.open&&typeof eventIdFromHash==="function"&&eventIdFromHash()&&typeof openEventFromHash==="function")openEventFromHash();
+}
+async function ccbdLoadRemoteEventOverrides(){
+ if(typeof supabaseConfigured!=="function"||!supabaseConfigured())return false;
+ var gen=ccbdEventGen;
+ try{
+  var rows=await supabaseFetch("/rest/v1/site_settings?select=event_overrides&id=eq.1&limit=1");
+  if(gen!==ccbdEventGen)return false;
+  var remote=ccbdCleanEventOverrides(rows&&rows.length?rows[0].event_overrides:{});
+  var changed=ccbdStableJSON(remote)!==ccbdStableJSON(ccbdRemoteEventOverrides||{});
+  ccbdRemoteEventOverrides=remote;
+  if(changed)ccbdRefreshAfterEventEdit();
+  return true;
+ }catch(e){return false} /* SQL not run yet: built-in details still work */
+}
+async function ccbdSyncEventOverrides(){
+ if(typeof supabaseConfigured!=="function"||!supabaseConfigured()||!adminSession||!adminSession.accessToken)
+  throw new Error("Admin login লাগবে");
+ ccbdEventGen++;
+ try{
+  if(ccbdRemoteEventOverrides===null)await ccbdLoadRemoteEventOverrides();
+  var payload=ccbdEffectiveEventOverrides();
+  var updated=await supabaseFetch("/rest/v1/site_settings?id=eq.1",{
+   method:"PATCH",token:adminSession.accessToken,
+   body:{event_overrides:payload},headers:{"Prefer":"return=representation"}});
+  if(!updated||!updated.length){
+   await supabaseFetch("/rest/v1/site_settings",{method:"POST",token:adminSession.accessToken,
+    body:{id:1,maintenance_mode:!!maintenanceOn,event_overrides:payload},headers:{"Prefer":"return=minimal"}});
+   updated=[{event_overrides:payload}];
+  }
+  var stored=ccbdCleanEventOverrides(updated[0]&&updated[0].event_overrides);
+  if(ccbdStableJSON(stored)!==ccbdStableJSON(payload))throw new Error("database-এ save confirm হয়নি");
+  ccbdRemoteEventOverrides=stored;ccbdEventPending={};ccbdPersistEventPending();ccbdEventGen++;
+  ccbdRefreshAfterEventEdit();return stored;
+ }catch(err){ccbdEventGen++;throw err}
+}
+function ccbdEditCandidates(){
+ var q=ccbdEditSearch.trim().toLowerCase();
+ return COMPETITIONS.filter(function(c){return !q||(c.name+" "+c.organiser+" "+c.id).toLowerCase().indexOf(q)>=0});
+}
+function ccbdEditFieldHTML(spec,c){
+ var key=spec[0],label=spec[1],type=spec[2],max=spec[3],v=c[key];
+ var id="ccbdEdit_"+key;
+ if(type==="checkbox")
+  return '<label class="ccbd-edit-check"><input type="checkbox" id="'+id+'"'+(v?" checked":"")+'> '+esc(label)+'</label>';
+ if(type==="status")
+  return '<label>'+esc(label)+'<select id="'+id+'">'
+   +[["open","Registration open"],["closed","Registration closed"],["soon","Upcoming"],["done","Completed"],["upcoming","Upcoming (upcoming)"]]
+    .map(function(o){return '<option value="'+o[0]+'"'+(c.status===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")
+   +'</select></label>';
+ if(type==="scope")
+  return '<label>'+esc(label)+'<select id="'+id+'">'
+   +[["","Bangladesh (default)"],["bangladesh","Bangladesh"],["international","International"]]
+    .map(function(o){return '<option value="'+o[0]+'"'+((c.scope||"")===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")
+   +'</select></label>';
+ if(type==="lines")
+  return '<label>'+esc(label)+'<textarea id="'+id+'" rows="'+(key==="rules"?7:4)+'" maxlength="'+max+'">'
+   +esc((Array.isArray(v)?v:[]).join("\n"))+'</textarea></label>';
+ if(type==="map"||type==="mapUrl"){
+  var lines=(v&&typeof v==="object"&&!Array.isArray(v))
+   ?Object.keys(v).map(function(k){return k+" = "+v[k]}).join("\n"):"";
+  return '<label>'+esc(label)+'<textarea id="'+id+'" rows="4" maxlength="'+max+'" placeholder="Segment name = value">'
+   +esc(lines)+'</textarea></label>';
+ }
+ if(type==="textarea")
+  return '<label>'+esc(label)+'<textarea id="'+id+'" rows="'+(key==="about"?6:3)+'" maxlength="'+max+'">'
+   +esc(v||"")+'</textarea></label>';
+ var inputType=type==="date"?"date":(type==="number"?"number":(type==="url"||type==="image"?"url":"text"));
+ return '<label>'+esc(label)+'<input type="'+inputType+'" id="'+id+'" maxlength="'+max+'" value="'
+  +esc(v==null?"":v)+'"'+(type==="number"?' min="0" step="1" inputmode="numeric"':"")+'></label>';
+}
+function ccbdEditAdminHTML(){
+ var cand=ccbdEditCandidates();
+ var list=cand.length?cand.map(function(c){
+  var src=(typeof posterSrc==="function")?posterSrc(c):"";
+  return '<button type="button" role="option" class="'+(String(c.id)===ccbdEditEventId?"is-selected":"")+'" data-ccbd-edit-pick="'+esc(c.id)+'" aria-selected="'+(String(c.id)===ccbdEditEventId)+'">'
+   +(src?'<img src="'+esc(src)+'" alt="" loading="lazy" decoding="async">':'<span class="ccbd-noimg"></span>')
+   +'<span class="ccbd-rname">'+esc(c.name)+'</span><span class="ccbd-rtag">'+esc(c.dateLabel||"")+'</span></button>';
+ }).join(""):'<div class="ccbd-rempty">কোনো event পাওয়া যায়নি, নামটা আবার check করুন।</div>';
+ var c=null;COMPETITIONS.forEach(function(x){if(String(x.id)===ccbdEditEventId)c=x});
+ var form="";
+ if(c){
+  var has=!!ccbdEffectiveEventOverrides()[String(c.id)];
+  form='<form id="ccbdEditForm" class="admin-card ccbd-edit-form"><h3>'+esc(c.name)+'</h3>'
+  +'<p class="note">Event ID: <strong>'+esc(c.id)+'</strong> — ID বদলানো যাবে না (share link ঠিক থাকার জন্য)। বাকি সব details এখান থেকে বদলানো যাবে। Poster ছবি upload/replace করতে <strong>Poster &amp; logo</strong> section ব্যবহার করুন।</p>'
+  +(has?'<p class="note">এই event-এ Admin full edit চালু আছে। Reset চাপলে আগের (file-এর) details ফিরবে।</p>':'')
+  +CCBD_EDIT_FIELDS.map(function(spec){return ccbdEditFieldHTML(spec,c)}).join("")
+  +'<div class="admin-actions"><button class="btn btn-amber" type="submit">Save — সবার জন্য live করুন</button>'
+  +'<button class="btn btn-line" type="button" id="ccbdEditReset">Reset (আগের details)</button></div></form>';
+ }
+ return '<h3>Edit events <span lang="bn">/ সব details বদলান</span></h3>'
+ +'<p class="note" lang="bn">যেকোনো existing event-এর <strong>সব details</strong> (নাম, organiser, date, deadline, fee, prize, venue, segments, rules, links, poster URL…) এখান থেকে বদলালে <strong>GitHub upload ছাড়াই</strong> main website-এ সবার জন্য live হবে (Supabase sync)। প্রথমবার শুধু একবার <strong>supabase-event-edit.sql</strong> run করতে হবে। Share page (SEO) পরের package upload-এ update হবে।</p>'
+ +'<div class="ccbd-picker"><input type="search" id="ccbdEditSearch" value="'+esc(ccbdEditSearch)+'" placeholder="Event search — নাম লিখুন, তারপর click করুন" autocomplete="off" aria-label="Event search">'
+ +'<div class="ccbd-logo-results" id="ccbdEditResults" role="listbox" aria-label="Event search results">'+list+'</div>'
+ +'<div class="ccbd-picker-foot"><span class="ccbd-logo-current">'+(c?"এখন select করা: "+esc(c.name):"Event select করুন")+'</span><span>'+cand.length+'টা event — নাম লিখলে filter হবে।</span></div></div>'
+ +(ccbdEditMessage?'<div class="form-status" aria-live="polite">'+esc(ccbdEditMessage)+'</div>':"")
+ +form;
+}
+document.addEventListener("input",function(e){
+ if(e.target&&e.target.id==="ccbdEditSearch"){ccbdEditSearch=e.target.value;
+  var host=document.querySelector(".admin-section");if(host){host.innerHTML=ccbdEditAdminHTML();
+   var inp=document.getElementById("ccbdEditSearch");inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}}
+});
+document.addEventListener("click",function(e){
+ var b=e.target&&e.target.closest?e.target.closest("[data-ccbd-edit-pick]"):null;
+ if(b){ccbdEditEventId=b.getAttribute("data-ccbd-edit-pick");ccbdEditMessage="";renderAdmin();return}
+ if(e.target&&e.target.id==="ccbdEditReset"&&ccbdEditEventId){
+  ccbdEventPending[ccbdEditEventId]=null;ccbdPersistEventPending();ccbdEventGen++;
+  ccbdRefreshAfterEventEdit();
+  ccbdSyncEventOverrides().then(function(){ccbdEditMessage="Reset হয়েছে — সবার জন্য আগের details live।";renderAdmin()})
+  .catch(function(err){ccbdEditMessage="Reset সবার জন্য live হয়নি ("+err.message+")। supabase-event-edit.sql একবার run করে আবার চেষ্টা করুন।";renderAdmin()});
+ }
+});
+document.addEventListener("submit",function(e){
+ if(!e.target||e.target.id!=="ccbdEditForm")return;
+ e.preventDefault();if(!ccbdEditEventId)return;
+ var raw={};
+ CCBD_EDIT_FIELDS.forEach(function(spec){
+  var el=document.getElementById("ccbdEdit_"+spec[0]);
+  raw[spec[0]]=spec[2]==="checkbox"?(el?el.checked:false):(el?el.value:"");
+ });
+ var val=ccbdCleanEventOverride(raw);
+ if(!val||!val.name){ccbdEditMessage="Event name খালি রাখা যাবে না — নাম লিখে আবার Save করুন।";renderAdmin();return}
+ ccbdEventPending[ccbdEditEventId]=val;ccbdPersistEventPending();ccbdEventGen++;
+ ccbdRefreshAfterEventEdit();
+ ccbdEditMessage="Save হচ্ছে — সবার জন্য live করা হচ্ছে…";renderAdmin();
+ ccbdSyncEventOverrides().then(function(){ccbdEditMessage="Save হয়েছে — main website-এ সবার জন্য এখনই নতুন details দেখাবে। GitHub upload লাগবে না।";renderAdmin()})
+ .catch(function(err){ccbdEditMessage="সবার জন্য live হয়নি ("+err.message+")। Supabase-এ supabase-event-edit.sql একবার run করে আবার Save চাপুন। ততক্ষণ এই browser-এ নতুন details-ই থাকবে।";renderAdmin()});
+});
+
 
 /* ---- CCBD logo placement: emptiest corner of the poster itself ----
    Each poster image is drawn to a small canvas and its corners and
@@ -5522,7 +5802,7 @@ function segmentChipsHTML(c){
 function matchedSegmentHeadlineHTML(c){
  var matched=matchedSegmentNames(c);
  if(!matched.length)return "";
- return '<div class="matched-segment"><span>Segment / <span lang="bn">সেগমেন্ট</span></span><strong>'+matched.map(esc).join(" · ")+'</strong></div>';
+ return '<div class="matched-segment"><span>Segment</span><strong>'+matched.map(esc).join(" · ")+'</strong></div>';
 }
 /* Detail: every segment gets its own card — segment name as the
    headline, verified segment prize/fee when the organiser has
@@ -5545,12 +5825,12 @@ function segmentCardsHTML(c){
   else if(segs.length===1&&c.fee)meta+='<li>Fee: <b>'+esc(c.fee)+'</b></li>';
   var btn=segLink
    ?'<a class="btn btn-amber" href="'+esc(withReferralParams(segLink,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name+" — "+name)+'" data-register-kind="'+(isInfoOnly(c)?"official":"register")+'" data-source-code="'+esc(promoCodeFor(c))+'" aria-label="'+(isInfoOnly(c)?"Official site for ":"Register for ")+esc(name)+' at '+esc(c.name)+'">'+(isInfoOnly(c)?"Official site":"Register — "+esc(name))+'</a>'
-   :'<span class="note">Register link: official page-এ দেখুন</span>';
+   :'<span class="note">Register link: check official page</span>';
   return '<article class="segment-card'+(matched.indexOf(name)!==-1?" matched":"")+'"><h4>'+esc(name)+'</h4>'
    +(meta?'<ul class="segment-meta">'+meta+'</ul>':"")+btn+'</article>';
  }).join("");
- return '<section class="segment-cards" aria-label="Segments"><h3>What\'s inside <span lang="bn">/ segment গুলা</span></h3>'
-  +'<p class="note" lang="bn">একই event-এর সব segment একটাই official poster-এ আছে। যেই segment-এ খেলতে চাও, সেটার Register button-এ যাও — আলাদা link না থাকলে event-এর official link-ই খুলবে।</p>'
+ return '<section class="segment-cards" aria-label="Segments"><h3>What\'s inside</h3>'
+  +'<p class="note">All segments of this event are on one official poster. Use the Register button for the segment you want to join — if there is no separate link, the event official link will open.</p>'
   +'<div class="segment-grid">'+cards+'</div></section>';
 }
 /* Eligibility label: every event clearly says who can join —
@@ -5713,7 +5993,7 @@ function updateSearchUI(list){
  if(q){
   sc.innerHTML="<strong>"+list.length+"</strong> "+(list.length===1?"competition":"competitions")+" found for &ldquo;"+esc(q)+"&rdquo;";
  }else if(state.ambassador){
-  sc.innerHTML="Showing <strong>"+list.length+"</strong> of "+COMPETITIONS.length+" — Campus Ambassador hiring এমন event";
+  sc.innerHTML="Showing <strong>"+list.length+"</strong> of "+COMPETITIONS.length+" — events hiring Campus Ambassadors";
  }else if(activeStatFilter()&&activeStatFilter()!=="all"){
   sc.innerHTML="Showing <strong>"+list.length+"</strong> of "+COMPETITIONS.length+" — "+STAT_FILTER_LABELS[activeStatFilter()];
  }else{
@@ -5722,11 +6002,11 @@ function updateSearchUI(list){
  if(!list.length){
   var ambassadorMode=state.ambassador||isAmbassadorQuery(q);
   if(ambassadorMode&&ambassadorOpenCount()===0){
-   document.getElementById("emptyTitle").innerHTML="Campus Ambassador / <span lang=\"bn\">ক্যাম্পাস অ্যাম্বাসেডর</span>";
-   document.getElementById("emptyText").innerHTML="<span lang=\"bn\">এখনো কোনো event-এ ambassador নেওয়ার তথ্য যোগ হয়নি, organiser submit করলে এখানে দেখাবে।</span>";
+   document.getElementById("emptyTitle").textContent="Campus Ambassador";
+   document.getElementById("emptyText").textContent="No event has added Campus Ambassador hiring information yet. It will appear here when an organiser submits it.";
   }else{
-   document.getElementById("emptyTitle").innerHTML=(q?"&ldquo;"+esc(q)+"&rdquo; — ":"")+"No competition found / <span lang=\"bn\">কোনো প্রতিযোগিতা পাওয়া যায়নি</span>";
-   document.getElementById("emptyText").innerHTML="Try a different word — for example SU, DUET, Truss, Quiz, Paper Tower or Robotics — or clear the search to see every competition. <span lang=\"bn\">অন্য শব্দ দিয়ে চেষ্টা করুন, অথবা সার্চ মুছে সব প্রতিযোগিতা দেখুন।</span>";
+   document.getElementById("emptyTitle").innerHTML=(q?"&ldquo;"+esc(q)+"&rdquo; — ":"")+"No competition found";
+   document.getElementById("emptyText").innerHTML="Try a different word — for example SU, DUET, Truss, Quiz, Paper Tower or Robotics — or clear the search to see every competition.";
   }
  }
 }
@@ -5757,7 +6037,7 @@ function renderAmbassadorCodes(){
   +'</div></div>';
  }
  el.innerHTML='<section class="ambassador-codes" aria-label="Campus Ambassador codes">'
- +'<h3>Campus Ambassador codes <span lang="bn">/ আমার code গুলো</span></h3>'
+ +'<h3>Campus Ambassador codes</h3>'
  +'<p lang="bn">Use these codes when registering — copy from here or from each event card/details.</p>'
  +row("CENEX","Campus Ambassador · Sonargaon University — Ref. Code","CA-220",cenexLink,"Facebook page","cenex-bubt")
  +row("CEvilization Season 3 (DUET)","Campus Ambassador · Sonargaon University — Ref. Code","CA-63",cevilLink,"Facebook page","truss-trekker")
@@ -5789,10 +6069,10 @@ function organiserTrackingHTML(c){
  if(ownerCodeFor(c))return "";
  var code=promoCodeFor(c);
  return '<section class="ambassador-panel" aria-label="For organisers">'
- +'<h3>Organiser-এর জন্য <span lang="bn">/ student কোথা থেকে এলো বোঝা</span></h3>'
- +'<p lang="bn">Registration form-এ <strong>“কোথা থেকে জানলেন?”</strong> option-এ <strong>Campus Competition</strong> রাখলে বোঝা যাবে কতজন student এই website থেকে এসেছে। Student-রা: form-এ ওই option থাকলে Campus Competition বেছে নিন, অথবা source/promo code চাইলে নিচের code-টা লিখুন।</p>'
+ +'<h3>For organisers</h3>'
+ +'<p>Add a <strong>Campus Competition</strong> option to the <strong>“How did you hear about us?”</strong> question in your registration form to see how many students came from this website. Students: choose Campus Competition if that option is in the form, or enter the code below if a source/promo code is asked.</p>'
  +'<p><strong>Promo / source code:</strong> <span class="code-note" id="promoCodeText">'+esc(code)+'</span> '
- +'<button class="btn btn-line" type="button" id="copyPromoBtn" data-promo-code="'+esc(code)+'">Copy code / <span lang="bn">কপি করুন</span></button></p>'
+ +'<button class="btn btn-line" type="button" id="copyPromoBtn" data-promo-code="'+esc(code)+'">Copy code</button></p>'
  +'</section>';
 }
 function ambassadorDetailHTML(c){
@@ -5804,7 +6084,7 @@ function ambassadorDetailHTML(c){
   if(!closedNote)return "";
   var official=safeUrl(c.facebookPage||c.link);
   return '<section class="ambassador-panel" aria-label="Campus Ambassador status">'
-  +'<h3>Campus Ambassador <span lang="bn">/ আবেদন বন্ধ</span></h3>'
+  +'<h3>Campus Ambassador — applications closed</h3>'
   +'<p>'+esc(closedNote)+'</p>'
   +(official?'<a class="btn btn-line" href="'+esc(official)+'" target="_blank" rel="noopener noreferrer">Official page — check for updates</a>':"")
   +'</section>';
@@ -5814,9 +6094,9 @@ function ambassadorDetailHTML(c){
  var intro=ref
   ?'<p><strong>Campus Ambassador'+(ref.name?': '+esc(ref.name):'')+' · '+esc(ref.university)+'</strong> — Ref. Code <strong>'+esc(ref.code)+'</strong></p>'
    +'<p lang="bn">If the form asks for a Ref. Code when registering, use <strong>'+esc(ref.code)+'</strong> . Verify deadline, benefits and conditions on the official Facebook page.</p>'
-  :'<p lang="bn">এই event-এর organiser Campus Ambassador hiring। আবেদনের আগে organiser-এর official page থেকে শর্তগুলো যাচাই করে নিন।</p>';
+  :'<p>The organiser of this event is hiring Campus Ambassadors. Check the conditions on the organiser official page before applying.</p>';
  return '<section class="ambassador-panel" aria-label="Campus Ambassador">'
- +'<h3>Campus Ambassador <span lang="bn">/ ক্যাম্পাস অ্যাম্বাসেডর নিচ্ছে</span></h3>'
+ +'<h3>Campus Ambassador hiring</h3>'
  +intro
  +'<ul class="meta">'
  +'<li><span>Who can apply</span> '+esc(amb.eligibility||"Check official page")+'</li>'
@@ -5824,8 +6104,8 @@ function ambassadorDetailHTML(c){
  +'<li><span>Deadline</span> <b class="grad-date">'+esc(amb.deadline||"Check official page")+'</b></li>'
  +'</ul>'
  +(amb.applyLink
-   ?'<a class="btn btn-amber" href="'+esc(withReferralParams(amb.applyLink,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="ambassador" data-source-code="'+esc(promoCodeFor(c))+'">Apply as Campus Ambassador / <span lang="bn">আবেদন করুন</span></a>'
-   :'<p class="note" lang="bn">Apply link organiser এখনো দেয়নি — official page-এ খোঁজ নিন।</p>')
+   ?'<a class="btn btn-amber" href="'+esc(withReferralParams(amb.applyLink,c))+'" target="_blank" rel="noopener noreferrer" data-register-click="'+esc(c.id)+'" data-register-name="'+esc(c.name)+'" data-register-kind="ambassador" data-source-code="'+esc(promoCodeFor(c))+'">Apply as Campus Ambassador</a>'
+   :'<p class="note">The organiser has not given an apply link yet — check the official page.</p>')
  +'</section>';
 }
 
@@ -5841,7 +6121,7 @@ function prizesHTML(c){
  var rows=Object.keys(prizes).map(function(k){
   return '<li><span>'+esc(k)+'</span><b>'+esc(prizes[k])+'</b></li>'}).join("");
  if(!c.prize&&!rows)return "";
- return '<section aria-label="Prizes"><h3>Prizes <span lang="bn">/ পুরস্কার</span></h3>'
+ return '<section aria-label="Prizes"><h3>Prizes</h3>'
   +(c.prize?'<p><b class="grad-date">'+esc(c.prize)+'</b></p>':"")
   +(rows?'<ul class="prize-list">'+rows+'</ul>':"")+'</section>';
 }
@@ -5864,7 +6144,7 @@ function relatedEventsHTML(c){
   +(x.prize?'<b>'+esc(x.prize)+'</b>':"")
   +'<button class="btn btn-line" type="button" data-detail="'+esc(x.id)+'">Details</button></article>';
  }).join("");
- return '<section class="related-events" aria-label="Related events"><h3>Related events <span lang="bn">/ আরও competition</span></h3><div class="related-grid">'+cards+'</div></section>';
+ return '<section class="related-events" aria-label="Related events"><h3>Related events</h3><div class="related-grid">'+cards+'</div></section>';
 }
 function detailSidebarHTML(c){
  function li(label,value){return '<li><span>'+esc(label)+'</span><b>'+esc(value||"Check official page")+'</b></li>'}
@@ -5900,7 +6180,7 @@ function openDetail(id,focusOfficial,fromDeepLink){
  var posterCreditUrl=safeUrl(c.posterCreditUrl);
  var posterCredit=(posterUrl&&c.posterCredit)?'<p class="poster-credit" data-poster-credit-for="'+esc(c.id)+'">'+(posterCreditUrl?'<a href="'+esc(posterCreditUrl)+'" target="_blank" rel="noopener noreferrer">'+esc(c.posterCredit)+'</a>':esc(c.posterCredit))+'</p>':"";
  var rules=Array.isArray(c.rules)?c.rules:String(c.rules||"").split(/\n+/).filter(Boolean);
- var officialNote=(!linkUrl&&!officialUrl&&!safeUrl(c.facebookPage))?'<div class="pending-notice official-note" id="officialNote" tabindex="-1" role="note"><strong>Check official page / <span lang="bn">official page-এ দেখুন</span></strong><p lang="bn">এই event-এর registration / official page-এর link এখনো যোগ হয়নি, তাই এখানে সরাসরি Register button নেই। Poster-এ দেওয়া তথ্য অনুযায়ী organiser-এর club / Facebook page-এ খোঁজ নিন — link পাওয়া গেলে এখানেই বসানো হবে।</p><p>The organiser\'s registration / official page link has not been added yet. Please check the organiser\'s club or Facebook page from the poster details.</p></div>':"";
+ var officialNote=(!linkUrl&&!officialUrl&&!safeUrl(c.facebookPage))?'<div class="pending-notice official-note" id="officialNote" tabindex="-1" role="note"><strong>Check official page</strong><p>The organiser\'s registration / official page link has not been added yet. Please check the organiser\'s club or Facebook page from the poster details.</p></div>':"";
  detailBody.innerHTML='<div class="detail-top"><div class="detail-top-actions"><button class="btn btn-line" type="button" id="backBtn">← Back to competitions</button><button class="btn btn-navy" type="button" id="homeBtn">⌂ Home</button></div><span class="status '+esc(effectiveStatus(c))+'">'+esc(effectiveStatusLabel(c))+'</span></div>'
  +'<nav class="detail-breadcrumb" aria-label="Breadcrumb"><span>Competitions</span><span>›</span><span>'+esc(c.category||"Competition")+'</span><span>›</span><b>'+esc(c.name)+'</b></nav>'
  +'<div class="badges">'+joinBadgeHTML(c)+'<span class="badge cat">'+esc(c.category)+'</span><span class="badge">'+esc(eligibilityLabel(c))+'</span>'+(c.subType?'<span class="badge">'+esc(c.subType)+'</span>':"")+(isPinnedCompetition(c)?'<span class="badge feat">Pinned</span>':"")+(isFeaturedActive(c)?'<span class="badge feat">Featured</span>':"")+ambassadorBadgeHTML(c)+deadlineBadgeHTML(c)+'</div>'
@@ -5911,10 +6191,10 @@ function openDetail(id,focusOfficial,fromDeepLink){
  +'<section aria-label="About this event"><h3>About this event</h3><p>'+esc(c.about||"Check the official page for full details.")+'</p></section>'
  +segmentCardsHTML(c)
  +prizesHTML(c)
- +'<section aria-label="Registration"><h3>Registration <span lang="bn">/ রেজিস্ট্রেশন</span></h3>'
+ +'<section aria-label="Registration"><h3>Registration</h3>'
  +'<div class="facts">'+fact("Entry fee",c.fee)+fact("Registration deadline",c.deadline,deadlineTextClass(c))+fact("Event date",c.dateLabel,"grad-date")+'</div>'
  +refCodeHTML(c,"detail")
- +'<ol class="reg-steps"><li>Official page / Register button থেকে organiser-এর form খুলো।</li><li>Form-এ নিজের তথ্য ঠিকভাবে দাও'+(ownerCodeFor(c)?', ref code চাইলে উপরের code-টা বসাও':'')+'।</li><li>Fee থাকলে organiser-এর নির্দেশ অনুযায়ী payment করে confirmation রাখো।</li></ol>'
+ +'<ol class="reg-steps"><li>Open the organiser form from the official page or Register button.</li><li>Fill in your details correctly in the form'+(ownerCodeFor(c)?', and enter the code above if a ref code is asked':'')+'।</li><li>If there is a fee, pay following the organiser instructions and keep the confirmation.</li></ol>'
  +officialNote
  +ambassadorDetailHTML(c)
  +organiserTrackingHTML(c)
@@ -5938,12 +6218,12 @@ function openDetail(id,focusOfficial,fromDeepLink){
  var copyPromo=document.getElementById("copyPromoBtn");
  if(copyPromo)copyPromo.onclick=function(){
   var code=copyPromo.getAttribute("data-promo-code")||"";
-  function copied(){copyPromo.textContent="Copied / কপি হয়েছে";setTimeout(function(){copyPromo.innerHTML='Copy code / <span lang="bn">কপি করুন</span>'},2000)}
+  function copied(){copyPromo.textContent="Copied";setTimeout(function(){copyPromo.innerHTML='Copy code'},2000)}
   function manual(){
    var el=document.getElementById("promoCodeText");
    if(el){var range=document.createRange();range.selectNodeContents(el);
     var sel=window.getSelection();sel.removeAllRanges();sel.addRange(range)}
-   copyPromo.textContent="Code selected — copy করুন";
+   copyPromo.textContent="Code selected — copy it";
   }
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(code).then(copied,manual);
   else manual();
@@ -5972,7 +6252,7 @@ function copyRefCode(btn){
   notifyTelegram("code_copy",
    btn.getAttribute("data-copy-event-name")||code,
    btn.getAttribute("data-copy-event-id")||code,code);
-  btn.innerHTML=original.indexOf("কপি")!==-1?'Copied / <span lang="bn">কপি হয়েছে</span>':"Copied";
+  btn.textContent="Copied";
   setTimeout(function(){btn.innerHTML=original},2000);
  }
  function manual(){
@@ -6211,7 +6491,7 @@ function mergeApprovedRows(rows,keepCurrent){
  if(!keepCurrent)COMPETITIONS=BUILTIN_COMPETITIONS.slice();
  (rows||[]).forEach(function(row){
   if(row&&row.status&&row.status!=="approved")return;
-  var mapped=mapCompetitionRow(row),found=-1;ccbdDateBaseForget(mapped.id);
+  var mapped=mapCompetitionRow(row),found=-1;ccbdDateBaseForget(mapped.id);if(typeof ccbdEventBaseForget==="function")ccbdEventBaseForget(mapped.id);
   COMPETITIONS.forEach(function(c,i){
    var sameName=String(c.name).toLowerCase()===String(mapped.name).toLowerCase();
    var sameDate=(c.sortDate&&mapped.sortDate&&String(c.sortDate)===String(mapped.sortDate))
@@ -6227,6 +6507,7 @@ function mergeApprovedRows(rows,keepCurrent){
    COMPETITIONS[found]=mapped;
   }else COMPETITIONS.push(mapped);
  });
+ if(typeof ccbdEventBaseCapture==="function")COMPETITIONS.forEach(ccbdEventBaseCapture);
  ccbdApplyDateOverrides();
 }
 var PUBLIC_COLUMNS="id,created_at,name,organiser,institution,category,sub_type,level,is_featured,featured_until,event_date,venue,entry_fee,prize_pool,registration_deadline,team_size,eligibility,official_link,poster_url,rules_summary,status";
@@ -6272,11 +6553,12 @@ async function loadBackend(){
  ccbdLoadRemotePinnedIds();
  ccbdLoadRemotePosterOverrides();
  ccbdLoadRemoteDateOverrides();
+ ccbdLoadRemoteEventOverrides();
  if(!window.__ccbdLogoPoll){window.__ccbdLogoPoll=setInterval(function(){
-   if(!document.hidden){ccbdLoadRemoteLogoPositions();ccbdLoadRemotePinnedIds();ccbdLoadRemotePosterOverrides();ccbdLoadRemoteDateOverrides()}
+   if(!document.hidden){ccbdLoadRemoteLogoPositions();ccbdLoadRemotePinnedIds();ccbdLoadRemotePosterOverrides();ccbdLoadRemoteDateOverrides();ccbdLoadRemoteEventOverrides()}
   },15000);
   document.addEventListener("visibilitychange",function(){
-   if(!document.hidden){ccbdLoadRemoteLogoPositions();ccbdLoadRemotePinnedIds();ccbdLoadRemotePosterOverrides();ccbdLoadRemoteDateOverrides()}});
+   if(!document.hidden){ccbdLoadRemoteLogoPositions();ccbdLoadRemotePinnedIds();ccbdLoadRemotePosterOverrides();ccbdLoadRemoteDateOverrides();ccbdLoadRemoteEventOverrides()}});
  }
  try{await loadApprovedCompetitions()}catch(e){problems.push("approved competitions")}
  await loadSponsors();
@@ -6971,6 +7253,8 @@ function adminIcon(name){
   maintenance:'<path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3z"/>',
   notifications:'<path d="M6 9a6 6 0 1 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/>',
   logo:'<rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+  dates:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   help:'<path d="M4 7h9M17 7h3M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="17" cy="17" r="2"/>',
   logout:'<path d="M9 21H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3"/><path d="m16 17 5-5-5-5M21 12H9"/>',
   chevron:'<path d="m14.5 5.5-6.5 6.5 6.5 6.5"/>'
@@ -6992,6 +7276,7 @@ function adminSidebarHTML(){
   ["sponsors","Sponsors",Array.isArray(adminSponsors)?String(adminSponsors.length):""],
   ["add","Add competition",""],
   ["logo","Poster & logo",""],
+   ["edit","Edit events",""],
   ["dates","Event dates",""],
   ["maintenance","Maintenance",maintenanceOn?"ON":"OFF"],
   ["notifications","Notifications",unseenClickCount()?String(unseenClickCount()):""],
@@ -7277,6 +7562,9 @@ function adminSectionHTML(){
  if(adminSection==="logo"){
   return adminLogoHTML();
  }
+ if(adminSection==="edit"){
+  return ccbdEditAdminHTML();
+ }
  if(adminSection==="dates"){
   return ccbdDateAdminHTML();
  }
@@ -7390,7 +7678,7 @@ function isAdminHash(){
 }
 function adminSectionFromHash(){
  var sec=location.hash.split("/")[1]||"";
- if(["pending","approved","rejected","featured","notifications","sponsors","add","logo","dates","maintenance","help"].indexOf(sec)>=0)adminSection=sec;
+ if(["pending","approved","rejected","featured","notifications","sponsors","add","logo","edit","dates","maintenance","help"].indexOf(sec)>=0)adminSection=sec;
 }
 function showAdminPortal(){
  if(adminPortalOpen){renderAdmin();return}
@@ -7544,7 +7832,7 @@ function moveAdminRow(id,toStatus){
 }
 async function handleAdminAction(action,id,button){
  if(action==="close"){closeAdmin();return}
- if(action==="tab"){adminSection=id;adminMobileMenuOpen=false;if(id==="notifications")clicksSeenCount=clickLog.length;renderAdmin();window.scrollTo(0,0);if(id==="featured"){ccbdLoadRemotePinnedIds();if(ccbdPinnedPending)ccbdQueuePinSync()}if(id==="dates"){ccbdLoadRemoteDateOverrides()}return}
+ if(action==="tab"){adminSection=id;adminMobileMenuOpen=false;if(id==="notifications")clicksSeenCount=clickLog.length;renderAdmin();window.scrollTo(0,0);if(id==="featured"){ccbdLoadRemotePinnedIds();if(ccbdPinnedPending)ccbdQueuePinSync()}if(id==="dates"){ccbdLoadRemoteDateOverrides()}if(id==="edit"){ccbdLoadRemoteEventOverrides()}return}
  if(!adminSession)return;
  if(action==="sidebar-toggle"){
   var shell=adminBody.querySelector(".admin-shell");
@@ -8556,6 +8844,23 @@ var lang="en";
 try{lang=localStorage.getItem(KEY)==="bn"?"bn":"en"}catch(e){}
 var BN_DIGITS={"0":"০","1":"১","2":"২","3":"৩","4":"৪","5":"৫","6":"৬","7":"৭","8":"৮","9":"৯"};
 var PHRASES=[
+["Add a","যোগ করুন"],["option to the","অপশনটি"],["question in your registration form to see how many students came from this website. Students: choose Campus Competition if that option is in the form, or enter the code below if a source/promo code is asked.","প্রশ্নে, তাহলে বোঝা যাবে কতজন শিক্ষার্থী এই ওয়েবসাইট থেকে এসেছে। শিক্ষার্থীরা: ফর্মে ওই অপশন থাকলে Campus Competition বেছে নিন, অথবা সোর্স/প্রোমো কোড চাইলে নিচের কোডটি লিখুন।"],
+["How did you hear about us?","কোথা থেকে জানলেন?"],["Promo / source code:","প্রোমো / সোর্স কোড:"],
+["All segments of this event are on one official poster. Use the Register button for the segment you want to join \u2014 if there is no separate link, the event official link will open.","এই ইভেন্টের সব সেগমেন্ট একটাই অফিসিয়াল পোস্টারে আছে। যেই সেগমেন্টে যোগ দিতে চাও, সেটার রেজিস্ট্রেশন বাটন ব্যবহার করো \u2014 আলাদা লিংক না থাকলে ইভেন্টের অফিসিয়াল লিংকই খুলবে।"],
+["No event has added Campus Ambassador hiring information yet. It will appear here when an organiser submits it.","এখনো কোনো ইভেন্টে ক্যাম্পাস অ্যাম্বাসেডর নেওয়ার তথ্য যোগ হয়নি। আয়োজক পাঠালে এখানে দেখাবে।"],
+["Campus Ambassador \u2014 applications closed","ক্যাম্পাস অ্যাম্বাসেডর \u2014 আবেদন বন্ধ"],
+["The organiser of this event is hiring Campus Ambassadors. Check the conditions on the organiser official page before applying.","এই ইভেন্টের আয়োজক ক্যাম্পাস অ্যাম্বাসেডর নিচ্ছে। আবেদনের আগে আয়োজকের অফিসিয়াল পেজ থেকে শর্তগুলো যাচাই করে নিন।"],
+["Campus Ambassador hiring","ক্যাম্পাস অ্যাম্বাসেডর নেওয়া হচ্ছে"],
+["Apply as Campus Ambassador","ক্যাম্পাস অ্যাম্বাসেডর হিসেবে আবেদন করুন"],
+["The organiser has not given an apply link yet \u2014 check the official page.","আয়োজক এখনো আবেদনের লিংক দেয়নি \u2014 অফিসিয়াল পেজে দেখুন।"],
+["Open the organiser form from the official page or Register button.","অফিসিয়াল পেজ বা রেজিস্ট্রেশন বাটন থেকে আয়োজকের ফর্ম খুলুন।"],
+["Fill in your details correctly in the form","ফর্মে নিজের তথ্য ঠিকভাবে দিন"],
+[", and enter the code above if a ref code is asked",", আর রেফারেল কোড চাইলে উপরের কোডটি বসান"],
+["If there is a fee, pay following the organiser instructions and keep the confirmation.","ফি থাকলে আয়োজকের নির্দেশ অনুযায়ী পেমেন্ট করে কনফার্মেশন রেখে দিন।"],
+["Code selected \u2014 copy it","কোড সিলেক্ট করা হয়েছে \u2014 কপি করুন"],
+["events hiring Campus Ambassadors","ক্যাম্পাস অ্যাম্বাসেডর নেওয়া ইভেন্ট"],
+["Register link: check official page","রেজিস্ট্রেশন লিংক: অফিসিয়াল পেজে দেখুন"],
+["Campus Ambassador codes","ক্যাম্পাস অ্যাম্বাসেডর কোড"],
 ["Info only \u2014 cannot join from Bangladesh. This event is listed for information only; there is no direct entry route from Bangladesh.","শুধু তথ্যের জন্য \u2014 বাংলাদেশ থেকে যোগ দেওয়া যাবে না। এই ইভেন্টটি শুধু তথ্যের জন্য তালিকাভুক্ত; বাংলাদেশ থেকে সরাসরি অংশগ্রহণের কোনো পথ নেই।"],
 ["Info only \u2014 cannot join from Bangladesh","শুধু তথ্যের জন্য \u2014 বাংলাদেশ থেকে যোগ দেওয়া যাবে না"],
 ["Info only \u2014 not directly joinable from Bangladesh","শুধু তথ্যের জন্য \u2014 বাংলাদেশ থেকে সরাসরি যোগ দেওয়া যাবে না"],
