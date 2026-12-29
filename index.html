@@ -2805,14 +2805,31 @@ body>main,body>footer{position:relative;z-index:1}
 <div class="trust-strip"><div class="wrap trust-inner">
 <div class="trust-label">Competitions from campuses like</div>
 <button class="trust-chip" type="button" data-quick-search="SU" aria-pressed="false">SU · Sonargaon University</button>
+<button class="trust-chip" type="button" data-quick-search="BUET" aria-pressed="false">BUET</button>
+<button class="trust-chip" type="button" data-quick-search="DU" aria-pressed="false">DU</button>
 <button class="trust-chip" type="button" data-quick-search="DUET" aria-pressed="false">DUET</button>
+<button class="trust-chip" type="button" data-quick-search="RUET" aria-pressed="false">RUET</button>
+<button class="trust-chip" type="button" data-quick-search="KUET" aria-pressed="false">KUET</button>
+<button class="trust-chip" type="button" data-quick-search="CUET" aria-pressed="false">CUET</button>
+<button class="trust-chip" type="button" data-quick-search="SUST" aria-pressed="false">SUST</button>
+<button class="trust-chip" type="button" data-quick-search="RU" aria-pressed="false">RU</button>
+<button class="trust-chip" type="button" data-quick-search="JU" aria-pressed="false">JU</button>
+<button class="trust-chip" type="button" data-quick-search="CU" aria-pressed="false">CU</button>
 <button class="trust-chip" type="button" data-quick-search="BUBT" aria-pressed="false">BUBT</button>
 <button class="trust-chip" type="button" data-quick-search="IIUC" aria-pressed="false">IIUC</button>
 <button class="trust-chip" type="button" data-quick-search="DIU" aria-pressed="false">DIU</button>
-<button class="trust-chip" type="button" data-quick-search="SUST" aria-pressed="false">SUST</button>
-<button class="trust-chip" type="button" data-quick-search="RUET" aria-pressed="false">RUET</button>
-<button class="trust-chip" type="button" data-quick-search="KUET" aria-pressed="false">KUET</button>
 <button class="trust-chip" type="button" data-quick-search="UAP" aria-pressed="false">UAP</button>
+<button class="trust-chip" type="button" data-quick-search="NSU" aria-pressed="false">NSU</button>
+<button class="trust-chip" type="button" data-quick-search="BRACU" aria-pressed="false">BRACU</button>
+<button class="trust-chip" type="button" data-quick-search="AIUB" aria-pressed="false">AIUB</button>
+<button class="trust-chip" type="button" data-quick-search="IUT" aria-pressed="false">IUT</button>
+<button class="trust-chip" type="button" data-quick-search="BUTEX" aria-pressed="false">BUTEX</button>
+<button class="trust-chip" type="button" data-quick-search="SEU" aria-pressed="false">SEU</button>
+<button class="trust-chip" type="button" data-quick-search="UIU" aria-pressed="false">UIU</button>
+<button class="trust-chip" type="button" data-quick-search="EWU" aria-pressed="false">EWU</button>
+<button class="trust-chip" type="button" data-quick-search="AUST" aria-pressed="false">AUST</button>
+<button class="trust-chip" type="button" data-quick-search="NDUB" aria-pressed="false">NDUB</button>
+<button class="trust-chip" type="button" data-quick-search="WUB" aria-pressed="false">WUB</button>
 </div></div>
 <div class="wrap"><div id="sponsorHomeTop" hidden></div></div>
 
@@ -5116,18 +5133,24 @@ var INSTITUTION_SEARCH_RULES=[
  ["instsu",/\bsonargaon university\b|\bsu\b|সোনারগাঁও/,/\bsonargaon university\b|\bsonargaon\b|\bsu\b|সোনারগাঁও( বিশ্ববিদ্যালয়)?/g],
  ["instiut",/\biut\b|islamic university of technology/,/\bislamic university of technology\b|\biut\b/g],
  ["instnsu",/\bnsu\b|north south university/,/\bnorth south university\b|\bnsu\b|নর্থ সাউথ/g],
- ["instbrac",/\bbrac\b/,/\bbrac university\b|\bbrac\b|ব্র্যাক/g],
+ ["instbrac",/\bbracu?\b|brac university/,/\bbrac university\b|\bbracu?\b|ব্র্যাক/g],
  ["instaust",/\baust\b|ahsanullah university/,/\bahsanullah university( of science and technology)?\b|\baust\b|অস্ট/g],
  ["instuiu",/\buiu\b|united international university/,/\bunited international university\b|\buiu\b/g],
  ["instiub",/\biub\b|independent university/,/\bindependent university( bangladesh)?\b|\biub\b/g],
  ["instadust",/\badust\b|atish dipankar/,/\batish dipankar university( of science and technology)?\b|\badust\b/g],
  ["instuttara",/uttara university/,/\buttara university\b|উত্তরা বিশ্ববিদ্যালয়/g],
- ["instnotredame",/notre dame/,/\bnotre dame( university bangladesh)?\b|\bndub\b|নটর ডেম/g],
+ ["instnotredame",/\bndub\b|notre dame university/,/\bnotre dame university( bangladesh)?\b|\bndub\b/g],
  ["instpremier",/premier university/,/\bpremier university\b/g],
  ["instmec",/\bmec\b|mymensingh engineering college/,/\bmymensingh engineering college\b|\bmec\b/g],
  ["instdu",/university of dhaka|dhaka university/,/\buniversity of dhaka\b|\bdhaka university\b|\bdu\b|ঢাকা বিশ্ববিদ্যালয়/g],
  ["instrajshahi",/university of rajshahi|rajshahi university(?! of engineering)/,/\buniversity of rajshahi\b|\brajshahi university\b|\bru\b|রাজশাহী বিশ্ববিদ্যালয়/g],
- ["instchittagong",/university of chittagong|chittagong university(?! of engineering)/,/\buniversity of chittagong\b|\bchittagong university\b|চট্টগ্রাম বিশ্ববিদ্যালয়/g]
+ ["instchittagong",/university of (chittagong|chattogram)|(chittagong|chattogram) university(?! of engineering)/,/\buniversity of (chittagong|chattogram)\b|\b(chittagong|chattogram) university\b|\bcu\b|চট্টগ্রাম বিশ্ববিদ্যালয়/g],
+ ["instju",/\bju\b|jahangirnagar university/,/\bjahangirnagar university\b|\bju\b|জাহাঙ্গীরনগর/g],
+ ["instaiub",/\baiub\b|american international university/,/\bamerican international university( bangladesh)?\b|\baiub\b/g],
+ ["instbutex",/\bbutex\b|bangladesh university of textiles/,/\bbangladesh university of textiles\b|\bbutex\b/g],
+ ["instseu",/\bseu\b|southeast university/,/\bsoutheast university\b|\bseu\b/g],
+ ["instewu",/\bewu\b|east west university/,/\beast west university\b|\bewu\b/g],
+ ["instwub",/\bwub\b|world university of bangladesh/,/\bworld university of bangladesh\b|\bwub\b/g]
 ];
 function institutionSearchTags(c){
  var identity=" "+normalizeSearch([c.organiser,c.universityClub,c.institution,c.venue].join(" "))+" ";
