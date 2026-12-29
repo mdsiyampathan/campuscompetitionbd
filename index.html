@@ -4760,6 +4760,7 @@ function ccbdDateAdminHTML(){
   +[["open","Registration open"],["closed","Registration closed"],["soon","Upcoming"],["done","Completed"],["upcoming","Upcoming (upcoming)"]].map(function(o){return '<option value="'+o[0]+'"'+(c.status===o[0]?" selected":"")+'>'+o[1]+'</option>'}).join("")
   +'</select></label>'
   +'<label>Status label<input type="text" id="ccbdStatusLabel" maxlength="120" value="'+esc(c.statusLabel||"")+'"></label>'
+  +(ccbdEditMessage?'<div class="form-status" id="ccbdEditStatus" aria-live="polite">'+esc(ccbdEditMessage)+'</div>':"")
   +'<div class="admin-actions"><button class="btn btn-amber" type="submit">Save — সবার জন্য live করুন</button>'
   +'<button class="btn btn-line" type="button" id="ccbdDateReset">Reset (আগের date)</button></div></form>';
  }
@@ -4970,9 +4971,10 @@ async function ccbdSyncEventOverrides(){
    method:"PATCH",token:adminSession.accessToken,
    body:{event_overrides:payload},headers:{"Prefer":"return=representation"}});
   if(!updated||!updated.length){
-   await supabaseFetch("/rest/v1/site_settings",{method:"POST",token:adminSession.accessToken,
-    body:{id:1,maintenance_mode:!!maintenanceOn,event_overrides:payload},headers:{"Prefer":"return=minimal"}});
-   updated=[{event_overrides:payload}];
+   /* Row id=1 exists (SQL verify showed it), so an empty PATCH
+      means RLS refused this login — say so, do not POST a
+      duplicate id and report a confusing conflict. */
+   throw new Error("database update হয়নি — owner email দিয়ে login আছে কিনা check করুন (login: "+(adminSession.email||"?")+")");
   }
   var stored=ccbdCleanEventOverrides(updated[0]&&updated[0].event_overrides);
   if(ccbdStableJSON(stored)!==ccbdStableJSON(payload))throw new Error("database-এ save confirm হয়নি");
@@ -5011,9 +5013,15 @@ function ccbdEditFieldHTML(spec,c){
  if(type==="textarea")
   return '<label>'+esc(label)+'<textarea id="'+id+'" rows="'+(key==="about"?6:3)+'" maxlength="'+max+'">'
    +esc(v||"")+'</textarea></label>';
- var inputType=type==="date"?"date":(type==="number"?"number":(type==="url"||type==="image"?"url":"text"));
+ /* URL/image fields must NOT be type="url": poster paths are
+    relative (assets/posters/…webp) and browser URL validation
+    silently blocked the whole Save submit for 124 of 126 events.
+    safeUrl/safeImageUrl still validate on save. */
+ var inputType=type==="date"?"date":(type==="number"?"number":"text");
+ var extra=type==="number"?' min="0" step="1" inputmode="numeric"'
+  :((type==="url"||type==="image")?' inputmode="url" autocomplete="off" spellcheck="false"':"");
  return '<label>'+esc(label)+'<input type="'+inputType+'" id="'+id+'" maxlength="'+max+'" value="'
-  +esc(v==null?"":v)+'"'+(type==="number"?' min="0" step="1" inputmode="numeric"':"")+'></label>';
+  +esc(v==null?"":v)+'"'+extra+'></label>';
 }
 function ccbdEditPosterPreviewHTML(c){
  var src=(typeof posterSrc==="function")?posterSrc(c):"";
@@ -5037,7 +5045,7 @@ function ccbdEditAdminHTML(){
  var form="";
  if(c){
   var has=!!ccbdEffectiveEventOverrides()[String(c.id)];
-  form='<form id="ccbdEditForm" class="admin-card ccbd-edit-form"><h3>'+esc(c.name)+'</h3>'
+  form='<form id="ccbdEditForm" class="admin-card ccbd-edit-form" novalidate><h3>'+esc(c.name)+'</h3>'
   +'<p class="note">Event ID: <strong>'+esc(c.id)+'</strong> — ID বদলানো যাবে না (share link ঠিক থাকার জন্য)। বাকি সব details এখান থেকে বদলানো যাবে। Poster ছবি upload/replace করতে <strong>Poster &amp; logo</strong> section ব্যবহার করুন।</p>'
   +(has?'<p class="note">এই event-এ Admin full edit চালু আছে। Reset চাপলে আগের (file-এর) details ফিরবে।</p>':'')
   +ccbdEditPosterPreviewHTML(c)
