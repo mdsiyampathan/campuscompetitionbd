@@ -2381,7 +2381,12 @@ header .nav{flex-wrap:nowrap;gap:clamp(4px,1.2vw,18px)}
 .ccbd-edit-form h3,.ccbd-edit-form .note,.ccbd-edit-form .admin-actions{grid-column:1/-1}
 .ccbd-edit-form textarea{width:100%;box-sizing:border-box;resize:vertical}
 .ccbd-edit-form label:has(textarea){grid-column:1/-1}
-.ccbd-edit-check{display:flex!important;align-items:center;gap:8px}
+".ccbd-edit-check{display:flex!important;align-items:center;gap:8px}
+.ccbd-edit-poster{grid-column:1/-1}
+.ccbd-edit-poster .ccbd-logo-stage{max-width:560px;margin:8px auto;touch-action:auto}
+.ccbd-edit-poster .ccbd-logo-stage>img{width:100%;height:auto;object-fit:contain}
+.ccbd-edit-poster-link{text-align:center}
+.ccbd-edit-poster-link a{color:#a3e635;font-weight:700}
 .ccbd-edit-check input{width:auto}
 @media(max-width:760px){.ccbd-edit-form{grid-template-columns:1fr}}
 .ccbd-pin-results{max-height:540px;overflow-y:auto;display:grid;gap:10px;padding-right:2px;-webkit-overflow-scrolling:touch}
@@ -5010,6 +5015,16 @@ function ccbdEditFieldHTML(spec,c){
  return '<label>'+esc(label)+'<input type="'+inputType+'" id="'+id+'" maxlength="'+max+'" value="'
   +esc(v==null?"":v)+'"'+(type==="number"?' min="0" step="1" inputmode="numeric"':"")+'></label>';
 }
+function ccbdEditPosterPreviewHTML(c){
+ var src=(typeof posterSrc==="function")?posterSrc(c):"";
+ return '<div class="ccbd-edit-poster" id="ccbdEditPosterPreview">'
+  +'<div class="ccbd-logo-stage" id="ccbdEditPosterStage"'+(src?"":' style="display:none"')+'>'
+  +'<img id="ccbdEditPosterImg" src="'+esc(src)+'" alt="'+esc(c.posterAlt||c.name||"Poster preview")+'"></div>'
+  +'<p class="note" id="ccbdEditPosterEmpty"'+(src?' style="display:none"':"")+'>এই event-এর poster নেই — Poster &amp; logo section থেকে upload করলে, বা নিচে Poster URL দিলে, এখানে full poster preview আসবে।</p>'
+  +'<p class="note ccbd-edit-poster-link" id="ccbdEditPosterLinkWrap"'+(src?"":' style="display:none"')+'>'
+  +'<a id="ccbdEditPosterOpen" href="'+esc(src)+'" target="_blank" rel="noopener">Full poster open করুন</a>'
+  +' — উপরে poster full uncropped দেখাচ্ছে (Poster &amp; logo-র মতোই)। Logo drag করতে Poster &amp; logo section ব্যবহার করুন।</p></div>';
+}
 function ccbdEditAdminHTML(){
  var cand=ccbdEditCandidates();
  var list=cand.length?cand.map(function(c){
@@ -5025,6 +5040,7 @@ function ccbdEditAdminHTML(){
   form='<form id="ccbdEditForm" class="admin-card ccbd-edit-form"><h3>'+esc(c.name)+'</h3>'
   +'<p class="note">Event ID: <strong>'+esc(c.id)+'</strong> — ID বদলানো যাবে না (share link ঠিক থাকার জন্য)। বাকি সব details এখান থেকে বদলানো যাবে। Poster ছবি upload/replace করতে <strong>Poster &amp; logo</strong> section ব্যবহার করুন।</p>'
   +(has?'<p class="note">এই event-এ Admin full edit চালু আছে। Reset চাপলে আগের (file-এর) details ফিরবে।</p>':'')
+  +ccbdEditPosterPreviewHTML(c)
   +CCBD_EDIT_FIELDS.map(function(spec){return ccbdEditFieldHTML(spec,c)}).join("")
   +'<div class="admin-actions"><button class="btn btn-amber" type="submit">Save — সবার জন্য live করুন</button>'
   +'<button class="btn btn-line" type="button" id="ccbdEditReset">Reset (আগের details)</button></div></form>';
@@ -5038,6 +5054,17 @@ function ccbdEditAdminHTML(){
  +form;
 }
 document.addEventListener("input",function(e){
+ if(e.target&&e.target.id==="ccbdEdit_posterUrl"){
+  var src=(typeof safeImageUrl==="function")?safeImageUrl(e.target.value):"";
+  var stage=document.getElementById("ccbdEditPosterStage"),img=document.getElementById("ccbdEditPosterImg"),
+      empty=document.getElementById("ccbdEditPosterEmpty"),wrap=document.getElementById("ccbdEditPosterLinkWrap"),
+      open=document.getElementById("ccbdEditPosterOpen");
+  if(stage&&img){img.src=src;stage.style.display=src?"":"none";
+   if(empty)empty.style.display=src?"none":"";
+   if(wrap)wrap.style.display=src?"":"none";
+   if(open)open.href=src;}
+  return;
+ }
  if(e.target&&e.target.id==="ccbdEditSearch"){ccbdEditSearch=e.target.value;
   var host=document.querySelector(".admin-section");if(host){host.innerHTML=ccbdEditAdminHTML();
    var inp=document.getElementById("ccbdEditSearch");inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)}}
