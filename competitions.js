@@ -6382,9 +6382,9 @@ window.CCBD_COMPETITIONS = [
  ],
  "link": "https://forms.gle/q6DJogmw3kAVt7ki9",
  "linkLabel": "Register now",
- "posterAlt": "Official poster — YSD National Quiz Olympiad Season 1 2027",
+ "posterAlt": "Official poster — YSD National Quiz Olympiad Season 1 2027, Top 80 Winners",
  "posterCredit": "Poster: Youth Summit and Development (official Facebook)",
- "posterCreditUrl": "https://www.facebook.com/YSD.OOFFICIAL",
- "posterUrl": null
+ "posterCreditUrl": "https://www.facebook.com/photo.php?fbid=122106608055581842&set=gm.1886133272615209&type=3",
+ "posterUrl": "assets/posters/ysd-national-quiz-olympiad-2027.webp"
 }
 ];
