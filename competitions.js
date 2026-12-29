@@ -6337,5 +6337,54 @@ window.CCBD_COMPETITIONS = [
   "posterCredit": "Poster: Southeast University / IEEE Computer Society SEU Student Branch Chapter (official Facebook)",
   "posterCreditUrl": "https://www.facebook.com/ieeecsseu/posts/pfbid02knGMUZJZhPwEeoap5q5uj2Ae8PpAnmfEregdDf7eCFKMBPcPVtj2AkAxReogaC61l",
   "posterUrl": "assets/posters/seu-cs-spark-2026.webp"
- }
+ },
+ {
+ "id": "ysd-national-quiz-olympiad-2027",
+ "facebookPage": "https://www.facebook.com/YSD.OOFFICIAL",
+ "segments": [
+  "GK",
+  "Science",
+  "English",
+  "IQ"
+ ],
+ "name": "YSD National Quiz Olympiad Season 1 — 2027",
+ "category": "Olympiad / Quiz",
+ "subType": "Quiz Olympiad",
+ "level": "School/College/University",
+ "scope": "bangladesh",
+ "isFeatured": false,
+ "featuredUntil": "",
+ "ambassadorOpen": true,
+ "ambassadorDeadline": "",
+ "ambassadorBenefits": "20+ registrations: certificate, print cost, recognition post, 1 segment free (official page)",
+ "ambassadorEligibility": "Check official page",
+ "ambassadorApplyLink": "https://www.facebook.com/YSD.OOFFICIAL",
+ "keywords": "YSD National Quiz Olympiad Youth Summit and Development GK Science English IQ quiz কুইজ অলিম্পিয়াড",
+ "organiser": "Youth Summit and Development (YSD)",
+ "dateLabel": "1–4 Feb 2027",
+ "sortDate": "2027-02-01",
+ "venue": "Online (check official page)",
+ "fee": "৳30 per segment (৳25 with public-share discount, official page)",
+ "prize": "636 prizes · Top 80 winners (20 per segment) · e-certificate for all participants",
+ "prizeValue": 50000,
+ "deadline": "30 Jan 2027",
+ "teamSize": "Individual",
+ "eligibility": "School/College/University students — category-wise (check official page for exact category). Joinable from Bangladesh.",
+ "status": "open",
+ "statusLabel": "Registration open — closes 30 Jan 2027",
+ "about": "YSD Presents National Quiz Olympiad Season 1 — 2027, organised by Youth Summit and Development. Four segments on four days: GK (1 Feb), Science (2 Feb), English (3 Feb) and IQ (4 Feb 2027). Top 80 winners (20 per segment) receive prizes — 636 prizes in total — and every participant receives a national-level e-certificate.",
+ "rules": [
+  "Registration deadline 30 January 2027 (official poster).",
+  "Fee ৳30 per segment; ৳25 with public-share discount (official page).",
+  "GK 1 Feb, Science 2 Feb, English 3 Feb, IQ 4 Feb 2027.",
+  "Confirm category/eligibility on the official Facebook page before paying.",
+  "Caution: payment account name may not match the organiser name — verify the payment number/name on the official Facebook page before paying. Check official page."
+ ],
+ "link": "https://forms.gle/q6DJogmw3kAVt7ki9",
+ "linkLabel": "Register now",
+ "posterAlt": "Official poster — YSD National Quiz Olympiad Season 1 2027",
+ "posterCredit": "Poster: Youth Summit and Development (official Facebook)",
+ "posterCreditUrl": "https://www.facebook.com/YSD.OOFFICIAL",
+ "posterUrl": null
+}
 ];
