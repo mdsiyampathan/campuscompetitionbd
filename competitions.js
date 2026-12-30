@@ -1446,9 +1446,9 @@ window.CCBD_COMPETITIONS = [
   "link": "https://forms.gle/CTT78zAoG5eVVoAo7",
   "linkLabel": "Register now",
   "posterUrl": "assets/posters/mindverse-ndub-2027.webp",
-  "posterAlt": "Official MINDVERSE poster from Notre Dame University Bangladesh Business Club",
+  "posterAlt": "Official MINDVERSE poster (21 December 2026 update) — New event date 4–6 February 2027, early bird extended to 31 December 2026, last registration 15 January 2027, Notre Dame University Bangladesh Business Club",
   "posterCredit": "Poster: NDUB Department of Business Administration and NDUB Business Club (official Facebook page)",
-  "posterCreditUrl": "https://www.facebook.com/NDUBBC/posts/pfbid0d1YMt92KN2AXxwwjs1nuxFseXPt1JptwT6yAmK7crbPqj5LYAWRsGZYLhu5pZoCFl"
+  "posterCreditUrl": "https://www.facebook.com/NDUBBC/posts/pfbid02yh1GCTjJMy8t4QbJddUiPkk2hcyt4MB4auep7Czi5EUS6kXVoYkH6y7HVco3sPQpl"
  },
  {
   "id": "codecarnival-dpi-2027",
