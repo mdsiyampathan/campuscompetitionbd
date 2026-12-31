@@ -2754,7 +2754,7 @@ body>main,body>footer{position:relative;z-index:1}
 </div>
 </form>
 <nav class="navlinks" aria-label="Main">
-<a href="#competitions">Competitions</a><a href="#competitions" data-nav-search="Robotics">Robotics</a><a href="#results">Results</a><a href="#competitions" data-nav-search="Esports">Esports</a><a href="#submit">Submit</a><a class="nav-contact" href="https://www.facebook.com/siyamcreation05" target="_blank" rel="noopener noreferrer" title="Collaboration / Sponsorship contact" aria-label="Collaboration / Sponsorship contact">Collaboration</a><a href="#app">App</a>
+<a href="#competitions" data-nav-mode="competitions">Competitions</a><a href="#competitions" data-nav-mode="sessions">Session / Opportunity</a><a href="#competitions" data-nav-search="Robotics">Robotics</a><a href="#results">Results</a><a href="#competitions" data-nav-search="Esports">Esports</a><a href="#submit">Submit</a><a class="nav-contact" href="https://www.facebook.com/siyamcreation05" target="_blank" rel="noopener noreferrer" title="Collaboration / Sponsorship contact" aria-label="Collaboration / Sponsorship contact">Collaboration</a><a href="#app">App</a>
 </nav></div></header>
 
 <div class="maintenance" id="maintenanceScreen" hidden>
@@ -2848,7 +2848,7 @@ body>main,body>footer{position:relative;z-index:1}
 <section id="featuredSection" hidden aria-label="Featured competition"><div class="wrap" id="featuredBody"></div></section>
 
 <section id="competitions" aria-labelledby="competitions-title"><div class="wrap">
-<div class="sec-head"><div><span class="sec-index">01 &mdash; Browse</span><h2 id="competitions-title">Competitions</h2><p class="sub">Use the search bar at the top to find an event by name, university or segment — Truss, Quiz, Paper Tower, Poster, CAD — then narrow it down with the filters below. The <strong>Campus Ambassador</strong> button shows only events whose organiser is hiring campus ambassadors. Open any card for the full details, or go straight to the organiser's registration page.</p></div></div>
+<div class="sec-head"><div><span class="sec-index">01 &mdash; Browse</span><h2 id="competitions-title">Competitions</h2><p class="sub" id="competitionsSub">Use the search bar at the top to find an event by name, university or segment — Truss, Quiz, Paper Tower, Poster, CAD — then narrow it down with the filters below. The <strong>Campus Ambassador</strong> button shows only events whose organiser is hiring campus ambassadors. Open any card for the full details, or go straight to the organiser's registration page.</p></div></div>
 <div class="toolbar">
 <div class="searchrow">
 <select id="level" aria-label="Who can join"><option value="">All levels — for everyone</option><option value="__bd">In Bangladesh</option><option value="International">International</option><option value="University">For University students</option><option value="College">For College students</option><option value="School">For School students</option><option value="School/College/University">All — School + College + University</option></select>
@@ -2923,7 +2923,7 @@ body>main,body>footer{position:relative;z-index:1}
 <label class="full" for="f-name">Competition name <span lang="bn"></span> <span class="req">*</span><input type="text" id="f-name" name="name" maxlength="160" required placeholder="e.g. CEvilization Season 3"><span class="field-help" lang="bn">Write the full event name. Give separate segment names in the Segment section below.</span></label>
 <label for="f-organiser">Organiser <span lang="bn"></span> <span class="req">*</span><input type="text" id="f-organiser" name="organiser" maxlength="160" required placeholder="e.g. DUET Civil Engineering Club"><span class="field-help" lang="bn">The club / society organising the event.</span></label>
 <label>University / college / club <span lang="bn"></span><input type="text" name="universityClub" maxlength="160" placeholder="e.g. Sonargaon University (SU)"><span class="field-help" lang="bn">If there is a short form, give it in brackets, e.g. SU, DUET, SUST — easier to find in search.</span></label>
-<label>Category <span lang="bn"></span><select name="category"><option>Robotics</option><option>Civil</option><option>Robotics / AI</option><option>CSE / Tech</option><option>Coding</option><option>Debate</option><option>Business Case</option><option>Business</option><option>Science</option><option>Sports</option><option>Cultural</option><option>Other</option></select></label>
+<label>Category <span lang="bn"></span><select name="category"><option>Robotics</option><option>Civil</option><option>Robotics / AI</option><option>CSE / Tech</option><option>Coding</option><option>Debate</option><option>Business Case</option><option>Business</option><option>Science</option><option>Sports</option><option>Cultural</option><option>Session / Opportunity</option><option>Other</option></select></label>
 <label>Robotics type <span lang="bn">(if robotics)</span><select name="subType"><option value="">Not applicable</option><option>Line Follower</option><option>Robo Soccer</option><option>Robo Fight</option><option>Mission Challenge</option></select></label>
 <label>Level <span lang="bn"></span><select name="level"><option>University</option><option>College</option><option>School</option><option>School/College</option><option>College/University</option><option>School/College/University</option></select></label>
 <label>Event date <span lang="bn"></span><input type="text" name="date" maxlength="120" placeholder="e.g. 14 March 2027"><span class="field-help" lang="bn">For multiple days write a range, e.g. 5–6 Jan 2027.</span></label>
@@ -3171,7 +3171,28 @@ var BUILTIN_COMPETITIONS = COMPETITIONS.slice();
 var SPONSORS = [];
 /* ================= end of SPONSORS data ================= */
 
-var state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false,join:"all"};
+var state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false,join:"all",mode:"competitions"};
+/* Session / Opportunity is a separate home-bar list, not part of
+   the competition count. Borgen (category Other, segment
+   Information Session) lands here on Approve; future posts can
+   use category "Session / Opportunity" directly. */
+function isSessionOpportunity(c){
+ if(!c)return false;
+ var cat=String(c.category||"").trim().toLowerCase();
+ if(cat==="session / opportunity"||cat==="session/opportunity"||cat==="sessions / opportunities")return true;
+ var parts=[c.subType].concat(Array.isArray(c.segments)?c.segments:[]);
+ for(var i=0;i<parts.length;i++){
+  if(String(parts[i]||"").trim().toLowerCase()==="information session")return true;
+ }
+ return /\binformation session\b/i.test(String(c.name||""));
+}
+function liveByMode(mode){
+ return COMPETITIONS.filter(function(c){
+  return !isCcbdDeleted(c)&&(mode==="sessions"?isSessionOpportunity(c):!isSessionOpportunity(c));
+ });
+}
+function liveCompetitions(){return liveByMode("competitions")}
+function liveSessions(){return liveByMode("sessions")}
 var grid=document.getElementById("grid"),countEl=document.getElementById("count"),emptyEl=document.getElementById("empty");
 var maintenanceOn=!!MAINTENANCE_MODE;
 var adminSession=null,adminRows={pending:[],approved:[],rejected:[]},adminSponsors=null,adminSection="pending",adminMessage="",adminMessageType="";
@@ -3390,7 +3411,7 @@ function ambassadorBadgeHTML(c){
  return isAmbassadorOpen(c)?'<span class="badge ambassador" lang="bn">Ambassador hiring</span>':"";
 }
 function ambassadorOpenCount(){
- return COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)&&isAmbassadorOpen(c)}).length;
+ return COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)&&!isSessionOpportunity(c)&&isAmbassadorOpen(c)}).length;
 }
 function isAmbassadorQuery(q){
  var text=normalizeSearch(q);
@@ -3668,7 +3689,7 @@ document.addEventListener("click",function(e){
   link.getAttribute("data-register-name"),link.getAttribute("data-register-kind"),
   link.getAttribute("data-source-code"));
 });
-function uniq(key){var seen={},out=[];COMPETITIONS.forEach(function(c){if(c[key]&&!seen[c[key]]){seen[c[key]]=1;out.push(c[key])}});return out}
+function uniq(key,list){var seen={},out=[];(list||COMPETITIONS).forEach(function(c){if(c[key]&&!seen[c[key]]){seen[c[key]]=1;out.push(c[key])}});return out}
 function chips(el,values,current,onPick){el.innerHTML="";values.forEach(function(v){var b=document.createElement("button");b.type="button";b.className="chip";b.textContent=v;b.setAttribute("aria-pressed",v===current?"true":"false");b.onclick=function(){onPick(v)};el.appendChild(b)})}
 /* Joinable vs info-only: national, direct international and
    Bangladesh-qualifier events are joinable from Bangladesh.
@@ -3694,7 +3715,7 @@ function joinNoticeHTML(c){
 function renderChips(){
  var joinEl=document.getElementById("joinChips");
  if(joinEl){
-  var live=COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)});
+  var live=liveByMode(state.mode);
   var infoCount=live.filter(isInfoOnly).length;
   var joinOptions=[["all","All ("+live.length+")",""],
    ["joinable","Joinable from Bangladesh ("+(live.length-infoCount)+")","joinable-chip"],
@@ -3708,7 +3729,7 @@ function renderChips(){
    joinEl.appendChild(b);
   });
  }
- var cats=["All"].concat(uniq("category"));
+ var cats=["All"].concat(uniq("category",liveByMode(state.mode)));
  if(cats.indexOf(state.cat)===-1)state.cat="All";
  chips(document.getElementById("catChips"),cats,state.cat,function(v){state.cat=v;render()});
  var subs=["All","Line Follower","Robo Soccer","Robo Fight","Mission Challenge"];
@@ -4003,7 +4024,7 @@ function featuredCompetition(){
   });
   if(found)return found;
  }
- var list=COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)&&isFeaturedActive(c)});
+ var list=COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)&&!isSessionOpportunity(c)&&isFeaturedActive(c)});
  list.sort(function(a,b){return String(a.sortDate||"9999-12-31")<String(b.sortDate||"9999-12-31")?-1:1});
  return list.length?list[0]:null;
 }
@@ -5887,6 +5908,7 @@ function levelMatches(c,want){
 function filtered(){
  var list=COMPETITIONS.filter(function(c){
   if(isCcbdDeleted(c))return false;
+  if(state.mode==="sessions"?!isSessionOpportunity(c):isSessionOpportunity(c))return false;
   if(state.cat!=="All"&&c.category!==state.cat)return false;
   if(state.sub!=="All"&&c.subType!==state.sub)return false;
   if(state.level==="__bd"){if(competitionScope(c)!=="bangladesh")return false}
@@ -5911,7 +5933,7 @@ function filtered(){
    +lines(c.prize,26)*30
    +(lines(c.dateLabel,24)+lines(c.venue,24)+lines(c.fee,24)+lines(c.deadline,24))*22;
  }
- var isDefaultList=!state.q&&state.cat==="All"&&state.sub==="All"&&!state.level&&!state.status&&!state.ambassador&&state.join==="all"&&state.sort==="date";
+ var isDefaultList=state.mode==="competitions"&&!state.q&&state.cat==="All"&&state.sub==="All"&&!state.level&&!state.status&&!state.ambassador&&state.join==="all"&&state.sort==="date";
  list.sort(function(a,b){
   var ia=isInfoOnly(a)?1:0,ib=isInfoOnly(b)?1:0;
   if(ia!==ib)return ia-ib;
@@ -5969,7 +5991,7 @@ function competitionScope(c){
    Any extra search/category/level/status choice turns every
    tile off, because the list no longer equals a tile count. */
 function activeStatFilter(){
- if(state.q.trim()||state.cat!=="All"||state.sub!=="All"||state.ambassador||state.join!=="all")return "";
+ if(state.mode!=="competitions"||state.q.trim()||state.cat!=="All"||state.sub!=="All"||state.ambassador||state.join!=="all")return "";
  if(!state.level&&!state.status)return "all";
  if(state.level==="__bd"&&!state.status)return "bangladesh";
  if(state.level==="International"&&!state.status)return "international";
@@ -5978,7 +6000,7 @@ function activeStatFilter(){
 }
 var STAT_FILTER_LABELS={all:"competitions listed",bangladesh:"in Bangladesh",international:"international",open:"registration open now"};
 function updateStats(){
- var live=COMPETITIONS.filter(function(c){return !isCcbdDeleted(c)});var nat=live.filter(function(c){return competitionScope(c)==="bangladesh"}).length;
+ var live=liveCompetitions();var nat=live.filter(function(c){return competitionScope(c)==="bangladesh"}).length;
  var intl=live.filter(function(c){return competitionScope(c)==="international"}).length;
  var open=live.filter(function(c){return effectiveStatus(c)==="open"&&!isInfoOnly(c)}).length;
  var active=activeStatFilter();
@@ -5991,6 +6013,8 @@ function updateStats(){
  +tile("international",intl,"international","Show the "+intl+" international competitions")
  +tile("open",open,"registration open now","Show the "+open+" competitions with registration open now");
  document.getElementById("footerCount").textContent=live.length;
+ var heroChip=document.getElementById("heroChip");
+ if(heroChip)heroChip.innerHTML="<b>"+live.length+"</b> competitions listed";
 }
 /* Clicking a tile clears search and every other filter first, so
    the result is exactly the tile's count. Clicking the active
@@ -5998,7 +6022,7 @@ function updateStats(){
    The level/status selects are synced to show the same filter. */
 function applyStatFilter(kind){
  var reset=kind==="all"||activeStatFilter()===kind;
- state.q="";state.cat="All";state.sub="All";state.level="";state.status="";state.ambassador=false;state.join="all";
+ state.q="";state.cat="All";state.sub="All";state.level="";state.status="";state.ambassador=false;state.join="all";state.mode="competitions";
  if(!reset){
   if(kind==="bangladesh")state.level="__bd";
   else if(kind==="international")state.level="International";
@@ -6025,20 +6049,27 @@ function updateSearchUI(list){
   b.setAttribute("aria-pressed",b.getAttribute("data-quick-search").toLowerCase()===q.toLowerCase()?"true":"false");
  });
  var sc=document.getElementById("searchCount");
+ var modeTotal=liveByMode(state.mode).length;
+ var modeWord=state.mode==="sessions"?(list.length===1?"session / opportunity":"sessions / opportunities"):(list.length===1?"competition":"competitions");
  if(q){
-  sc.innerHTML="<strong>"+list.length+"</strong> "+(list.length===1?"competition":"competitions")+" found for &ldquo;"+esc(q)+"&rdquo;";
+  sc.innerHTML="<strong>"+list.length+"</strong> "+modeWord+" found for &ldquo;"+esc(q)+"&rdquo;";
  }else if(state.ambassador){
-  sc.innerHTML="Showing <strong>"+list.length+"</strong> of "+COMPETITIONS.length+" — events hiring Campus Ambassadors";
+  sc.innerHTML="Showing <strong>"+list.length+"</strong> of "+modeTotal+" — events hiring Campus Ambassadors";
  }else if(activeStatFilter()&&activeStatFilter()!=="all"){
-  sc.innerHTML="Showing <strong>"+list.length+"</strong> of "+COMPETITIONS.length+" — "+STAT_FILTER_LABELS[activeStatFilter()];
+  sc.innerHTML="Showing <strong>"+list.length+"</strong> of "+modeTotal+" — "+STAT_FILTER_LABELS[activeStatFilter()];
+ }else if(state.mode==="sessions"){
+  sc.textContent=modeTotal+(modeTotal===1?" session / opportunity":" sessions / opportunities")+" listed";
  }else{
-  sc.textContent=COMPETITIONS.length+" competitions listed";
+  sc.textContent=modeTotal+" competitions listed";
  }
  if(!list.length){
   var ambassadorMode=state.ambassador||isAmbassadorQuery(q);
   if(ambassadorMode&&ambassadorOpenCount()===0){
    document.getElementById("emptyTitle").textContent="Campus Ambassador";
    document.getElementById("emptyText").textContent="No event has added Campus Ambassador hiring information yet. It will appear here when an organiser submits it.";
+  }else if(state.mode==="sessions"){
+   document.getElementById("emptyTitle").innerHTML=(q?"&ldquo;"+esc(q)+"&rdquo; — ":"")+"No session / opportunity found";
+   document.getElementById("emptyText").innerHTML="Try a different word, or clear the search to see every session / opportunity.";
   }else{
    document.getElementById("emptyTitle").innerHTML=(q?"&ldquo;"+esc(q)+"&rdquo; — ":"")+"No competition found";
    document.getElementById("emptyText").innerHTML="Try a different word — for example SU, DUET, Truss, Quiz, Paper Tower or Robotics — or clear the search to see every competition.";
@@ -6086,7 +6117,17 @@ function render(){
  var list=filtered();
  updateSearchUI(list);
  var statNote=state.ambassador?" — Campus Ambassador hiring":({bangladesh:" — in Bangladesh",international:" — international",open:" — registration open now"}[activeStatFilter()]||"");
- countEl.textContent=list.length+(list.length===1?" competition":" competitions")+" found"+statNote;
+ var isSessions=state.mode==="sessions";
+ var titleEl=document.getElementById("competitions-title"),subEl=document.getElementById("competitionsSub");
+ if(titleEl)titleEl.textContent=isSessions?"Session / Opportunity":"Competitions";
+ if(subEl)subEl.innerHTML=isSessions
+  ?"Information sessions, workshops and student opportunities — listed separately from competitions, so they are not counted in the competition total."
+  :"Use the search bar at the top to find an event by name, university or segment — Truss, Quiz, Paper Tower, Poster, CAD — then narrow it down with the filters below. The <strong>Campus Ambassador</strong> button shows only events whose organiser is hiring campus ambassadors. Open any card for the full details, or go straight to the organiser's registration page.";
+ document.querySelectorAll("[data-nav-mode]").forEach(function(a){
+  if(a.getAttribute("data-nav-mode")===state.mode)a.setAttribute("aria-current","page");
+  else a.removeAttribute("aria-current");
+ });
+ countEl.textContent=list.length+(isSessions?(list.length===1?" session / opportunity":" sessions / opportunities"):(list.length===1?" competition":" competitions"))+" found"+statNote;
  var cards=list.map(function(c,i){return card(c,i)});
  var listSponsor=sponsorHTML("list","sponsor-in-list");
  if(listSponsor&&cards.length)cards.splice(Math.min(3,cards.length),0,listSponsor);
@@ -6163,7 +6204,7 @@ function prizesHTML(c){
 function relatedEventsHTML(c){
  var myTags=segmentTags(c);
  var scored=COMPETITIONS.filter(function(x){
-  return String(x.id)!==String(c.id)&&!isCcbdDeleted(x);
+  return String(x.id)!==String(c.id)&&!isCcbdDeleted(x)&&isSessionOpportunity(x)===isSessionOpportunity(c);
  }).map(function(x){
   var score=0;
   if(x.category&&x.category===c.category)score+=2;
@@ -6354,6 +6395,7 @@ function scrollToCompetitions(){
  });
 })();
 function setSearch(value,scroll){
+ state.mode="competitions";state.cat="All";state.sub="All";
  state.q=value;
  document.getElementById("q").value=value;
  render();
@@ -6382,10 +6424,17 @@ document.getElementById("ambassadorFilter").onclick=function(){
 document.getElementById("level").addEventListener("change",function(e){state.level=e.target.value;render()});
 document.getElementById("statusSel").addEventListener("change",function(e){state.status=e.target.value;render()});
 document.getElementById("sort").addEventListener("change",function(e){state.sort=e.target.value;render()});
-document.getElementById("clearBtn").onclick=function(){state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false,join:"all"};
+document.getElementById("clearBtn").onclick=function(){var keepMode=state.mode;state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false,join:"all",mode:keepMode};
  document.getElementById("q").value="";document.getElementById("level").value="";document.getElementById("statusSel").value="";document.getElementById("sort").value="date";render();scrollToCompetitions()};
 document.querySelector("[data-jump-robotics]").onclick=function(){setSearch("Robotics",true)};
 document.querySelectorAll("[data-nav-search]").forEach(function(a){a.onclick=function(e){e.preventDefault();setSearch(a.getAttribute("data-nav-search"),true)}});
+document.querySelectorAll("[data-nav-mode]").forEach(function(a){a.onclick=function(e){
+ e.preventDefault();
+ state={q:"",cat:"All",sub:"All",level:"",status:"",sort:"date",ambassador:false,join:"all",mode:a.getAttribute("data-nav-mode")};
+ document.getElementById("q").value="";document.getElementById("level").value="";
+ document.getElementById("statusSel").value="";document.getElementById("sort").value="date";
+ render();scrollToCompetitions();
+}});
 
 /* ================= Maintenance mode ================= */
 function applyMaintenance(on){
@@ -7477,7 +7526,7 @@ function registerClicksHTML(){
  +'</div>';
 }
 function adminAddFormHTML(){
- var cats=uniq("category");if(cats.indexOf("Other")===-1)cats.push("Other");
+ var cats=uniq("category");if(cats.indexOf("Session / Opportunity")===-1)cats.push("Session / Opportunity");if(cats.indexOf("Other")===-1)cats.push("Other");
  function options(values,selected){
   return values.map(function(v){return '<option'+(v===selected?" selected":"")+'>'+esc(v)+'</option>'}).join("");
  }
@@ -8276,7 +8325,7 @@ try{if(isAdminHash()){adminSectionFromHash();showAdminPortal()}}catch(e){}
  var hero=document.getElementById("hero");
  var chip=document.getElementById("heroChip");
  if(chip&&typeof COMPETITIONS!=="undefined"){
-  chip.innerHTML="<b>"+COMPETITIONS.length+"</b> competitions listed";
+  chip.innerHTML="<b>"+(typeof liveCompetitions==="function"?liveCompetitions().length:COMPETITIONS.length)+"</b> competitions listed";
  }
  /* Header shadow once the page scrolls. */
  var header=document.querySelector("header");
@@ -8932,7 +8981,7 @@ var PHRASES=[
 ["Quick search","দ্রুত সার্চ"],["Browse competitions","প্রতিযোগিতা দেখুন"],["Submit your event","আপনার ইভেন্ট পাঠান"],
 ["Every campus competition","প্রতিটি ক্যাম্পাস প্রতিযোগিতা"],["One place","এক জায়গায়"],
 ["Find a competition","প্রতিযোগিতা খুঁজুন"],["No competition found","কোনো প্রতিযোগিতা পাওয়া যায়নি"],
-["Clear search","সার্চ মুছুন"],["competitions listed","টি প্রতিযোগিতা তালিকাভুক্ত"],["competitions found","টি প্রতিযোগিতা পাওয়া গেছে"],
+["Clear search","সার্চ মুছুন"],["competitions listed","টি প্রতিযোগিতা তালিকাভুক্ত"],["sessions / opportunities found","টি সেশন / সুযোগ পাওয়া গেছে"],["session / opportunity found","টি সেশন / সুযোগ পাওয়া গেছে"],["Session / Opportunity","সেশন / সুযোগ"],["competitions found","টি প্রতিযোগিতা পাওয়া গেছে"],
 ["competition found","টি প্রতিযোগিতা পাওয়া গেছে"],["in Bangladesh","বাংলাদেশে"],["registration open now","এখন রেজিস্ট্রেশন চলছে"],
 ["Direct international entry","সরাসরি আন্তর্জাতিক অংশগ্রহণ"],
 ["Bangladesh round → international final qualification","বাংলাদেশ রাউন্ড → আন্তর্জাতিক ফাইনালে যোগ্যতা"],
@@ -9266,5 +9315,26 @@ header .header-search .search-submit{flex:none;height:40px;min-height:40px;paddi
   var n=0,t=setInterval(function(){sync();if(++n>20)clearInterval(t);},500);
 })();
 </script>
+
+<style id="phone-wide-cards-css">
+/* Phone: one wide card per row instead of two small side-by-side cards.
+   Laptop/tablet widths unchanged; poster stays uncropped (contain). */
+@media(max-width:640px){
+  #grid.grid{grid-template-columns:minmax(0,1fr)!important;gap:20px!important}
+  #grid .card{border-radius:18px!important}
+  #grid .card .poster-wrap{aspect-ratio:4/3!important}
+  #grid .card-body{padding:18px!important;gap:10px!important}
+  #grid .card h3{font-size:1.28rem!important;line-height:1.28!important}
+  #grid .org{font-size:.96rem!important;line-height:1.45!important}
+  #grid .prize{font-size:1.38rem!important;line-height:1.3!important}
+  #grid .meta{font-size:.96rem!important;line-height:1.5!important}
+  #grid .meta li{grid-template-columns:76px minmax(0,1fr)!important;gap:10px!important}
+  #grid .badge{font-size:.8rem!important;padding:6px 11px!important}
+  #grid .seg-label{font-size:.82rem!important}
+  #grid .seg-chip{font-size:.86rem!important;padding:6px 11px!important}
+  #grid .card-actions{gap:9px!important}
+  #grid .card-actions .btn{font-size:.96rem!important;padding:13px 8px!important;min-height:50px!important}
+}
+</style>
 </body>
 </html>
