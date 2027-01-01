@@ -9336,5 +9336,27 @@ header .header-search .search-submit{flex:none;height:40px;min-height:40px;paddi
   #grid .card-actions .btn{font-size:.96rem!important;padding:13px 8px!important;min-height:50px!important}
 }
 </style>
+
+<style>
+/* Desktop-mode home bar fix (2027-01-01): ~980px Chrome desktop mode.
+   Brand was orphaned on its own row, nav floated on row 2 and search sat
+   centred/narrow on row 3 after the Session / Opportunity link was added.
+   Now two tidy aligned rows in this width range only:
+   row 1 = brand left + search filling the rest, row 2 = nav full width
+   with the language toggle at the right edge. Phone <=860px and
+   laptop >=1100px unchanged. */
+@media(min-width:861px) and (max-width:1099px){
+  header .nav{display:flex!important;flex-wrap:wrap!important;align-items:center!important;column-gap:16px!important;row-gap:8px!important;padding:10px 0!important}
+  header .brand{order:1!important;flex:0 0 auto!important}
+  header .header-search{order:2!important;flex:1 1 auto!important;width:auto!important;max-width:none!important;min-width:0!important;margin:0!important}
+  header .header-search .topsearch-row{display:flex!important;width:100%!important;gap:8px!important;min-width:0!important}
+  header .header-search .searchbox{flex:1 1 auto!important;min-width:0!important;height:42px!important}
+  header .header-search .searchbox input[type=search]{height:42px!important;min-height:42px!important}
+  header .header-search .search-submit{flex:0 0 auto!important;height:42px!important;min-height:42px!important;min-width:96px!important;padding:0 18px!important;white-space:nowrap!important}
+  header .navlinks{order:3!important;flex:1 1 100%!important;width:100%!important;margin-left:0!important;display:flex!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;gap:2px!important}
+  header .navlinks a{flex:0 1 auto!important;white-space:nowrap!important;font-size:.86rem!important;padding:8px 7px!important;min-height:38px!important;display:inline-flex!important;align-items:center!important}
+  header .ccbd-lang-toggle{flex:none!important;margin-left:4px!important}
+}
+</style>
 </body>
 </html>
