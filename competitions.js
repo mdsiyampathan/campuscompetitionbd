@@ -6387,5 +6387,63 @@ window.CCBD_COMPETITIONS = [
   "posterCredit": "Poster: Youth Summit and Development (official Facebook)",
   "posterCreditUrl": "https://www.facebook.com/photo.php?fbid=122106608055581842&set=gm.1886133272615209&type=3",
   "posterUrl": "assets/posters/ysd-national-quiz-olympiad-2027.webp"
+ },
+ {
+  "id": "policy-hackathon-dhaka-climate-week-2027",
+  "facebookPage": "https://www.facebook.com/duopportunities",
+  "segments": [
+   "Policy Hackathon"
+  ],
+  "name": "Policy Hackathon 2027 — Dhaka Climate Week",
+  "category": "Hackathon",
+  "subType": "Policy Hackathon",
+  "level": "University",
+  "isFeatured": false,
+  "featuredUntil": "",
+  "ambassadorOpen": false,
+  "ambassadorDeadline": "",
+  "ambassadorBenefits": "",
+  "ambassadorEligibility": "",
+  "ambassadorApplyLink": "",
+  "keywords": "Policy Hackathon 2027 Dhaka Climate Week BMSS Bangladesh Medical Students Society climate policy BUET multidisciplinary team data driven policy পলিসি হ্যাকাথন ঢাকা ক্লাইমেট উইক জলবায়ু",
+  "organiser": "Bangladesh Medical Students' Society (BMSS) & Center for Science-Tech, Policy & Diplomacy",
+  "universityClub": "Dhaka Climate Week",
+  "dateLabel": "16–18 Jan 2027",
+  "sortDate": "2027-01-16",
+  "venue": "Day 1: To be announced · Day 2: Online · Day 3: BUET Auditorium, Dhaka",
+  "fee": "Not stated — check official post",
+  "prize": "Grand prize pool — amount not stated",
+  "prizeValue": 0,
+  "deadline": "7 Jan 2027",
+  "teamSize": "Multidisciplinary team — size not stated",
+  "eligibility": "University students (multidisciplinary teams)",
+  "status": "open",
+  "statusLabel": "Registration open — apply before 7 Jan 2027",
+  "about": "Policy Hackathon 2027 is part of Dhaka Climate Week, organised by Bangladesh Medical Students' Society (BMSS) with the Center for Science-Tech, Policy & Diplomacy. Multidisciplinary teams brainstorm and build data-driven climate policy solutions over 16–18 January 2027: Day 1 venue to be announced, Day 2 online, Day 3 at BUET Auditorium. Apply before 7 January 2027 through the official post.",
+  "rules": [
+   "Event: 16–18 January 2027. Day 1 venue to be announced, Day 2 online, Day 3 BUET Auditorium, Dhaka.",
+   "Apply before 7 January 2027 through the official post/QR code on the poster.",
+   "Fee, team size and prize amount are not stated on the poster — check the official post."
+  ],
+  "segmentFees": {
+   "Project Display": "৳450 per team",
+   "Line Follower": "৳450 per team",
+   "Sumo": "৳450 per team",
+   "Robot Rugby": "৳450 per team"
+  },
+  "segmentLinks": {
+   "Project Display": "https://robotchallenge.techautocrats.com/rulebooks/project-display-bd.pdf",
+   "Line Follower": "https://robotchallenge.techautocrats.com/rulebooks/line-follower-bd.pdf",
+   "Sumo": "https://robotchallenge.techautocrats.com/rulebooks/mega-sumo-auto-bd.pdf",
+   "Robot Rugby": "https://robotchallenge.techautocrats.com/rulebooks/robot-rugby-bd.pdf"
+  },
+  "link": "https://www.facebook.com/share/p/1FmccyPcTC/",
+  "linkLabel": "Official post",
+  "officialUrl": "https://robotchallenge.techautocrats.com/",
+  "officialLabel": "Official page",
+  "posterUrl": "assets/posters/policy-hackathon-dhaka-climate-week-2027.webp",
+  "posterAlt": "Official RobotChallenge 2027 Bangladesh National Round poster by Tech Autocrats — 16 January 2027 at Dhaka Residential Model College, Dhaka; categories Project Display, Line Follower, Sumo and Robot Rugby; Junior, Senior and Adult age groups",
+  "posterCredit": "Poster: Tech Autocrats (official RobotChallenge Bangladesh poster)",
+  "posterCreditUrl": "https://robotchallenge.techautocrats.com/"
  }
 ];
